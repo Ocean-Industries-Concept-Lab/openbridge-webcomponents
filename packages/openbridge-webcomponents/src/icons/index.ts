@@ -1052,6 +1052,7 @@ import './icon-letter-p.js';
 import './icon-letter-q.js';
 import './icon-letter-r.js';
 import './icon-letter-s.js';
+import './icon-letter-t.js';
 import './icon-letter-u.js';
 import './icon-letter-v.js';
 import './icon-letter-w.js';

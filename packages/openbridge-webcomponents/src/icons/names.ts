@@ -1156,6 +1156,7 @@ export const iconIds: Record<string, string[]> = {
   'letter-q': ['Devices & sensors', 'Letters'],
   'letter-r': ['Devices & sensors', 'Letters'],
   'letter-s': ['Devices & sensors', 'Letters'],
+  'letter-t': ['Devices & sensors', 'Letters'],
   'letter-u': ['Devices & sensors', 'Letters'],
   'letter-v': ['Devices & sensors', 'Letters'],
   'letter-w': ['Devices & sensors', 'Letters'],
