@@ -99,7 +99,9 @@ tokens that do not resolve or fall back to hex, and the tripwires fire.
    green. A renamed variable keeps its id and its place in the export:
    compare the family's order in both files, or read the ids in the design
    file, and re-point the consumers as in step 5 before any snapshot. The
-   port and starboard roles moved this way (`MigrationGuide22.mdx`).
+   port and starboard roles moved this way (`MigrationGuide22.mdx`); the
+   rule the consumers follow is in `watch-radial-instruments.md` § CSS
+   Variables.
 5. `npm run lint:variables` names every consumer of a removed token. Follow
    renames in the consuming CSS as a third commit; a rename with an
    identical value changes no rendering, so say so in the commit.
@@ -264,14 +266,8 @@ the semantic diff (renamed, removed, changed per block) belong there too.
   map and the valve handle (`valve-handle.ts`) point at the short name, so a
   second family adding `On-line-color` renames it and the icons that bind it
   fall back to hex.
-- The port and starboard colours have five roles since the rename: `primary`
-  (new, the darkest), `secondary` and `tertiary` (the two the components
-  bind, once `primary` and `secondary`), and two frame colours that nothing
-  reads yet. The starboard frame pair exports without the `-color` suffix the
-  port pair has (`--instrument-starboard-frame-primary`); a later rename in
-  the design file moves those two names.
-- The icons file names two components `letter-a`: the A (`15895:2552`) and
-  the T between S and U (`15895:2542`). The download keeps one, so there is no
-  `obi-letter-t` and `obi-letter-a` can change glyph between runs; check it
-  draws the A after every download until the T is renamed.
+- The starboard frame pair exports without the `-color` suffix the port pair
+  has: `--instrument-starboard-frame-primary`, which the watch's port and
+  starboard arcs read, and `-frame-tertiary`. A rename in the design file
+  moves both names; `lint:variables` names the consumer when it does.
 - Token typos in Figma (#985).

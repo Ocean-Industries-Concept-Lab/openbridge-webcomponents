@@ -81,7 +81,7 @@ obc-rate-of-turn {
 }
 ```
 
-New beside them, read by nothing in the library yet: `--instrument-starboard-frame-primary`, `--instrument-starboard-frame-tertiary`, `--instrument-port-frame-primary-color` and `--instrument-port-frame-tertiary-color`.
+New beside them: `--instrument-starboard-frame-primary` and `--instrument-port-frame-primary-color`, which the port and starboard arcs on the watch's scale ring read (`starboardPortIndicator`; the arcs keep their shade), and `--instrument-starboard-frame-tertiary` and `--instrument-port-frame-tertiary-color`, which nothing reads yet. The three roles match the regular and enhanced ones: what is `--instrument-enhanced-secondary-color` in the enhanced priority is `--instrument-starboard-secondary-color` when it is colored by direction.
 
 ## Behaviour Changes
 
@@ -120,3 +120,4 @@ The palette moved as well, so the instruments differ without an advice too:
 
 - In the day palette the tick marks are darker (primary neutral 500 to 600, secondary 300 to 400) and the regular bars, needles, arrows and POI pointers a shade lighter (`--instrument-regular-secondary-color`, neutral 500 to 400). Dusk, night and bright keep their values.
 - The light port and starboard bands of the rate of turn instruments and the watch are one shade darker in day and dusk; see [Renamed CSS Variables](#renamed-css-variables).
+- The rate of turn dots colored by direction (`rotPortStarboard`) take the fill shade, as they do in the regular and enhanced priorities; 2.1 drew them in the light band's shade.
