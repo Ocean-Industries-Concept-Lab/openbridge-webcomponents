@@ -153,6 +153,21 @@ export interface PaletteDiff {
   changed: DeclarationChange[];
   /** A removed name whose value reappears under one new name in the same block, and under no other removed name. */
   renamed: Array<{block: string; from: string; to: string}>;
+  /**
+   * A name that stayed and now carries the value a sibling had, while that
+   * sibling changed or went: what a variable renamed onto an existing name
+   * looks like. The consumers of `from` may have to follow to `name`.
+   */
+  shifted: Array<{block: string; name: string; from: string}>;
+}
+
+/** Two names of the same length that differ in one word, like a `-primary-` and a `-secondary-` role. */
+function areSiblings(a: string, b: string): boolean {
+  const x = a.split('-');
+  const y = b.split('-');
+  return (
+    x.length === y.length && x.filter((part, i) => part !== y[i]).length === 1
+  );
 }
 
 function groupByValue(changes: DeclarationChange[], key: 'before' | 'after') {
@@ -167,7 +182,13 @@ function groupByValue(changes: DeclarationChange[], key: 'before' | 'after') {
 export function diffPaletteExports(before: string, after: string): PaletteDiff {
   const a = parseDeclarations(before);
   const b = parseDeclarations(after);
-  const diff: PaletteDiff = {added: [], removed: [], changed: [], renamed: []};
+  const diff: PaletteDiff = {
+    added: [],
+    removed: [],
+    changed: [],
+    renamed: [],
+    shifted: [],
+  };
   for (const block of new Set([...a.keys(), ...b.keys()])) {
     const da = a.get(block) ?? new Map();
     const db = b.get(block) ?? new Map();
@@ -187,6 +208,22 @@ export function diffPaletteExports(before: string, after: string): PaletteDiff {
         block: removed[0].block,
         from: removed[0].name,
         to: added[0].name,
+      });
+    }
+  }
+  const vacated = [...diff.changed, ...diff.removed];
+  for (const change of diff.changed) {
+    const donors = vacated.filter(
+      (other) =>
+        other.block === change.block &&
+        other.before === change.after &&
+        areSiblings(other.name, change.name)
+    );
+    if (donors.length === 1) {
+      diff.shifted.push({
+        block: change.block,
+        name: change.name,
+        from: donors[0].name,
       });
     }
   }
