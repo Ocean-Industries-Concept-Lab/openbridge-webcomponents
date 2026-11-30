@@ -63,6 +63,11 @@ const point = (vertical: boolean, main: number, perp: number) =>
  * coordinate is the advice's start cap when `mainStart <= mainEnd`, as on a
  * horizontal scale, and its end cap otherwise, as on a vertical scale whose
  * values grow upward.
+ *
+ * TODO(designer): the sets draw no go-to range shorter than the pill and its
+ * two tip insets, 16 px. The code keeps the pill's round ends down to 8 px
+ * so a short range on a small tank stays marked, and drops the band below
+ * that. The ring drops a range of 16 or less.
  */
 function bandPath(o: LinearAdviceBandOptions, advice: ResolvedAdvice) {
   const t = o.thickness ?? ADVICE_BAND_THICKNESS;
