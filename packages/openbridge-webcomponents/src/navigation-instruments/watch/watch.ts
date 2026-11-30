@@ -1263,14 +1263,14 @@ export class ObcWatch extends LitElement {
 
       if (direction > 0) {
         return {
-          dotColor: 'var(--instrument-starboard-secondary-color)',
-          barBgColor: 'var(--instrument-starboard-primary-color)',
+          dotColor: 'var(--instrument-starboard-tertiary-color)',
+          barBgColor: 'var(--instrument-starboard-secondary-color)',
         };
       }
       if (direction < 0) {
         return {
-          dotColor: 'var(--instrument-port-secondary-color)',
-          barBgColor: 'var(--instrument-port-primary-color)',
+          dotColor: 'var(--instrument-port-tertiary-color)',
+          barBgColor: 'var(--instrument-port-secondary-color)',
         };
       }
     }
@@ -1334,9 +1334,9 @@ export class ObcWatch extends LitElement {
       : 'var(--instrument-regular-secondary-color)';
     if (this.rotPortStarboard) {
       if (this._effectiveRpm > 0) {
-        dotsColor = 'var(--instrument-starboard-secondary-color)';
+        dotsColor = 'var(--instrument-starboard-tertiary-color)';
       } else if (this._effectiveRpm < 0) {
-        dotsColor = 'var(--instrument-port-secondary-color)';
+        dotsColor = 'var(--instrument-port-tertiary-color)';
       }
     }
     return svg`
@@ -1483,14 +1483,14 @@ export class ObcWatch extends LitElement {
       adviceMask(
         0,
         180,
-        'var(--instrument-starboard-secondary-color)',
-        'var(--instrument-starboard-secondary-color)'
+        'var(--instrument-starboard-tertiary-color)',
+        'var(--instrument-starboard-tertiary-color)'
       ),
       adviceMask(
         180,
         360,
-        'var(--instrument-port-secondary-color)',
-        'var(--instrument-port-secondary-color)'
+        'var(--instrument-port-tertiary-color)',
+        'var(--instrument-port-tertiary-color)'
       ),
     ] as SVGTemplateResult[];
   }

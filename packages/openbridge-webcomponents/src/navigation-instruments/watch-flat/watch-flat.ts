@@ -326,14 +326,14 @@ export class ObcWatchFlat extends LitElement {
 
       if (direction > 0) {
         return {
-          dotColor: 'var(--instrument-starboard-secondary-color)',
-          barBgColor: 'var(--instrument-starboard-primary-color)',
+          dotColor: 'var(--instrument-starboard-tertiary-color)',
+          barBgColor: 'var(--instrument-starboard-secondary-color)',
         };
       }
       if (direction < 0) {
         return {
-          dotColor: 'var(--instrument-port-secondary-color)',
-          barBgColor: 'var(--instrument-port-primary-color)',
+          dotColor: 'var(--instrument-port-tertiary-color)',
+          barBgColor: 'var(--instrument-port-secondary-color)',
         };
       }
     }
@@ -392,9 +392,9 @@ export class ObcWatchFlat extends LitElement {
     let dotsColor = neutralDotsColor;
     if (this.rotPortStarboard) {
       if (this._effectiveRpm > 0) {
-        dotsColor = 'var(--instrument-starboard-secondary-color)';
+        dotsColor = 'var(--instrument-starboard-tertiary-color)';
       } else if (this._effectiveRpm < 0) {
-        dotsColor = 'var(--instrument-port-secondary-color)';
+        dotsColor = 'var(--instrument-port-tertiary-color)';
       }
     }
     return canAnimateDots
