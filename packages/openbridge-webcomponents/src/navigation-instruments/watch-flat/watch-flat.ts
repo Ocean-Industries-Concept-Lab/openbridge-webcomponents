@@ -392,9 +392,9 @@ export class ObcWatchFlat extends LitElement {
     let dotsColor = neutralDotsColor;
     if (this.rotPortStarboard) {
       if (this._effectiveRpm > 0) {
-        dotsColor = 'var(--instrument-starboard-tertiary-color)';
+        dotsColor = 'var(--instrument-starboard-secondary-color)';
       } else if (this._effectiveRpm < 0) {
-        dotsColor = 'var(--instrument-port-tertiary-color)';
+        dotsColor = 'var(--instrument-port-secondary-color)';
       }
     }
     return canAnimateDots

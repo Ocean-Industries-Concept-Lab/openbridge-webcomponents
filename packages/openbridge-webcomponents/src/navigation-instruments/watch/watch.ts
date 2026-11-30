@@ -1334,9 +1334,9 @@ export class ObcWatch extends LitElement {
       : 'var(--instrument-regular-secondary-color)';
     if (this.rotPortStarboard) {
       if (this._effectiveRpm > 0) {
-        dotsColor = 'var(--instrument-starboard-tertiary-color)';
+        dotsColor = 'var(--instrument-starboard-secondary-color)';
       } else if (this._effectiveRpm < 0) {
-        dotsColor = 'var(--instrument-port-tertiary-color)';
+        dotsColor = 'var(--instrument-port-secondary-color)';
       }
     }
     return svg`
@@ -1483,14 +1483,14 @@ export class ObcWatch extends LitElement {
       adviceMask(
         0,
         180,
-        'var(--instrument-starboard-tertiary-color)',
-        'var(--instrument-starboard-tertiary-color)'
+        'var(--instrument-starboard-frame-primary)',
+        'var(--instrument-starboard-frame-primary)'
       ),
       adviceMask(
         180,
         360,
-        'var(--instrument-port-tertiary-color)',
-        'var(--instrument-port-tertiary-color)'
+        'var(--instrument-port-frame-primary-color)',
+        'var(--instrument-port-frame-primary-color)'
       ),
     ] as SVGTemplateResult[];
   }
