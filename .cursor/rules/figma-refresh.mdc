@@ -261,7 +261,8 @@ the semantic diff (renamed, removed, changed per block) belong there too.
   second family adding `On-line-color` renames it and the icons that bind it
   fall back to hex.
 - The starboard frame pair exports without the `-color` suffix the port pair
-  has: `--instrument-starboard-frame-primary`, which the watch's port and
-  starboard arcs read, and `-frame-tertiary`. A rename in the design file
-  moves both names; `lint:variables` names the consumer when it does.
+  has: `--instrument-starboard-frame-primary`, which the watch's starboard
+  arc reads (the port arc reads `--instrument-port-frame-primary-color`), and
+  `-frame-tertiary`. A rename in the design file moves both names;
+  `lint:variables` names the consumer when it does.
 - Token typos in Figma (#985).

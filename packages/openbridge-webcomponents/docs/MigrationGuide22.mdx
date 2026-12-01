@@ -81,7 +81,12 @@ obc-rate-of-turn {
 }
 ```
 
-New beside them: `--instrument-starboard-frame-primary` and `--instrument-port-frame-primary-color`, which the port and starboard arcs on the watch's scale ring read (`starboardPortIndicator`; the arcs keep their shade), and `--instrument-starboard-frame-tertiary` and `--instrument-port-frame-tertiary-color`, which nothing reads yet. The three roles match the regular and enhanced ones: what is `--instrument-enhanced-secondary-color` in the enhanced priority is `--instrument-starboard-secondary-color` when it is colored by direction.
+Two elements of the watch read a `-secondary-color` name in 2.1 and do not follow the table:
+
+- The port and starboard arcs on the scale ring (`starboardPortIndicator`) read the new frame colors. An override that recolored them moves to `--instrument-starboard-frame-primary` and `--instrument-port-frame-primary-color`, not to the tertiary names; the starboard name has no `-color` ending. Left alone, the arcs keep their 2.1 shade.
+- The rate of turn dots colored by direction (`rotPortStarboard`) stay on `--instrument-starboard-secondary-color` and `--instrument-port-secondary-color`, the fill shade now, so they follow an override of the fills rather than one of the light band.
+
+New beside the frame colors the arcs read: `--instrument-starboard-frame-tertiary` and `--instrument-port-frame-tertiary-color`, which nothing reads yet. The three roles match the regular and enhanced ones: what is `--instrument-enhanced-secondary-color` in the enhanced priority is `--instrument-starboard-secondary-color` when it is colored by direction.
 
 ## Behaviour Changes
 
