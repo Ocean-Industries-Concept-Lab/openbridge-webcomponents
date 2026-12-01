@@ -180,8 +180,17 @@ End caps (`adviceCaps()`): a go-to band is a pill, a no-go band is square
 with the 2-unit corner, a chained end is cut flat. The free ends follow the
 boundary tick: with a tick at the end a no-go band is cut flush and a go-to
 band inset by its cap; `hideMinTickmark` / `hideMaxTickmark` leave both
-rounded. A band shorter than the two insets is still drawn: the earlier pill
-trim dropped it.
+rounded. A square end has no inset, so a short no-go band is drawn. A
+rounded end needs room, and the two renderers differ. On a linear scale the
+insets give way first (`bandPath()` in `advice-linear.ts` shares what is left
+beyond the caps between the pill ends), so only a range shorter than its own
+caps is dropped. Under `fixedAspectRatio` the insets and the pill are pixels,
+so a small tank would otherwise drop every range under 16 px (#1433). A go-to
+range of 8 to 16 px is the pill's round ends alone, an 8 × 8 circle on the
+range's centre; its two limit ticks and dashed lines tell it from a point
+marker's one. The ring keeps the full inset: a go-to band of 16 units of arc
+or less, 5.45° at the design radius, is not drawn. No set draws a go-to range
+this short, so the linear shape carries a `TODO(designer)`.
 
 Areas: linear, between the limits across the bar (external scale: between
 the dashed guides when `showArea` and `hasBar`); radial, a wedge r ≤ 160;
@@ -239,8 +248,9 @@ reading and draws the configured states.
 the setpoint stories: `Visual State Comparison` (every category × state on
 the bar), the radial twin on the watch, `State Change Flow` (a value moving
 through the bands with emphasis on), `Resolution Stack (Radial)` (a chained
-stack against three readings), `Range and Point` and `Icons` (every category
-with its icon on the bar and the radial gauge). `watch.stories.ts`
+stack against three readings), `Range and Point`, `Short Range` (a go-to
+range painting 6 to 24 px on the bar) and `Icons` (every category with its
+icon on the bar and the radial gauge). `watch.stories.ts`
 carries the category, state, point-and-area and chained stories; the compass
 (`CourseAdvicePoint`), gauge-radial (`LimitPoint`), tank (`AdviceUseCase`),
 gauge-trend and line-graph (`WithAdviceArea`, `HistoricalAdvice`) carry the
