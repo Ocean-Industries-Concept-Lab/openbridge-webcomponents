@@ -63,6 +63,11 @@ const point = (vertical: boolean, main: number, perp: number) =>
  * coordinate is the advice's start cap when `mainStart <= mainEnd`, as on a
  * horizontal scale, and its end cap otherwise, as on a vertical scale whose
  * values grow upward.
+ *
+ * TODO(designer): the sets draw no go-to range shorter than the pill and its
+ * two tip insets, 16 px. The code keeps the pill's round ends down to 8 px
+ * so a short range on a small tank stays marked, and drops the band below
+ * that. The ring drops a range of 16 or less.
  */
 function bandPath(o: LinearAdviceBandOptions, advice: ResolvedAdvice) {
   const t = o.thickness ?? ADVICE_BAND_THICKNESS;
@@ -75,9 +80,6 @@ function bandPath(o: LinearAdviceBandOptions, advice: ResolvedAdvice) {
   // The caps are pixel geometry like the band: a scaled drawing holds them
   // in the band's own units.
   const u = o.unitsPerPx ?? 1;
-  const inset = ADVICE_CAP_INSET * u;
-  const edgeLo = capLo === AdviceCap.pill ? lo + inset : lo;
-  const edgeHi = capHi === AdviceCap.pill ? hi - inset : hi;
   const radius = (cap: AdviceCap) =>
     cap === AdviceCap.pill
       ? t / 2
@@ -86,7 +88,17 @@ function bandPath(o: LinearAdviceBandOptions, advice: ResolvedAdvice) {
         : 0;
   const rLo = radius(capLo);
   const rHi = radius(capHi);
-  if (edgeHi - edgeLo < rLo + rHi) return null;
+  if (hi - lo < rLo + rHi) return null;
+  // The pill tips give way before the pill: a range too short for both
+  // insets shares what is left beyond the caps between its pill ends, so a
+  // pixel-fixed pill in a small drawing still marks a short range.
+  const pills =
+    Number(capLo === AdviceCap.pill) + Number(capHi === AdviceCap.pill);
+  const inset = pills
+    ? Math.min(ADVICE_CAP_INSET * u, (hi - lo - rLo - rHi) / pills)
+    : 0;
+  const edgeLo = capLo === AdviceCap.pill ? lo + inset : lo;
+  const edgeHi = capHi === AdviceCap.pill ? hi - inset : hi;
   const p0 = o.perpStart;
   const p1 = o.perpStart + t;
   const v = o.vertical;
