@@ -83,7 +83,7 @@ obc-rate-of-turn {
 
 Two elements of the watch read a `-secondary-color` name in 2.1 and do not follow the table:
 
-- The port and starboard arcs on the scale ring (`starboardPortIndicator`) read the new frame colors. An override that recolored them moves to `--instrument-starboard-frame-primary` and `--instrument-port-frame-primary-color`, not to the tertiary names; the starboard name has no `-color` ending. Left alone, the arcs keep their 2.1 shade.
+- The port and starboard arcs on the scale ring (`starboardPortIndicator`) read the new frame colors. An override that recolored them moves to `--instrument-starboard-frame-primary` and `--instrument-port-frame-primary-color`, not to the tertiary names; the starboard name has no `-color` ending. With no override, the arcs draw the shade they had in 2.1; an override left on a `-secondary-color` name no longer reaches them.
 - The rate of turn dots colored by direction (`rotPortStarboard`) stay on `--instrument-starboard-secondary-color` and `--instrument-port-secondary-color`, the fill shade now, so they follow an override of the fills rather than one of the light band.
 
 New beside the frame colors the arcs read: `--instrument-starboard-frame-tertiary` and `--instrument-port-frame-tertiary-color`, which nothing reads yet. The three roles match the regular and enhanced ones: what is `--instrument-enhanced-secondary-color` in the enhanced priority is `--instrument-starboard-secondary-color` when it is colored by direction.
@@ -124,5 +124,5 @@ Every band is drawn by the shared layer, so screenshot tests show differences on
 The palette moved as well, so the instruments differ without an advice too:
 
 - In the day palette the tick marks are darker (primary neutral 500 to 600, secondary 300 to 400) and the regular bars, needles, arrows and POI pointers a shade lighter (`--instrument-regular-secondary-color`, neutral 500 to 400). Dusk, night and bright keep their values.
-- The light port and starboard bands of the rate of turn instruments and the watch are one shade darker in day and dusk; see [Renamed CSS Variables](#renamed-css-variables).
+- The light port and starboard bands of the rate of turn instruments and the watch are one shade darker in day and dusk, the starboard band in bright as well; see [Renamed CSS Variables](#renamed-css-variables).
 - The rate of turn dots colored by direction (`rotPortStarboard`) take the fill shade, as they do in the regular and enhanced priorities; 2.1 drew them in the light band's shade.
