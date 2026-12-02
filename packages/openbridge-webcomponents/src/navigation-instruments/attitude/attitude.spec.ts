@@ -344,6 +344,27 @@ describe('obc-attitude — speed and depth bars', () => {
     expect(Number(pill(el, 'speed')!.getAttribute('y'))).toBe(-168 - 4);
   });
 
+  it('fills from the near end of a scale that leaves zero out', async () => {
+    const fill = (el: ObcAttitude, name: string) => {
+      const rect = el.shadowRoot!.querySelector(`g.gauge-${name} g[mask] rect`);
+      return ['y', 'height'].map((attr) => Number(rect!.getAttribute(attr)));
+    };
+    const el = await mount({
+      type: AttitudeType.speedDepth,
+      speed: -250,
+      minSpeed: -400,
+      maxSpeed: -200,
+      depth: 250,
+      minDepth: 200,
+      maxDepth: 400,
+    });
+    // A quarter of the 336 scale: down from the top for the negative range,
+    // up from the bottom for the positive one.
+    expect(fill(el, 'speed')).toEqual([-168, 84]);
+    expect(fill(el, 'depth')).toEqual([84, 84]);
+    expect(Number(pill(el, 'depth')!.getAttribute('y'))).toBe(84 - 4);
+  });
+
   it('draws the zero line across the bar only when zero is on the scale', async () => {
     const fullWidth = (el: ObcAttitude, name: string) =>
       numbers(el, `g.gauge-${name} line[x1="-36"][x2="36"]`, 'y1');

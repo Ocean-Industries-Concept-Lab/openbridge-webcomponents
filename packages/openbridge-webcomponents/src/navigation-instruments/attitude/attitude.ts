@@ -148,7 +148,8 @@ function isNumber(value: number | undefined | null): value is number {
  *   over the ground from the middle of the horizon, with a heavier horizon
  *   line.
  * - **Side bars:** in `speed-depth`, each bar fills from zero to its value on
- *   its own scale (`minSpeed`…`maxSpeed`, `minDepth`…`maxDepth`).
+ *   its own scale (`minSpeed`…`maxSpeed`, `minDepth`…`maxDepth`). A scale
+ *   that leaves zero out fills from its near end.
  * - **Priority:** `priority` switches the symbol, the pointer and the bars
  *   between the `regular` and `enhanced` palette.
  *
@@ -167,9 +168,10 @@ function isNumber(value: number | undefined | null): value is number {
  * horizon. An aircraft display prints the headings on the horizon line, and
  * the drift of the flight path vector is read against them.
  *
- * **TODO(designer)**: The side bars fill from zero on a fixed scale, as the
- * file draws them. Confirm whether they should be tapes instead: a fixed mark
- * with the scale moving past it.
+ * **TODO(designer)**: The side bars keep the fixed scale the file draws. A
+ * second scale type is agreed and has no Figma design yet: a segment of the
+ * scale that moves past a fixed mark, drawn like the scale of
+ * `obc-compass-flat`, for a value whose zero is never in view.
  *
  * **TODO(designer)**: The file draws no flight director and no setpoints: no
  * mark for the pitch and roll to steer to, and none on the side bars.
@@ -519,9 +521,10 @@ export class ObcAttitude extends LitElement {
    * TODO(designer): Figma 20108:141499 draws both bars alike, filled upward
    * on a ±100 scale. Confirm that a greater depth should fill upward.
    *
-   * TODO(designer): Confirm bar or tape. A tape keeps the mark in the middle
-   * and moves the scale past it, which suits a value with no natural zero,
-   * and it would replace `min…` / `max…` with a visible span.
+   * TODO(designer): The fixed scale stays. A segment of the scale moving
+   * past a fixed mark is agreed as a second scale type and waits for its
+   * Figma design: where its numbers go, how much it shows, and whether the
+   * bar still fills.
    */
   private renderGauge(
     name: 'speed' | 'depth',
