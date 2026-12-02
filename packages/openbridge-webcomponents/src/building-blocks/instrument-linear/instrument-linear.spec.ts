@@ -197,6 +197,12 @@ describe('watchfaceLinear tick ladders', () => {
     expect(ys[0]).toBeCloseTo(-HEIGHT / 2, 6);
   });
 
+  // A tick a billionth of a step short of the scale is outside it, not on its end.
+  it('draws no tick when none falls on the scale', () => {
+    expect(tickYs(1.0000000005, 1.000000001, 0, 1)).toEqual([]);
+    expect(tickYs(-1.000000001, -1.0000000005, 0, 1)).toEqual([]);
+  });
+
   it('starts at the next tick when the near end is between two', () => {
     expect(tickYs(0.071, 0.095, 0, 0.01)).toHaveLength(2);
     expect(tickYs(-0.095, -0.071, 0, 0.01)).toHaveLength(2);

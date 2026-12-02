@@ -351,6 +351,29 @@ export function valueToY(
   return ((-value + minValue) * height) / range + height / 2;
 }
 
+/**
+ * First ladder value at or past `end`, the end of a scale that does not reach
+ * zero, going `direction` into the scale.
+ *
+ * A tick that lands on the end itself is kept, and returned as the end's own
+ * value: `0.07 / 0.01` is a hair over 7 and `6 * 0.1` a hair over `0.6`. The
+ * allowance is the rounding of the value, so a tick short of the end by any
+ * visible amount stays outside.
+ */
+function firstTickFrom(
+  end: number,
+  interval: number,
+  direction: 1 | -1
+): number {
+  const nearest = Math.round(end / interval) * interval;
+  if (Math.abs(nearest - end) <= Math.abs(end) * 1e-12) {
+    return end;
+  }
+  return direction > 0
+    ? Math.ceil(end / interval) * interval
+    : Math.floor(end / interval) * interval;
+}
+
 function generateTickmarks({
   height,
   interval,
@@ -371,14 +394,9 @@ function generateTickmarks({
   const tickmarksSvg: SVGTemplateResult[] = [];
   const values: number[] = [];
   // A scale that does not reach zero starts its ladder at its own near end.
-  // The slack keeps a tick that sits on that end: 0.07 / 0.01 is a hair over 7.
-  const slack = 1e-9;
-  const firstUp =
-    minValue > 0 ? Math.ceil(minValue / interval - slack) * interval : 0;
+  const firstUp = minValue > 0 ? firstTickFrom(minValue, interval, 1) : 0;
   const firstDown =
-    maxValue < 0
-      ? Math.floor(maxValue / interval + slack) * interval
-      : -interval;
+    maxValue < 0 ? firstTickFrom(maxValue, interval, -1) : -interval;
   for (let v = firstUp; v < maxValue; v += interval) {
     if (skipValues.includes(v)) {
       continue;
