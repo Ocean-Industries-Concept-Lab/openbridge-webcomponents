@@ -795,7 +795,11 @@ and the side bars.
   it takes the same slide and tilt as the ground.
 - **The ladder is periodic.** `y = 0` is the horizon, one rung is
   `pitchTickInterval` degrees, and half a turn away lies the inverted horizon
-  with the ground above it. Only the part the face can show is drawn.
+  with the ground above it. Rungs count out from each upright horizon and stop
+  short of the inverted one, so an interval that does not divide 180 still
+  repeats with the ground. Only the part the face can show is drawn.
+- **`pitchTickInterval` is clamped to 0.1–90.** Below that, ladder distances
+  outgrow what a rung index can count, and the rung loop never ends.
 - **Code radii, not the canvas radii.** The `speed-depth` sides and bars sit 4
   units closer to the centre than the file draws them, like the ring.
 

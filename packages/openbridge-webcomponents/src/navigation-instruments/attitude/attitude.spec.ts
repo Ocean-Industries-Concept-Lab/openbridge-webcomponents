@@ -106,6 +106,41 @@ describe('obc-attitude — pitch wraps over a full turn', () => {
 });
 
 describe('obc-attitude — pitch ladder', () => {
+  /** Rung positions measured from the face centre, along the ladder. */
+  const rungOffsets = (el: ObcAttitude) => {
+    const [, shift] = transformOf(horizonOf(el), 'translate');
+    return numbers(el, 'line.rung', 'y1').map((y) => y + shift);
+  };
+
+  it('treats an interval below a tenth of a degree as a tenth', async () => {
+    const el = await mount({pitch: 100, pitchTickInterval: 1e-10});
+    expect(transformOf(horizonOf(el), 'translate')).toEqual([0, 1000 * RUNG]);
+    expect(numbers(el, 'line.rung', 'y1').length).toBeLessThanOrEqual(7);
+  });
+
+  it('mirrors the rungs around the inverted horizon for any interval', async () => {
+    const offsets = rungOffsets(
+      await mount({pitch: 180, pitchTickInterval: 7})
+    );
+    expect(offsets.length).toBeGreaterThan(0);
+    offsets.forEach((offset, i) =>
+      expect(offset).toBeCloseTo(-offsets[offsets.length - 1 - i], 6)
+    );
+  });
+
+  it('does not shift the rungs as the pitch passes half a turn', async () => {
+    const before = rungOffsets(
+      await mount({pitch: 179.99, pitchTickInterval: 7})
+    );
+    const after = rungOffsets(
+      await mount({pitch: 180.01, pitchTickInterval: 7})
+    );
+    expect(after).toHaveLength(before.length);
+    after.forEach((offset, i) =>
+      expect(Math.abs(offset - before[i])).toBeLessThan(1)
+    );
+  });
+
   it('draws a rung every 64 units and none on the horizon line', async () => {
     const el = await mount();
     const rungs = numbers(el, 'line.rung', 'y1');
@@ -181,6 +216,12 @@ describe('obc-attitude — direction lines', () => {
     expect(el.shadowRoot!.querySelector('path.direction-lines')).toBeNull();
     el.showDirectionLines = true;
     await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('path.direction-lines')).not.toBeNull();
+  });
+
+  it('keeps them while the horizon they start from is just off the face', async () => {
+    const el = await mount({pitch: -30, showDirectionLines: true});
+    expect(el.shadowRoot!.querySelector('line.horizon-line')).toBeNull();
     expect(el.shadowRoot!.querySelector('path.direction-lines')).not.toBeNull();
   });
 });

@@ -50,9 +50,11 @@ const SCALE_INNER_RADIUS = innerRingRadiusFor(WatchCircleType.single);
 const RUNG_SPACING = 64;
 const RUNG_HALF_WIDTH = 12;
 /**
- * Largest `pitchTickInterval` drawn. It keeps the ground band at least two
- * rungs tall, so the face never holds more than a few bands.
+ * Range of `pitchTickInterval` that is drawn. The upper end keeps the ground
+ * band at least two rungs tall, so the face never holds more than a few bands.
+ * The lower end keeps ladder distances small enough to count rungs exactly.
  */
+const MIN_PITCH_TICK_INTERVAL = 0.1;
 const MAX_PITCH_TICK_INTERVAL = 90;
 /** Stands in for a `pitchTickInterval` that is not a positive number. */
 const DEFAULT_PITCH_TICK_INTERVAL = 10;
@@ -149,8 +151,8 @@ function isNumber(value: number | undefined | null): value is number {
  *   current pitch. The marker is drawn when either setpoint is set.
  * @property rollSetpoint - Roll the marker is tilted to, in degrees. Without it the marker follows
  *   the current roll.
- * @property pitchTickInterval - Degrees of pitch between two ladder rungs, up to 90. Default `10`,
- *   which shows about ±29° on the face.
+ * @property pitchTickInterval - Degrees of pitch between two ladder rungs, from 0.1 to 90. Default
+ *   `10`, which shows about ±29° on the face.
  * @property showDirectionLines - When `true`, draws the two lines that fan out over the ground and
  *   a heavier horizon line (Figma `aviation-height`, `Direction`).
  * @property showLabels - When `true` (default), labels the roll scale.
@@ -236,7 +238,11 @@ export class ObcAttitude extends LitElement {
   private ladderUnits(degrees: number): number {
     const interval =
       isNumber(this.pitchTickInterval) && this.pitchTickInterval > 0
-        ? Math.min(this.pitchTickInterval, MAX_PITCH_TICK_INTERVAL)
+        ? clamp(
+            this.pitchTickInterval,
+            MIN_PITCH_TICK_INTERVAL,
+            MAX_PITCH_TICK_INTERVAL
+          )
         : DEFAULT_PITCH_TICK_INTERVAL;
     return (degrees * RUNG_SPACING) / interval;
   }
@@ -269,18 +275,15 @@ export class ObcAttitude extends LitElement {
    */
   private renderHorizon(): SVGTemplateResult {
     const halfTurn = this.ladderUnits(180);
+    const turn = 2 * halfTurn;
     const centre = -this.ladderUnits(this.wrappedPitch);
     const top = centre - FACE_RADIUS;
     const bottom = centre + FACE_RADIUS;
 
     const ground: SVGTemplateResult[] = [];
-    for (
-      let n = Math.ceil(top / (2 * halfTurn) - 0.5);
-      n * 2 * halfTurn <= bottom;
-      n++
-    ) {
-      const y = Math.max(n * 2 * halfTurn, top);
-      const height = Math.min((2 * n + 1) * halfTurn, bottom) - y;
+    for (let n = Math.ceil(top / turn - 0.5); n * turn <= bottom; n++) {
+      const y = Math.max(n * turn, top);
+      const height = Math.min(n * turn + halfTurn, bottom) - y;
       if (height > 0) {
         ground.push(
           svg`<rect class="ground" x=${-FACE_RADIUS} y=${y} width=${FACE_RADIUS * 2} height=${height} />`
@@ -291,11 +294,18 @@ export class ObcAttitude extends LitElement {
     const horizons: SVGTemplateResult[] = [];
     const directionLines: SVGTemplateResult[] = [];
     const reach = Math.min(FACE_RADIUS * 2, halfTurn);
-    for (let m = Math.ceil(top / halfTurn); m * halfTurn <= bottom; m++) {
+    // A horizon just off the face still sends its direction lines across it.
+    for (
+      let m = Math.ceil((top - reach) / halfTurn);
+      m * halfTurn <= bottom + reach;
+      m++
+    ) {
       const y = m * halfTurn;
-      horizons.push(
-        svg`<line class="horizon-line" x1=${-FACE_RADIUS} x2=${FACE_RADIUS} y1=${y} y2=${y} />`
-      );
+      if (y >= top && y <= bottom) {
+        horizons.push(
+          svg`<line class="horizon-line" x1=${-FACE_RADIUS} x2=${FACE_RADIUS} y1=${y} y2=${y} />`
+        );
+      }
       if (this.showDirectionLines) {
         // The ground is below an upright horizon and above an inverted one.
         const end = y + (m % 2 === 0 ? reach : -reach);
@@ -305,20 +315,31 @@ export class ObcAttitude extends LitElement {
       }
     }
 
+    // Rungs count out from each upright horizon and stop short of the inverted
+    // one, so the ladder repeats with the ground whatever the interval.
     const rungs: SVGTemplateResult[] = [];
     for (
-      let j = Math.ceil(top / RUNG_SPACING);
-      j * RUNG_SPACING <= bottom;
-      j++
+      let n = Math.floor((top + halfTurn) / turn);
+      n * turn - halfTurn <= bottom;
+      n++
     ) {
-      const y = j * RUNG_SPACING;
-      const turns = y / halfTurn;
-      if (Math.abs(turns - Math.round(turns)) * halfTurn < 0.5) {
-        continue;
+      const origin = n * turn;
+      const first = Math.max(top, origin - halfTurn) - origin;
+      const last = Math.min(bottom, origin + halfTurn) - origin;
+      for (
+        let j = Math.ceil(first / RUNG_SPACING);
+        j * RUNG_SPACING <= last;
+        j++
+      ) {
+        const offset = j * RUNG_SPACING;
+        if (j === 0 || halfTurn - Math.abs(offset) < 0.5) {
+          continue;
+        }
+        const y = origin + offset;
+        rungs.push(
+          svg`<line class="rung" x1=${-RUNG_HALF_WIDTH} x2=${RUNG_HALF_WIDTH} y1=${y} y2=${y} vector-effect="non-scaling-stroke" />`
+        );
       }
-      rungs.push(
-        svg`<line class="rung" x1=${-RUNG_HALF_WIDTH} x2=${RUNG_HALF_WIDTH} y1=${y} y2=${y} vector-effect="non-scaling-stroke" />`
-      );
     }
 
     return svg`

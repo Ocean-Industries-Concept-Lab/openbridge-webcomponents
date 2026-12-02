@@ -361,7 +361,11 @@ function generateTickmarks({
 }): {svgs: SVGTemplateResult[]; values: number[]} {
   const tickmarksSvg: SVGTemplateResult[] = [];
   const values: number[] = [];
-  for (let v = 0; v < maxValue; v += interval) {
+  // A scale that does not reach zero starts its ladder at its own near end.
+  const firstUp = minValue > 0 ? Math.ceil(minValue / interval) * interval : 0;
+  const firstDown =
+    maxValue < 0 ? (Math.ceil(maxValue / interval) - 1) * interval : -interval;
+  for (let v = firstUp; v < maxValue; v += interval) {
     if (skipValues.includes(v)) {
       continue;
     }
@@ -371,7 +375,7 @@ function generateTickmarks({
       svg`<line x1=${tickmarksX} x2=${tickmarksX + tickmarksWidth} y1=${y} y2=${y} stroke="var(--instrument-frame-tertiary-color)" stroke-width="1" vector-effect="non-scaling-stroke"/>`
     );
   }
-  for (let v = -interval; v > minValue; v -= interval) {
+  for (let v = firstDown; v > minValue; v -= interval) {
     if (skipValues.includes(v)) {
       continue;
     }

@@ -114,6 +114,47 @@ describe('watchfaceLinear labels', () => {
   });
 });
 
+describe('watchfaceLinear tick ladders', () => {
+  const HEIGHT = 336;
+  const tickYs = (minValue: number, maxValue: number) => {
+    const host = document.createElement('div');
+    render(
+      watchfaceLinear(
+        {height: HEIGHT, width: 72, scaleWidth: 24, minValue, maxValue},
+        [],
+        undefined,
+        {container: 'white'},
+        {hideContainer: true, off: false, priority: Priority.regular},
+        {primaryTickmarkInterval: 50, secondaryTickmarkInterval: 10},
+        []
+      ),
+      host
+    );
+    return [...host.querySelectorAll('line')].map((line) =>
+      Number(line.getAttribute('y1'))
+    );
+  };
+
+  it('keeps the ladder of a scale around zero as it was', () => {
+    const ys = tickYs(-100, 100);
+    expect(ys).toHaveLength(19);
+    expect(Math.min(...ys)).toBe(-HEIGHT / 2 + (10 * HEIGHT) / 200);
+    expect(Math.max(...ys)).toBe(HEIGHT / 2 - (10 * HEIGHT) / 200);
+  });
+
+  it('draws only the ticks a scale far above zero can show', () => {
+    const ys = tickYs(1000, 1200);
+    expect(ys).toHaveLength(20);
+    expect(ys.every((y) => Math.abs(y) <= HEIGHT / 2)).toBe(true);
+  });
+
+  it('draws only the ticks a scale far below zero can show', () => {
+    const ys = tickYs(-1200, -1000);
+    expect(ys).toHaveLength(19);
+    expect(ys.every((y) => Math.abs(y) <= HEIGHT / 2)).toBe(true);
+  });
+});
+
 describe('resolveLinearAdvice', () => {
   const advices = [
     {min: 10, max: 20, category: 'caution'},
