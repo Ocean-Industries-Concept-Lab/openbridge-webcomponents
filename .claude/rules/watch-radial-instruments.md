@@ -539,26 +539,26 @@ Common instrument CSS variables used in `watch.ts` and helpers:
 
 ## Component Quick Reference
 
-| Component                   | Uses                                     | Key Features                                                                                                         |
-| --------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `obc-watch`                 | Helper modules                           | Core renderer - shared circular rendering logic                                                                      |
-| `instrument-radial`         | `obc-watch`                              | Generic building block with configurable `getAngle()`                                                                |
-| `compass`                   | `obc-watch` + overlay                    | Full compass: HDG/COG arrow styles, ROT, vessel, wind/current, center readouts                                       |
-| `heading`                   | `obc-watch` + overlay                    | Simplified compass: HDG/COG arrow styles, optional vessel, center readouts                                           |
-| `rate-of-turn`              | `obc-watch`                              | ROT dots/bar, track bar (barAreas+needles), center readout                                                           |
-| `rudder`                    | `obc-watch` + overlay                    | Half-circle: 40% top clipped, needle variant                                                                         |
-| `speed-gauge`               | `obc-watch` + overlay                    | Speed arc: custom angle mapping, full needle                                                                         |
-| `wind`                      | `obc-watch` + overlay                    | Wind rose with histogram                                                                                             |
-| `pitch` / `roll`            | `single-axis-inclinometer` → `obc-watch` | Single-axis inclinometer: side arc scale, single/dual scale, optional center readout                                 |
-| `pitch-roll`                | `obc-watch`                              | Pitch + roll on one face; 4 arcs, optional zoomed sub-watches                                                        |
-| `pitch-roll-heave`          | `obc-watch` + `watchfaceLinear`          | Pitch arc + roll arc + linear heave column in the band slot; single/dual scale, optional stacked readouts            |
-| `gauge-radial`              | `instrument-radial`                      | Thin wrapper adding `enhanced` prop                                                                                  |
-| `gauge-proportional`        | `obc-watch` (`splitBand`) + overlay      | Proportional band gauge: split lanes, secondary value, medium priority, compact stack, `faceDiameter`                |
-| `rot-sector`                | `instrument-radial`                      | Rate of turn sector gauge                                                                                            |
-| `azimuth-thruster`          | `obc-watch` + overlay                    | Thruster with angle setpoint and thrust bar                                                                          |
-| `gauge-valve` (automation/) | `obc-watch`                              | Per-port track sectors (`areas` + `roundRadius`/`outlined`), cap-pill `needles`, 60° scale, `scalePosition` rotation |
-| `gnss-skyplot`              | `obc-watch` + `concentric-grid`          | Satellites by azimuth/elevation on the concentric face; categorical hue per constellation, optional legend           |
-| `attitude`                  | `obc-watch` + two overlays               | Moving horizon behind a fixed symbol; `single` band as the roll scale, turned by `rotation` under a fixed arrow head |
+| Component                   | Uses                                     | Key Features                                                                                                            |
+| --------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `obc-watch`                 | Helper modules                           | Core renderer - shared circular rendering logic                                                                         |
+| `instrument-radial`         | `obc-watch`                              | Generic building block with configurable `getAngle()`                                                                   |
+| `compass`                   | `obc-watch` + overlay                    | Full compass: HDG/COG arrow styles, ROT, vessel, wind/current, center readouts                                          |
+| `heading`                   | `obc-watch` + overlay                    | Simplified compass: HDG/COG arrow styles, optional vessel, center readouts                                              |
+| `rate-of-turn`              | `obc-watch`                              | ROT dots/bar, track bar (barAreas+needles), center readout                                                              |
+| `rudder`                    | `obc-watch` + overlay                    | Half-circle: 40% top clipped, needle variant                                                                            |
+| `speed-gauge`               | `obc-watch` + overlay                    | Speed arc: custom angle mapping, full needle                                                                            |
+| `wind`                      | `obc-watch` + overlay                    | Wind rose with histogram                                                                                                |
+| `pitch` / `roll`            | `single-axis-inclinometer` → `obc-watch` | Single-axis inclinometer: side arc scale, single/dual scale, optional center readout                                    |
+| `pitch-roll`                | `obc-watch`                              | Pitch + roll on one face; 4 arcs, optional zoomed sub-watches                                                           |
+| `pitch-roll-heave`          | `obc-watch` + `watchfaceLinear`          | Pitch arc + roll arc + linear heave column in the band slot; single/dual scale, optional stacked readouts               |
+| `gauge-radial`              | `instrument-radial`                      | Thin wrapper adding `enhanced` prop                                                                                     |
+| `gauge-proportional`        | `obc-watch` (`splitBand`) + overlay      | Proportional band gauge: split lanes, secondary value, medium priority, compact stack, `faceDiameter`                   |
+| `rot-sector`                | `instrument-radial`                      | Rate of turn sector gauge                                                                                               |
+| `azimuth-thruster`          | `obc-watch` + overlay                    | Thruster with angle setpoint and thrust bar                                                                             |
+| `gauge-valve` (automation/) | `obc-watch`                              | Per-port track sectors (`areas` + `roundRadius`/`outlined`), cap-pill `needles`, 60° scale, `scalePosition` rotation    |
+| `gnss-skyplot`              | `obc-watch` + `concentric-grid`          | Satellites by azimuth/elevation on the concentric face; categorical hue per constellation, optional legend              |
+| `attitude`                  | `obc-watch` + two overlays               | Moving horizon behind a fixed symbol; `single` band as the roll scale, turned by `rotation`; two `watchfaceLinear` bars |
 
 ---
 
@@ -819,19 +819,27 @@ verify that before retuning any of the constants.
 ## `obc-attitude` layer contract
 
 Three layers share one frame: an `<svg>` with the horizon, then `obc-watch`,
-then an `<svg>` with the vessel symbol and the roll pointer.
+then an `<svg>` with the flight path vector, the vessel symbol, the roll
+pointer and the side bars.
 
 - **The horizon stays under the watch.** The ground is clipped to the face
   circle only, and the roll scale band's own fill is what hides it where the
   two overlap. Moved above the watch, it paints over the band.
-- **`horizonTransform` carries the pitch and the roll.** Anything that belongs
-  on the ladder takes that transform, so it slides and tilts with the ground.
+- **Both overlays use `horizonTransform`.** The flight path vector sits on the
+  ladder, so it takes the same slide and tilt as the ground, then turns back
+  by the roll to stay upright. Its drift uses the ladder's scale sideways.
 - **The roll scale turns, the pointer does not.** The pointer and the vessel
   symbol are fixed to the vehicle. `obc-watch` gets `rollScaleRotation` as its
   `rotation`: against the roll, plus half a turn while the pitch is past
   vertical, so the zero mark keeps pointing at the sky. The arc that closes
   the face edge takes the same rotation. `rotation` stays a number at zero
   roll, or the labels would jump between the watch's two label layouts.
+- **The `speed-depth` window does not turn.** It shows the roll scale 45°
+  either side of the top and, when upside down, of the bottom.
+  `narrowScaleSpan` cuts the band to that through `areas`, so nothing has to
+  clip the watch and the band never reaches the side bars. The zero mark goes
+  when it leaves the window, and `obc-watch` is left out once none of the
+  scale is inside. The window's edge is drawn wherever the band is not.
 - **The ladder is periodic.** `y = 0` is the horizon, one rung is
   `pitchTickInterval` degrees, and half a turn away lies the inverted horizon
   with the ground above it. Rungs count out from each upright horizon and stop
@@ -839,9 +847,11 @@ then an `<svg>` with the vessel symbol and the roll pointer.
   repeats with the ground. Only the part the face can show is drawn.
 - **`pitchTickInterval` is clamped to 0.1–90.** Below that, ladder distances
   outgrow what a rung index can count, and the rung loop never ends.
+- **Code radii, not the canvas radii.** The `speed-depth` sides and bars sit 4
+  units closer to the centre than the file draws them, like the ring.
 
-`attitude.spec.ts` pins the transform, the wrap-around, the rungs and the
-turn of the roll scale.
+`attitude.spec.ts` pins the transform, the wrap-around, the rungs, the turn
+of the roll scale and the marker position.
 
 ---
 
