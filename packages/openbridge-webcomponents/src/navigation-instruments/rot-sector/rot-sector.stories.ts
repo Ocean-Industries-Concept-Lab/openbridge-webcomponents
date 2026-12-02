@@ -12,6 +12,7 @@ const meta: Meta<typeof ObcRotSector> = {
   component: 'obc-rot-sector',
   decorators: [widthDecorator],
   args: {
+    hasReadout: false,
     width: 400,
     maxValue: 60,
     primaryTickmarkInterval: 30,

@@ -101,6 +101,10 @@ const MIN_ARC_HALF_DEG = 2;
  *   drawn instead of `vesselImageSide` in the same 160 × 160 box. A palette without a URL falls
  *   back to the nearest one (see `VesselImageSrc`).
  * @availableWhen vesselImageSideSrc hasReadout==false
+ * @availableWhen vesselImageFore hasReadout==false
+ * @availableWhen vesselImageSide hasReadout==false
+ * @availableWhen scaleForeImage hasReadout==false
+ * @availableWhen priorityElements priority==enhanced
  * @stable
  */
 @customElement('obc-pitch-roll')

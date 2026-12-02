@@ -28,8 +28,9 @@ export enum AlertDetailPageType {
   card = 'card',
 }
 
-@localized()
 /**
+ * @availableWhen timeFormatter hasActivated==true || hasAcknowledged==true || hasRectified==true
+ * @availableWhen timeSinceFormatter hasTimer==true || hasShelvingTimer==true
  * @slot note-label - Label for the note section, rendered when `hasNote` is true
  * @slot note - Note content, rendered when `hasNote` is true
  * @slot readout-graph-title - Title for the readout graph, rendered when `hasReadoutGraph` is true
@@ -37,6 +38,9 @@ export enum AlertDetailPageType {
  * @slot action - Action controls, rendered when `hasActions` is true
  * @slot <detail>-label - Overrides the label of the `<detail>` field (e.g. `tagId-label`, `category-label`, `time-label`)
  * @slot <detail>-value - Overrides the value of the `<detail>` field (e.g. `tagId-value`, `category-value`, `time-value`)
+ */
+@localized()
+/**
  * @beta
  */
 @customElement('obc-alert-detail-page')

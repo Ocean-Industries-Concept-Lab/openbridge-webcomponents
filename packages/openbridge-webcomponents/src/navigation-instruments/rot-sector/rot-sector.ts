@@ -90,8 +90,11 @@ import {AdviceMixin} from '../../svghelpers/advice-mixin.js';
  * @property hasReadout - When `true`, shows a centered `<obc-readout>` (label `ROT`, unit `DEG/min`)
  *   under the arc with the current rate-of-turn value. Default `false`.
  * @property label - Readout label. Default `ROT`.
+ * @availableWhen label hasReadout==true
  * @property unit - Readout unit. Default `DEG/min`.
+ * @availableWhen unit hasReadout==true
  * @property fractionDigits - Number of fraction digits shown in the readout. Default `0`.
+ * @availableWhen fractionDigits hasReadout==true
  * @stable
  */
 @customElement('obc-rot-sector')

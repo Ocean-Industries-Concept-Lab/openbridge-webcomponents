@@ -35,13 +35,20 @@ export enum ObcRollType {
  * @element obc-roll
  *
  * @property label - Readout label. Default `Roll`.
+ * @availableWhen label hasReadout==true
  * @property unit - Readout unit. Default `DEG`.
+ * @availableWhen unit hasReadout==true
  * @property fractionDigits - Number of fraction digits shown in the readout. Default `0`.
+ * @availableWhen fractionDigits hasReadout==true
  * @property type - `single-scale` shows one arc at the bottom (default); `dual-scale` also
  *   shows the scale on the top arc (the indicator's opposite end).
  * @property vesselImageForeSrc - Image URLs per palette (`{bright, day, dusk, night}`, SVG, PNG or data URLs)
  *   drawn instead of `vesselImageFore` in the same 160 × 160 box. A palette without a URL falls
  *   back to the nearest one (see `VesselImageSrc`).
+ * @availableWhen vesselImageForeSrc hasReadout==false
+ * @availableWhen vesselImageFore hasReadout==false
+ * @availableWhen scaleForeImage hasReadout==false
+ * @availableWhen triggerRollAdvice maxRollAdvice!=undefined
  * @stable
  */
 @customElement('obc-roll')

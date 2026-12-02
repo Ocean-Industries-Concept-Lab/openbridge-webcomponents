@@ -32,6 +32,7 @@ const meta = {
   decorators: [widthDecorator],
   args: {
     width: 400,
+    hasReadout: false,
   },
   argTypes: {
     width: {control: {type: 'range', min: 100, max: 1000, step: 1}},

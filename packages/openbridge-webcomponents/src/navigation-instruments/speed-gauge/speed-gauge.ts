@@ -93,8 +93,11 @@ export type SpeedAdvice = AdviceInput & {minSpeed: number; maxSpeed: number};
  * @property hasReadout - When `true`, shows a centered `<obc-readout>` (label `STW`, unit `KN`)
  *   below the gauge with the current speed. Default `false`.
  * @property label - Readout label. Default `STW`.
+ * @availableWhen label hasReadout==true
  * @property unit - Readout unit. Default `KN`.
+ * @availableWhen unit hasReadout==true
  * @property fractionDigits - Number of fraction digits shown in the readout. Default `1`.
+ * @availableWhen fractionDigits hasReadout==true
  * @property faceDiameter - Outer-ring diameter in CSS pixels. When set, the instrument renders at a
  *   fixed intrinsic size derived from the ring, arc shape and label reserve —
  *   so instruments sharing the same value have identical ring circumference

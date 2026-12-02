@@ -34,7 +34,9 @@ export enum AzimuthThrusterLabeledSize {
  * @availableWhen thrustSetpointAtZeroDeadband thrustSetpoint!=undefined
  * @availableWhen thrustSetpointOverride thrustSetpoint!=undefined
  * @property adviceTrigger - Which readings trigger an advice on both axes: the value, the setpoint, or either (the default).
+ * @availableWhen adviceTrigger angleAdvices!=[] || thrustAdvices!=[]
  * @property adviceEmphasis - The design's emphasis rules between go-to and no-go bands, off by default.
+ * @availableWhen adviceEmphasis angleAdvices!=[] || thrustAdvices!=[]
  * @deprecated The azimuth-thruster-labeled component is deprecated and will be removed in future releases.
  * Please make a combined component by using <obc-azimuth-thruster> in combination with <obc-readout> instead.
  */

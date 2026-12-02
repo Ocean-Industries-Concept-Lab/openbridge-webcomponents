@@ -112,7 +112,9 @@ export enum TankChartMode {
  *   a non-clickable tank ignores this (matching `obc-elevated-card`).
  * @availableWhen activated clickable==true
  * @property chartData - Time-series data points for the embedded gauge-trend (graph modes only).
+ * @availableWhen chartData chartMode!=bar && static==false
  * @property priority - Priority hint forwarded to child charts (regular | enhanced).
+ * @availableWhen priority static==false
  * @property advice - Advice overlays. Forwarded to the embedded `obc-gauge-trend` in
  *   `graph` / `graph-and-bar` modes, or rendered as pills over the static
  *   bar in `bar` mode.
@@ -144,6 +146,7 @@ export enum TankChartMode {
  *   intentionally omits the trend indicator (a static tank represents
  *   "device present, current state unknown"). `attribute: false` per the
  *   repo's positive-default-true boolean convention.
+ * @availableWhen showTrendSymbol static==false
  * @property percentFractionDigits - Number of fraction digits used to format the percent readout in the
  *   non-compact (regular) layout. Defaults to `0` (integer percent). The
  *   compact layout always renders integer percent to keep its fixed-width
@@ -151,6 +154,7 @@ export enum TankChartMode {
  *   rather than percent, so this property has no effect there — pass a
  *   pre-formatted value through the `max-value` slot if fractional
  *   precision is needed (see the `WithFractionDigits` story).
+ * @availableWhen percentFractionDigits compact==false && static==false
  * @property static - Display-only variant for a device whose current state is unknown: the
  *   chart cell is hidden, the bordered area is filled with
  *   `--container-section-color` and the readout is centred inside it. Always
@@ -166,11 +170,15 @@ export enum TankChartMode {
  * @property chartMode - Chart cell rendering mode: `bar` (default) is a static fill bar driven by
  *   `value` and `max`, `graph` embeds an `obc-gauge-trend` line/area chart,
  *   and `graphAndBar` embeds one with an integrated side bar.
+ * @availableWhen chartMode static==false
  * @property hasGraphIcon - Overlays a decorative icon centred on the chart cell — the energy-battery
  *   icon for a battery tank, the generic tank icon otherwise. Works in every
  *   `chartMode` and both orientations; the icon sits in a fixed CSS layer
  *   above the bar or graph and is silhouetted so it stays legible on any
  *   fill, and its size follows the ambient `obc-component-size-*` class.
+ * @availableWhen hasGraphIcon static==false
+ * @availableWhen value static==false
+ * @availableWhen trend showTrendSymbol==true && static==false
  * @property badgeControl - Control badge rendered in the `badges` cell. A non-`None` value renders an
  *   `<obc-automation-badge>` as fallback content for the `badges` slot, so any
  *   slotted content wins. The cell orders the four badges control, alert,

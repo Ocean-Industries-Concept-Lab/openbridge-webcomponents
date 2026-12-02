@@ -101,6 +101,9 @@ function topCircleSideIntersection(
  * ## Usage Guidelines
  *
  * Use for a small combined direction and magnitude cue next to numeric readouts. For a full azimuth instrument with scales and setpoints, use **`obc-azimuth-thruster`** instead.
+ * @availableWhen value state!=off
+ * @availableWhen type state!=off
+ * @availableWhen hasSilhouette state!=off
  * @stable
  */
 @customElement('obc-propulsion-azimuth-indicator')

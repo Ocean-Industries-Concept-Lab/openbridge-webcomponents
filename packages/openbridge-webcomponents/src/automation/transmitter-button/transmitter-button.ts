@@ -70,14 +70,27 @@ const readoutSizeBySize: Record<TransmitterButtonSize, ReadoutListItemSize> = {
  * | icon      | `value` variant and `hasIcon` | Leading icon beside the value. |
  *
  * @property maxDigits - Integer digits to reserve / hint (independent of `fractionDigits`).
+ * @availableWhen maxDigits variant==value
  * @property hasSignSpacer - Reserve a minus-sign column on every segment, filled by the real sign
  *   only while a value is negative, so the width does not change across zero.
+ * @availableWhen hasSignSpacer variant==value
  * @property hasDegree - Show a degree column between the value and the unit (e.g. `12.3°` then `C`).
+ * @availableWhen hasDegree variant==value
  * @property adviceValue - Advisory value shown in the leading advice segment when `hasAdvice`.
+ * @availableWhen adviceValue variant==value && hasAdvice==true
  * @property setpointValue - Target value shown in the setpoint segment when `hasSetPoint`.
+ * @availableWhen setpointValue variant==value && hasSetPoint==true
  * @property label - Short tag identifier shown in the `tag` variant (e.g. `TT`).
+ * @availableWhen label variant==tag
  * @property idTag - Identifier appended to the button's accessible name only (e.g. `#0001`); the
  *   parent transmitter draws the visible tag outside the button, where it cannot join the name.
+ * @availableWhen value variant==value
+ * @availableWhen unit variant==value
+ * @availableWhen fractionDigits variant==value
+ * @availableWhen hintedZeros variant==value
+ * @availableWhen hasIcon variant==value
+ * @availableWhen hasAdvice variant==value
+ * @availableWhen hasSetPoint variant==value
  * @slot icon - Leading icon beside the value.
  *
  * @experimental

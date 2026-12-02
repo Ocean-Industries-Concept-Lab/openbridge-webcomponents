@@ -252,6 +252,9 @@ function pointOnArc(
  * Use when the UI needs a compact rudder cue next to readouts or controls. Use
  * `obc-rudder` when the full semicircular scale, labels, and watch-based
  * setpoint treatment are required.
+ * @availableWhen angle state!=Off
+ * @availableWhen setpoint state==NotInCommand
+ * @availableWhen hasSilhouette state!=Off
  * @stable
  */
 @customElement('obc-rudder-indicator')

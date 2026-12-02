@@ -107,6 +107,9 @@ function interactiveRender(args: SystemMenuStoryArgs) {
 const meta: Meta<SystemMenuStoryArgs> = {
   title: 'Application Components/Menus/System Menu',
   tags: ['6.0'],
+  args: {
+    smallScreen: false,
+  },
   component: 'obc-system-menu',
   argTypes: {
     condensed: {table: {category: 'Attributes'}},

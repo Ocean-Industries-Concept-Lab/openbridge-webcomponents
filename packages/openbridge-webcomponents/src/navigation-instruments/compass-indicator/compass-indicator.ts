@@ -51,6 +51,7 @@ export enum CompassIndicatorDirection {
  * @property northUp - When `true` (default) the compass face stays north-up and the arrow
  *   rotates by `angle`; when `false` the arrow stays pointing up and the face
  *   rotates instead, the heading-up presentation.
+ * @availableWhen northUp direction!=North && type==Regular
  * @stable
  */
 @customElement('obc-compass-indicator')

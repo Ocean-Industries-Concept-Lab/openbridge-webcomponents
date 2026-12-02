@@ -47,6 +47,12 @@ const WIND_PATTERN_SCALE_SINGLE = 1.28125;
  * @property vesselImageSrc - Image URLs per palette (`{bright, day, dusk, night}`, SVG, PNG or data URLs)
  *   drawn instead of `vesselImage` in the same 160 × 160 box. A palette without a URL falls
  *   back to the nearest one (see `VesselImageSrc`).
+ * @availableWhen vesselImageSrc variant!=small
+ * @availableWhen vesselImage variant!=small
+ * @availableWhen vesselHeadingDeg variant!=small
+ * @availableWhen windHistogramData visualization==histogram
+ * @availableWhen smallVariantMaxPx variant==auto
+ * @availableWhen mediumVariantMaxPx variant==auto
  * @stable
  */
 @customElement('obc-wind')

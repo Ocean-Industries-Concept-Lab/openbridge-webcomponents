@@ -32,22 +32,32 @@ import {msg} from '@lit/localize';
  * @property showClock - Toggles rendering of the clock slot
  * @property showLinkButton - Toggles visibility of link button
  * @property linkButtonActivated - Activated state of link button
+ * @availableWhen linkButtonActivated showLinkButton==true
  * @property showUserButton - Toggles visibility of user button
  * @property userButtonActivated - Activated state of user button
+ * @availableWhen userButtonActivated showUserButton==true
  * @property showDimmingButton - Toggles visibility of dimming button
  * @property dimmingButtonActivated - Activated state of dimming button
+ * @availableWhen dimmingButtonActivated showDimmingButton==true
  * @property showSystemButton - Toggles visibility of system button
  * @property systemButtonActivated - Activated state of system button
+ * @availableWhen systemButtonActivated showSystemButton==true
  * @property showScreenButton - Toggles visibility of screen button
  * @property screenButtonActivated - Activated state of screen button
+ * @availableWhen screenButtonActivated showScreenButton==true
  * @property showNotificationButton - Toggles visibility of notification button
  * @property notificationButtonActivated - Activated state of notification button
+ * @availableWhen notificationButtonActivated showNotificationButton==true
  * @property showAlertButton - Toggles visibility of alert button
  * @property alertButtonActivated - Activated state of alert button
+ * @availableWhen alertButtonActivated showAlertButton==true
  * @property showFleetButton - Toggles visibility of fleet button
  * @property fleetButtonSelected - Selected state of fleet button
+ * @availableWhen fleetButtonSelected showFleetButton==true
  * @property fleetButtonActivated - Active state of fleet button while selection is pending
+ * @availableWhen fleetButtonActivated showFleetButton==true
  * @property fleetButtonLabel - Label for the fleet button
+ * @availableWhen fleetButtonLabel showFleetButton==true
  * @property hasRightTrayLeading - Renders the `right-tray-leading` slot first in the right-hand button group
  * @slot clock - Custom clock content, rendered when `showClock` is true
  * @slot integration-buttons - Regular vessel integration buttons

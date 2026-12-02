@@ -110,10 +110,12 @@ export enum NavigationItemRole {
  * @property itemRole - Role of the item's control inside a composite widget, set by the parent:
  *   `menuitem`, or `menuitemradio` with `aria-checked` mirroring `checked`. The role belongs on
  *   the control, not on the host: a role on the host wraps a focusable control in another one.
+ * @availableWhen itemRole treeMode==false
  * @property focusable - Whether the item is in the tab order. A menu that owns a roving tabindex,
  *   such as `obc-context-menu-input`, manages this (one item focusable at a time); a standalone item stays tabbable.
  *   Hidden in icon-only variants.
- * @availableWhen label variant in [Full, Compact]
+ * @availableWhen label treeMode==true || (variant!=IconOnly && variant!=IconOnlyLarge)
+ * @availableWhen focusable treeMode==false
  * @property href - The URL to navigate to when the item is clicked.
  *   If set, the item is rendered as a link (`<a href="..." />`).
  *   If undefined, acts as a button.
@@ -131,10 +133,13 @@ export enum NavigationItemRole {
  * @availableWhen hasTrailingIcon group==false || variant==IconOnly
  * @property treeMode - Set by `obc-navigation-menu` in its Tree variant — renders the row as a tree item.
  * @property treeBranches - Indentation columns for tree mode, assigned by `obc-navigation-menu`.
+ * @availableWhen treeBranches treeMode==true
  * @property terminalType - Terminal type for the row in the Tree variant — one of `regular` (default),
  *   `aggregated-header`, or `group-header`. Has no effect in the flat variants.
+ * @availableWhen terminalType treeMode==true
  * @property alerts - Per-severity alert counts shown as trailing badges, in the Tree variant
  *   only. Forwarded to the underlying `obc-tree-navigation-item`.
+ * @availableWhen alerts treeMode==true
  * @slot icon - Leading icon slot (optional, shown if provided). Set `hasIcon` to `true` to show the icon.
  * @slot trailing-icon - Trailing icon slot (optional, shown if provided). Set `hasTrailingIcon` to `true` to show.
  * @fires click - Fired when the navigation item is clicked, either as a link or as a button.

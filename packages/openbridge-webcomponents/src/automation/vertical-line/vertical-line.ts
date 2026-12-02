@@ -7,6 +7,7 @@ import {customElement} from '../../decorator.js';
  * Vertical line component
  *
  * The vertical line is 24px * length + 1px. +1 px to make sure that connecting lines are overlapping, to hide the gap between them.
+ * @availableWhen medium lineType!=connector
  * @deprecated The line components are deprecated and will be removed in future releases.
  * Please use the `@oicl/connector-diagram` package instead.
  */

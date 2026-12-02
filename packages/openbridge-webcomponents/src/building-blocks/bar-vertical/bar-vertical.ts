@@ -68,6 +68,7 @@ export {
  * @property maxValue - Maximum scale value (manual mode)
  * @property reverse - Plot `minValue` at the top so values grow downward.
  * @property height - Total height in pixels (including padding bands)
+ * @availableWhen height fixedAspectRatio==false
  * @property paddingTop - Padding above the drawing area
  * @property paddingBottom - Padding below the drawing area
  * @property side - Which side this scale lives on
@@ -92,16 +93,22 @@ export {
  * @property barThickness - Bar/fill thickness in pixels
  * @property tickThickness - Tickmark band thickness in pixels.
  * @property labelThickness - Label band thickness in pixels.
+ * @availableWhen labelThickness showLabels==true
  * @property mainTickmarks - Array of values for main tickmarks. When undefined, no main tickmarks shown.
  *   When empty array [], defaults to [minValue, 0, maxValue].
+ * @availableWhen mainTickmarks hasScale==true || (showLabels==true && showMainTickmarkLabels==true)
  * @property primaryTickmarkInterval - Interval for primary (longest) tickmarks with labels (minimum 1).
  *   When undefined, no primary tickmarks are shown.
+ * @availableWhen primaryTickmarkInterval hasScale==true || showLabels==true
  * @property secondaryTickmarkInterval - Interval for secondary (medium) tickmarks (minimum 1).
  *   When undefined, no secondary tickmarks are shown.
+ * @availableWhen secondaryTickmarkInterval hasScale==true
  * @property tertiaryTickmarkInterval - Interval for tertiary (shortest) tickmarks (minimum 1).
  *   When undefined, no tertiary tickmarks are shown.
+ * @availableWhen tertiaryTickmarkInterval hasScale==true
  * @property scaleType - Scale display mode: regular or condensed (shorter ticks)
  * @property frameStyle - Frame style: regular (4px gap for all), flat (main tickmarks touch edge), framed, or instrument
+ * @availableWhen frameStyle hasScale==true && mainTickmarks!=undefined
  * @property borderRadiusPosition - Border radius position based on component layout
  * @availableWhen borderRadiusPosition hasBar==true
  * @property instrumentMode - When true, the component is used inside an instrument (e.g., gauge-trend).

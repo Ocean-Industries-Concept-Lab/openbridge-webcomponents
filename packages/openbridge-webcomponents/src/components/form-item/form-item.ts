@@ -91,6 +91,8 @@ export type ObcFormItemActionChangeEvent = CustomEvent<{
  *
  * @availableWhen itemId type in [EnabledActionFirst, EnabledActionLast]
  * @availableWhen errorText type in [EnabledActionFirst, EnabledActionLast] && hasError==true
+ * @availableWhen hasError type in [EnabledActionFirst, EnabledActionLast]
+ * @availableWhen hasShader type in [View, Inactive]
  * @availableWhen statusIcon type in [FilledStatusFirst, FilledStatusLast]
  * @slot icon - Optional leading icon content.
  * @slot - Main row text or content.

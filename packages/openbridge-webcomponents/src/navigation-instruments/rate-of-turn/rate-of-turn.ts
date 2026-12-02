@@ -62,6 +62,7 @@ export {RotType, RotPosition};
  *   When `undefined`, the legacy `rotationsPerMinute` value is used.
  * @property rotDotAnimationFactor - Visual amplification applied to the spinning dot animation. Default `18`
  *   keeps the legacy visual feel (≈1 rpm at 20°/min).
+ * @availableWhen rotDotAnimationFactor rateOfTurnDegreesPerMinute!=undefined
  * @property hasTrackBar - When `true`, shows a bar in the ring band from the twelve o'clock
  *   position to the measured rate of turn, with a needle marker at its end
  *   and sector tickmarks. Pairs with `watchCircleType="double"` for the
@@ -83,6 +84,10 @@ export {RotType, RotPosition};
  * @property fractionDigits - Number of fraction digits shown in the readout. Default `0`.
  * @availableWhen fractionDigits hasReadout==true
  * @property rotationsPerMinute - Legacy visual input, read only while `rateOfTurnDegreesPerMinute` is unset: the dot ring's spin in rotations per minute; the track bar ignores it. A measured rate of turn goes in `rateOfTurnDegreesPerMinute`.
+ * @availableWhen rotationsPerMinute rateOfTurnDegreesPerMinute==undefined
+ * @availableWhen barStartAngle rotType==bar
+ * @availableWhen barEndAngle rotType==bar
+ * @availableWhen rotAtZeroDeadband rotType==bar
  * @stable
  */
 @customElement('obc-rate-of-turn')

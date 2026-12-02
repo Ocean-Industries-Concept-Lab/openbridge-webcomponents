@@ -103,6 +103,7 @@ export enum CheckButtonCheckboxAppearance {
  * @property hasUncheckedIcon - If true, uses the `unchecked-icon` slot for the unchecked state in checkbox mode.
  *   Otherwise, uses the default unchecked icon.
  * @availableWhen hasUncheckedIcon type==checkbox
+ * @availableWhen checkboxAppearance type==checkbox
  * @property checked - Whether the button is currently checked (selected/on).
  *   When clicked, this state toggles and the `check-button-click` event is fired.
  * @property type - Visual style and toggle behaviour: `regular` (default) is a standard
@@ -139,7 +140,6 @@ export class ObcCheckButton extends LitElement {
    * Keep `default` for existing behavior. Use `updated` for the new checkbox visuals.
    *
    * @default 'default'
-   * @availableWhen type==checkbox
    */
   @property({type: String, attribute: 'checkbox-appearance'})
   checkboxAppearance: CheckButtonCheckboxAppearance =

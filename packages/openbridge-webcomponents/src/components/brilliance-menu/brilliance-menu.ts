@@ -124,10 +124,14 @@ const PALETTE_TAB_ID = 'palette';
  * @property variant - The variant of the menu. Possible values: `'normal'`, `'compact'`, `'tabbed'`.
  *   Defaults to `'normal'`.
  * @property brightnessUnit - The unit of the brightness value.
+ * @availableWhen brightnessUnit variant!=compact
  * @property brightnessMax - The maximum value of the brightness slider.
  * @property brightnessMinorStep - The minor step of the brightness slider.
+ * @availableWhen brightnessMinorStep variant!=compact && brightnessInputVariant==buttons
  * @property brightnessMajorStep - The major step of the brightness slider.
+ * @availableWhen brightnessMajorStep variant!=compact && brightnessInputVariant==buttons
  * @property brightnessInputVariant - The variant of the brightness input.
+ * @availableWhen brightnessInputVariant variant!=compact
  * @property showScreenControlLink - If true, displays the screen control link.
  * @property showAdditionalScreenControls - If true, displays the additional screen controls slot.
  * @property softDismiss - Lets the menu close itself on a click outside it, on `Escape`, or when another menu opens. The page is covered while the menu is open, so the closing click reaches nothing there; only the top bar's strip stays clickable, which is how its buttons switch or close menus in one click. Wire it with three bindings: set `softDismiss`, bind `open` to a flag you keep, and reset that flag on `close`. The button that opens the menu needs no wiring of its own: flip the flag from its click, or from the button event of `obc-top-bar` or `obc-integration-bar`. The user menu's *Soft Dismiss From A Bar Button* story shows that wiring, the brilliance menu's *Soft Dismiss* story the one for a button you hold yourself (`bindPopoverTrigger`), and the vue demo runs its top bar this way. Leave it off to show and hide the menu yourself.

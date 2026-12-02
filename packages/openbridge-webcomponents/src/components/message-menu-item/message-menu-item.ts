@@ -112,6 +112,8 @@ export enum ObcMessageMenuItemSize {
  *
  * @availableWhen primaryActionLabel hasActionLabelSlot==false
  * @availableWhen hasTrailingIcon stackVertical==false
+ * @availableWhen enablePrimaryAction primaryActionLabel!='' || hasActionLabelSlot==true
+ * @availableWhen enableSecondaryAction secondaryActionLabel!=''
  * @slot title - Message title (shown when `hasTitleSlot` is true).
  * @slot description - Message description (shown when `hasDescriptionSlot` is true).
  * @slot action-label - Primary action button label (shown when `hasActionLabelSlot` is true).
