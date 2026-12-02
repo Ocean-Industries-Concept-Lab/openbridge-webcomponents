@@ -38,9 +38,11 @@ export enum AlertDetailPageType {
  * @slot action - Action controls, rendered when `hasActions` is true
  * @slot <detail>-label - Overrides the label of the `<detail>` field (e.g. `tagId-label`, `category-label`, `time-label`)
  * @slot <detail>-value - Overrides the value of the `<detail>` field (e.g. `tagId-value`, `category-value`, `time-value`)
- * @beta
  */
 @localized()
+/**
+ * @beta
+ */
 @customElement('obc-alert-detail-page')
 export class ObcAlertDetailPage extends LitElement {
   @property({type: String}) type: AlertDetailPageType =
