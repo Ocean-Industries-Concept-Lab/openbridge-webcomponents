@@ -163,9 +163,19 @@ function isNumber(value: number | undefined | null): value is number {
  * The scales carry no numbers besides the roll labels. Put the values next to
  * the instrument with `obc-readout` when they have to be read exactly.
  *
- * **TODO(designer)**: Figma 20108:142407 shows no pitch values, no heading
- * scale along the horizon to read the drift against, and no labels, units or
- * setpoints on the side bars.
+ * **TODO(designer)**: Figma 20108:142407 has no heading scale along the
+ * horizon. An aircraft display prints the headings on the horizon line, and
+ * the drift of the flight path vector is read against them.
+ *
+ * **TODO(designer)**: The side bars fill from zero on a fixed scale, as the
+ * file draws them. Confirm whether they should be tapes instead: a fixed mark
+ * with the scale moving past it.
+ *
+ * **TODO(designer)**: The file draws no flight director and no setpoints: no
+ * mark for the pitch and roll to steer to, and none on the side bars.
+ *
+ * **TODO(designer)**: The file shows no pitch values on the ladder and no
+ * labels or units on the side bars.
  *
  * @property type - Layout of the face: `regular`, or `speed-depth` with the two side bars.
  * @property pitch - Pitch in degrees, positive with the front up. The horizon drops below the
@@ -447,7 +457,9 @@ export class ObcAttitude extends LitElement {
    * both directions, and stays upright like the vessel symbol.
    *
    * TODO(designer): Figma 35754:88780 (`aviation-plane`, `Point`) draws the
-   * symbol 32 above the vessel symbol and no scale for the drift. Confirm.
+   * symbol 32 above the vessel symbol. The file has no heading scale along
+   * the horizon, so the drift borrows the ladder's scale and has no marks to
+   * be read against.
    */
   private renderFlightPathVector(clipId: string) {
     const hasAngle = isNumber(this.flightPathAngle);
@@ -505,8 +517,11 @@ export class ObcAttitude extends LitElement {
    * The left one is mirrored so its tick lane faces outward.
    *
    * TODO(designer): Figma 20108:141499 draws both bars alike, filled upward
-   * on a ±100 scale. Confirm that a greater depth should fill upward, and
-   * that the value moves along a fixed scale, not the scale past a fixed mark.
+   * on a ±100 scale. Confirm that a greater depth should fill upward.
+   *
+   * TODO(designer): Confirm bar or tape. A tape keeps the mark in the middle
+   * and moves the scale past it, which suits a value with no natural zero,
+   * and it would replace `min…` / `max…` with a visible span.
    */
   private renderGauge(
     name: 'speed' | 'depth',
