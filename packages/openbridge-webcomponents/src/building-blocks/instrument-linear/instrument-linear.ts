@@ -362,9 +362,14 @@ function generateTickmarks({
   const tickmarksSvg: SVGTemplateResult[] = [];
   const values: number[] = [];
   // A scale that does not reach zero starts its ladder at its own near end.
-  const firstUp = minValue > 0 ? Math.ceil(minValue / interval) * interval : 0;
+  // The slack keeps a tick that sits on that end: 0.07 / 0.01 is a hair over 7.
+  const slack = 1e-9;
+  const firstUp =
+    minValue > 0 ? Math.ceil(minValue / interval - slack) * interval : 0;
   const firstDown =
-    maxValue < 0 ? (Math.ceil(maxValue / interval) - 1) * interval : -interval;
+    maxValue < 0
+      ? Math.floor(maxValue / interval + slack) * interval
+      : -interval;
   for (let v = firstUp; v < maxValue; v += interval) {
     if (skipValues.includes(v)) {
       continue;
