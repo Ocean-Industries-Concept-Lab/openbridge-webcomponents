@@ -112,6 +112,31 @@ describe('watchfaceLinear labels', () => {
     expect(labels.map((l) => l.y)).toEqual([-140, -70, 0, 70, 140]);
     expect(labels.every((l) => l.x === 72 / 2 + 4)).toBe(true);
   });
+
+  // 6 * 0.1 is 0.6000000000000001: a tick on an end must not add a second label there.
+  it('labels each end of a decimal scale once', () => {
+    const decimal = (minValue: number, maxValue: number) =>
+      texts(
+        watchfaceLinear(
+          {height: 280, width: 72, scaleWidth: 24, minValue, maxValue},
+          [],
+          undefined,
+          {container: 'white'},
+          {hideContainer: true, off: false, priority: Priority.regular},
+          {primaryTickmarkInterval: 0.1, labels: true},
+          []
+        )
+      ).map((l) => l.text);
+    expect(decimal(0.6, 0.95)).toEqual(['0.95', '0.9', '0.8', '0.7', '0.6']);
+    expect(decimal(-0.95, -0.6)).toEqual([
+      '-0.6',
+      '-0.7',
+      '-0.8',
+      '-0.9',
+      '-0.95',
+    ]);
+    expect(decimal(0.6, 0.9)).toEqual(['0.9', '0.8', '0.7', '0.6']);
+  });
 });
 
 describe('watchfaceLinear tick ladders', () => {

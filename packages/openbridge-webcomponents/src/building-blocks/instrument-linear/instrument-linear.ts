@@ -169,7 +169,16 @@ export function watchfaceLinear(
     });
     tickmarksSvg.push(...svgs);
     skipValues.push(...values);
-    values.forEach((v) => labelValues.add(v));
+    // Both ends are labelled already; a tick a rounding error away from one
+    // would print the same text on top of it.
+    const sameValue = (maxValue - minValue) * 1e-9;
+    values
+      .filter(
+        (v) =>
+          Math.abs(v - minValue) > sameValue &&
+          Math.abs(v - maxValue) > sameValue
+      )
+      .forEach((v) => labelValues.add(v));
   }
   const labelsSvg: SVGTemplateResult[] = tickmarks.labels
     ? [...labelValues]
