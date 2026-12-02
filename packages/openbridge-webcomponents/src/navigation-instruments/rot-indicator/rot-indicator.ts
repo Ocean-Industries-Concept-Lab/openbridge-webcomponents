@@ -14,11 +14,13 @@ export enum RotIndicatorType {
  * @property rotDotAnimationFactor - Visual amplification applied to the spinning dot animation. Default `18`
  *   keeps the legacy visual feel (≈1 rpm at 20°/min). Has no effect when
  *   the legacy `rotationsPerMinute` API is used.
+ * @availableWhen rotDotAnimationFactor rateOfTurnDegreesPerMinute!=undefined
  * @property rateOfTurnDegreesPerMinute - Measured rate of turn in degrees per minute (positive = clockwise).
  *   Drives the spinner animation via `(rateOfTurnDegreesPerMinute / 360) *
  *   rotDotAnimationFactor` rotations per minute. When `undefined` the legacy
  *   `rotationsPerMinute` value is used instead.
  * @property rotationsPerMinute - Legacy visual input, read only while `rateOfTurnDegreesPerMinute` is unset: the dot ring's spin in rotations per minute, and the linear dot's offset, full scale at ±3. A measured rate of turn goes in `rateOfTurnDegreesPerMinute`.
+ * @availableWhen rotationsPerMinute rateOfTurnDegreesPerMinute==undefined
  * @stable
  */
 @customElement('obc-rot-indicator')

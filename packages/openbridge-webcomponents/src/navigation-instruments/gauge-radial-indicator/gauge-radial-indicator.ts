@@ -115,6 +115,7 @@ function describeSectorPathAtRadius(
  * |-----------|----------------|---------|
  * | `icon` | `hasIcon` is true | Replaces the default icon rendered from the `icon` property. |
  *
+ * @availableWhen icon hasIcon==true
  * @slot icon - Optional icon element rendered at the bottom anchor of the indicator.
  * @stable
  */

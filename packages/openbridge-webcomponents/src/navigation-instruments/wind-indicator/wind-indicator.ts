@@ -228,6 +228,7 @@ const LABELED_ARROW_TPL = svg`
  * @property rotationAngle - Rotation of the reference frame (course/heading) in degrees.
  *   This could be the heading or the course of the vessel.
  *   `0` means north-up.
+ * @availableWhen rotationAngle direction==relative && type!=labeled
  * @property currentWindSpeedKnots - Wind speed in knots, snapped to the nearest authored bucket of the
  *   wind-barb icon set — `<obi-wind-true-N>` for the arrow and labeled
  *   variants, the finer `<obi-wind-shaft-N>` family for the shaft variant.
@@ -237,6 +238,7 @@ const LABELED_ARROW_TPL = svg`
  * @property currentWindFromDirection - Direction the wind comes from, in degrees: `0` or `360` is wind from the
  *   north, so the marker points down, and `180` is wind from the south, so it
  *   points up.
+ * @availableWhen direction type!=labeled
  * @stable
  */
 @customElement('obc-wind-indicator')

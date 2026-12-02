@@ -70,6 +70,7 @@ const VESSEL_ART_HALF = 80;
  * @property ranges - Range ladder shared with `obc-depth`.
  * @property maxDepth - Explicit scale maximum; wins over `autoRange`.
  * @property autoRange - Steps the ladder with `depth`.
+ * @availableWhen autoRange maxDepth==undefined
  * @property instrumentRange - Alias of `maxDepth`, kept for existing consumers.
  * @property primaryTickmarkInterval - Overrides the range's primary tick interval.
  * @property secondaryTickmarkInterval - Overrides the range's secondary tick interval.
