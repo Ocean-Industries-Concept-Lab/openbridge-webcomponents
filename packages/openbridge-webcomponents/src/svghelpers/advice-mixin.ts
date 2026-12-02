@@ -84,7 +84,7 @@ export declare class AdviceMixinInterface {
   /**
    * Which readings trigger an advice: `both` (the default) when the value or
    * the setpoint is inside it, `value` or `setpoint` for that reading alone.
-   * @availableWhen adviceTrigger advices!=[]
+   * @availableWhen advices!=[]
    */
   adviceTrigger: AdviceTrigger;
 
@@ -92,7 +92,7 @@ export declare class AdviceMixinInterface {
    * The design's emphasis rules: at rest the go-to bands are active and the
    * no-go bands enabled, a hit on one group turns the other hinted. Off,
    * every band keeps its configured state until its own range is hit.
-   * @availableWhen adviceEmphasis advices!=[]
+   * @availableWhen advices!=[]
    */
   adviceEmphasis: boolean;
 
@@ -140,13 +140,13 @@ export function AdviceMixin<T extends Constructor<LitElement>>(
 
     /**
      * Which readings trigger an advice: the value, the setpoint, or either.
-     * @availableWhen adviceTrigger advices!=[]
+     * @availableWhen advices!=[]
      */
     @property({type: String}) adviceTrigger: AdviceTrigger = AdviceTrigger.both;
 
     /**
      * The design's go-to / no-go emphasis rules.
-     * @availableWhen adviceEmphasis advices!=[]
+     * @availableWhen advices!=[]
      */
     @property({type: Boolean}) adviceEmphasis = false;
 

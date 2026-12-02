@@ -133,6 +133,9 @@ const READOUT_META_Y_180 = -73.472;
  * @property hasReadout - When `true`, shows the centre `<obc-readout>`(s) with the current value
  *   (and optional `label`/`unit`). Layout depends on `sector` and `type`.
  *   Default `false`.
+ * @availableWhen label hasReadout==true
+ * @availableWhen unit hasReadout==true
+ * @availableWhen fractionDigits hasReadout==true
  * @property faceDiameter - Outer-ring diameter in CSS pixels. When set, the instrument renders at a
  *   fixed intrinsic size derived from the ring, arc shape and label reserve —
  *   so instruments sharing the same value have identical ring circumference
