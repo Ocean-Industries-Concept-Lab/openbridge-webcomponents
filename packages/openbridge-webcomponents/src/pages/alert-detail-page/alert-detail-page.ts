@@ -28,7 +28,6 @@ export enum AlertDetailPageType {
   card = 'card',
 }
 
-@localized()
 /**
  * @availableWhen timeFormatter hasActivated==true || hasAcknowledged==true || hasRectified==true
  * @availableWhen timeSinceFormatter hasTimer==true || hasShelvingTimer==true
@@ -41,6 +40,7 @@ export enum AlertDetailPageType {
  * @slot <detail>-value - Overrides the value of the `<detail>` field (e.g. `tagId-value`, `category-value`, `time-value`)
  * @beta
  */
+@localized()
 @customElement('obc-alert-detail-page')
 export class ObcAlertDetailPage extends LitElement {
   @property({type: String}) type: AlertDetailPageType =

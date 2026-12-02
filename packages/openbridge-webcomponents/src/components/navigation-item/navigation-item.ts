@@ -114,7 +114,7 @@ export enum NavigationItemRole {
  * @property focusable - Whether the item is in the tab order. A menu that owns a roving tabindex,
  *   such as `obc-context-menu-input`, manages this (one item focusable at a time); a standalone item stays tabbable.
  *   Hidden in icon-only variants.
- * @availableWhen label variant in [Full, Compact]
+ * @availableWhen label treeMode==true || (variant!=IconOnly && variant!=IconOnlyLarge)
  * @availableWhen focusable treeMode==false
  * @property href - The URL to navigate to when the item is clicked.
  *   If set, the item is rendered as a link (`<a href="..." />`).
