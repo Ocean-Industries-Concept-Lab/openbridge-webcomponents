@@ -41,7 +41,10 @@ export const Enhanced: Story = {
   },
 };
 
-/** Front up and right side down: the horizon drops and tilts to the left. */
+/**
+ * Front up and right side down: the horizon drops and tilts to the left, and
+ * the roll scale turns with it under the pointer.
+ */
 export const PitchAndRoll: Story = {
   args: {
     pitch: 12,
@@ -49,7 +52,10 @@ export const PitchAndRoll: Story = {
   },
 };
 
-/** Past half a turn of pitch the ladder shows the inverted horizon, ground on top. */
+/**
+ * Past half a turn of pitch the ladder shows the inverted horizon, ground on
+ * top. The roll scale follows the sky to the lower half, away from the pointer.
+ */
 export const Inverted: Story = {
   args: {
     pitch: 172,

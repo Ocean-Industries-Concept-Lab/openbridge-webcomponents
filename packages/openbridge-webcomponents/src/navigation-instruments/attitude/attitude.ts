@@ -45,8 +45,8 @@ const MAX_PITCH_TICK_INTERVAL = 90;
 const DEFAULT_PITCH_TICK_INTERVAL = 10;
 
 /**
- * Marks of the roll scale. The labels are unsigned because the pointer rides
- * with the horizon: it moves left of the top for a roll to the right.
+ * Marks of the roll scale, which turns with the horizon under the fixed
+ * pointer. The pointer sits on the side of the zero mark the vehicle rolls to.
  *
  * TODO(designer): Figma 20108:142406 labels this arc 270/315/0/45/90, the
  * generic watch-face preset. Confirm the roll labels.
@@ -74,14 +74,17 @@ function isNumber(value: number | undefined | null): value is number {
  * The symbol in the centre stays level. The ground half of the face slides
  * down as the pitch rises and tilts against the roll, so the picture matches
  * what is seen looking forward. A ladder of short rungs on the horizon gives
- * the pitch, and a pointer under the arc at the top gives the roll.
+ * the pitch. The roll scale turns with the horizon, and the pointer at the
+ * top, which stays straight up like the symbol, reads the roll on it.
  *
  * ## Features / Variants
  *
- * - **Roll scale:** the band across the top half of the face, labelled
- *   90/45/0/45/90. `showLabels` turns the labels off.
+ * - **Roll scale:** the band over the sky half of the face, labelled
+ *   90/45/0/45/90. It turns with the horizon, so the fixed pointer sits on
+ *   the side the vehicle rolls to. `showLabels` turns the labels off.
  * - **Full turns:** `pitch` and `roll` take any angle. Past ±90° of pitch the
- *   ladder runs on to the inverted horizon, with the ground above the sky.
+ *   ladder runs on to the inverted horizon, with the ground above the sky,
+ *   and the roll scale follows the sky to the lower half.
  * - **Pitch ladder:** one rung per `pitchTickInterval` degrees. A smaller
  *   interval magnifies the pitch; a larger one shows more of it.
  * - **Priority:** `priority` switches the symbol and the pointer between the
@@ -103,7 +106,7 @@ function isNumber(value: number | undefined | null): value is number {
  * @property pitch - Pitch in degrees, positive with the front up. The horizon drops below the
  *   symbol as it rises. Any angle is accepted and wraps over a full turn.
  * @property roll - Roll in degrees, positive with the right side down. The horizon and the
- *   pointer turn the other way, as they appear from on board. Any angle is accepted.
+ *   roll scale turn the other way, as they appear from on board. Any angle is accepted.
  * @property pitchTickInterval - Degrees of pitch between two ladder rungs, from 0.1 to 90. Default
  *   `10`, which shows about ±29° on the face.
  * @property showLabels - When `true` (default), labels the roll scale.
@@ -167,6 +170,16 @@ export class ObcAttitude extends LitElement {
           )
         : DEFAULT_PITCH_TICK_INTERVAL;
     return (degrees * RUNG_SPACING) / interval;
+  }
+
+  /**
+   * Turn of the roll scale, in degrees clockwise. Its zero mark points at the
+   * sky, so it turns with the horizon and swaps sides once the pitch passes
+   * vertical, where the vehicle is upside down and the sky is below.
+   */
+  private get rollScaleRotation(): number {
+    const upsideDown = Math.abs(this.wrappedPitch) > 90;
+    return -this.safeRoll + (upsideDown ? 180 : 0);
   }
 
   /** Moves the horizon from ladder coordinates onto the face: slid by the pitch, tilted against the roll. */
@@ -242,10 +255,13 @@ export class ObcAttitude extends LitElement {
     `;
   }
 
-  /** The part of the face edge the roll scale band does not already draw. */
+  /**
+   * The part of the face edge the roll scale band does not already draw. It
+   * turns with the band so the two keep meeting at the band's ends.
+   */
   private renderFaceOutline(): SVGTemplateResult {
     const r = FACE_RADIUS;
-    return svg`<path class="face-outline" d="M ${-r} 0 A ${r} ${r} 0 0 0 ${r} 0" vector-effect="non-scaling-stroke" />`;
+    return svg`<path class="face-outline" transform="rotate(${this.rollScaleRotation})" d="M ${-r} 0 A ${r} ${r} 0 0 0 ${r} 0" vector-effect="non-scaling-stroke" />`;
   }
 
   private renderVesselSymbol(): SVGTemplateResult {
@@ -257,9 +273,16 @@ export class ObcAttitude extends LitElement {
     `;
   }
 
+  /**
+   * The roll pointer. It is fixed to the vehicle like the symbol, so it stays
+   * straight up and the roll scale turns under it.
+   *
+   * TODO(designer): Figma 20108:142406 wraps this arrow in a rotator tool and
+   * keeps the scale still. The review chose the fixed pointer.
+   */
   private renderRollPointer(): SVGTemplateResult {
     return svg`
-      <g class="roll-pointer" transform="rotate(${-this.safeRoll})">
+      <g class="roll-pointer">
         ${hdgArrow(HdgArrowStyle.arrowHead, 0, this.priority)}
       </g>
     `;
@@ -305,6 +328,7 @@ export class ObcAttitude extends LitElement {
         </svg>
         <obc-watch
           .arcFrame=${frame}
+          .rotation=${this.rollScaleRotation}
           .watchCircleType=${WatchCircleType.single}
           .areas=${areas}
           .tickmarks=${tickmarks}

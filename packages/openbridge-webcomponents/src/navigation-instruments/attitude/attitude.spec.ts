@@ -161,10 +161,30 @@ describe('obc-attitude — pitch ladder', () => {
 });
 
 describe('obc-attitude — roll scale and pointer', () => {
-  it('turns the pointer with the horizon', async () => {
+  it('keeps the pointer straight up while the vehicle rolls', async () => {
     const el = await mount({roll: 30});
     const pointer = el.shadowRoot!.querySelector('g.roll-pointer');
-    expect(transformOf(pointer, 'rotate')).toEqual([-30]);
+    expect(pointer).not.toBeNull();
+    expect(pointer!.hasAttribute('transform')).toBe(false);
+  });
+
+  it('turns the roll scale with the horizon', async () => {
+    const el = await mount({roll: 30});
+    expect(watchOf(el).rotation).toBe(-30);
+    expect(transformOf(horizonOf(el), 'rotate')).toEqual([-30]);
+  });
+
+  it('keeps the roll scale on the sky side once the pitch passes vertical', async () => {
+    // Pitched over the top the vehicle is upside down: the sky is below.
+    expect(watchOf(await mount({pitch: 80, roll: -15})).rotation).toBe(15);
+    expect(watchOf(await mount({pitch: 172, roll: -15})).rotation).toBe(195);
+    expect(watchOf(await mount({pitch: -172, roll: -15})).rotation).toBe(195);
+  });
+
+  it('turns the rest of the face edge with the roll scale', async () => {
+    const el = await mount({roll: 30});
+    const outline = el.shadowRoot!.querySelector('path.face-outline');
+    expect(transformOf(outline, 'rotate')).toEqual([-30]);
   });
 
   it('spans the top half with unsigned roll labels', async () => {
