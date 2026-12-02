@@ -15,6 +15,8 @@ import {
 /**
  * `<obc-alert-floating-item>` – A floating alert message that overlays the interface with a built-in alert icon.
  *
+ * @availableWhen hasDay hasTimestamp==true
+ * @availableWhen action2 action==true
  * @slot primary-icon - Custom main icon, projected into the child only when `type="application"` (the built-in alert icon is used otherwise).
  * @slot title - Title or heading of the alert message.
  * @slot description - Detailed message text.

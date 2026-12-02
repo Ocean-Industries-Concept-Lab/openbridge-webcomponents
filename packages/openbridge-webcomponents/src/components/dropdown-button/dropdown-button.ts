@@ -81,6 +81,7 @@ export type DropdownButtonOption = {
  * @property allowEmptySelection - If true, a `value` that does not match any option leaves the button with no option selected,
  *   showing `placeholder` instead of defaulting to the first option. Default is false.
  * @property placeholder - Text shown when nothing is selected and `allowEmptySelection` is true. Default is an empty string.
+ * @availableWhen placeholder allowEmptySelection==true
  * @property openTop - If true, the dropdown menu opens above the button.
  * @property integration - If true, the select is integration style. Default is false, only for integration bar.
  * @property options - Selectable options, each with a `value`, a `label` and an optional `level`
@@ -88,6 +89,7 @@ export type DropdownButtonOption = {
  *   90', level: 2}` renders as a child row.
  * @property type - Display type: `label` (default) is text only, `icon` is the icon alone,
  *   `label-icon` puts the icon before the label.
+ * @availableWhen flat integration==false
  * @slot - (No named slots; all content is provided via properties)
  * @slot icon - Icon displayed at the start of the button when `type` is `icon` or `label-icon`.
  * @fires {ObcDropdownButtonChangeEvent} dropdown-change - Fires when the value of the select changes

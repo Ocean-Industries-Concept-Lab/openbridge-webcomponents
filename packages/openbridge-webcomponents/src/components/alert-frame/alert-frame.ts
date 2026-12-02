@@ -203,8 +203,10 @@ export interface AlertFrameConfig {
  *   (critical/alarm/high fast, warning/medium slow, low very slow, every rectified alert very
  *   slow, caution and diagnostic fixed), `fast`, `slow`, `very-slow` force a tempo, `fixed`
  *   never flashes. Acknowledged frames are always steady.
+ * @availableWhen flashingSpeed mode!=ackedActive
  * @property flashEffect - `outline` (default) grows the outline by 2 px, 1 px each side, while on in one step;
  *   `outline-eased` grows it over a 50 ms transition, a design-evaluation option.
+ * @availableWhen flashEffect mode!=ackedActive
  * @property type - Visual variant: `regular` is the outlined frame alone, `small-side-flip`
  *   (default) adds a small right-side flap with the status icon,
  *   `large-side-flip` a large vertical flap with an optional custom icon, and
@@ -221,6 +223,9 @@ export interface AlertFrameConfig {
  *   (default) is active and acknowledged and never flashes, `unacked-active`
  *   is active and unacknowledged and flashes, and `unacked-rectified` is a
  *   cleared condition that has not been acknowledged.
+ * @availableWhen textSize type in [BottomFlip, TopFlip]
+ * @availableWhen showIcon type in [LargeSideFlip, BottomFlip, TopFlip]
+ * @availableWhen showAlertCategoryIcon type!=Regular
  * @slot - Default slot for main alert content.
  * @slot icon - Custom icon for the flap (large-side-flip, bottom-flip).
  * @slot label - Label text for the bottom flap (bottom-flip only).

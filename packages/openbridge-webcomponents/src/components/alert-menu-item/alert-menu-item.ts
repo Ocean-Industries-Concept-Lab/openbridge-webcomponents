@@ -126,8 +126,10 @@ export enum ObcAlertMenuItemActionState {
  *   `status`; it must be provided explicitly. The secondary action is only
  *   shown when a non-empty label is set and `secondaryActionState` is not
  *   `none`.
+ * @availableWhen secondaryActionLabel secondaryActionState!=None
  * @property primaryActionState - Appearance of the primary (ACK) action: `enabled`, `disabled` or `none`,
  *   which hides it.
+ * @availableWhen primaryActionState status in [Unacknowledged, RectifiedUnacknowledged]
  * @property secondaryActionState - Appearance of the secondary action: `enabled`, `disabled` or `none`, which
  *   hides it.
  * @slot alert-icon - The main alert icon representing the alert type.

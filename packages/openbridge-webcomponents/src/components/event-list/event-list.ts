@@ -44,9 +44,11 @@ export type {DateItemEvent};
  * @property date - The date to display in the header. The component will extract
  *   day name, month name, date number, and year from this Date object.
  *   Also accepts a timestamp (number) for compatibility with Storybook.
+ * @availableWhen date showHeader==true
  * @property events - Array of events to display in the list.
  * @property locale - Locale for date formatting, such as `en-US`, `nb-NO` or `de-DE`. Uses the
  *   browser default when unset.
+ * @availableWhen locale showHeader==true
  * @slot - No slots. All content is provided via properties.
  * @fires {CustomEvent<{title: string, startTime: string, endTime: string}>} event-click - Passed on from the listed event items when one is clicked, with its title, start and end time.
  * @beta
