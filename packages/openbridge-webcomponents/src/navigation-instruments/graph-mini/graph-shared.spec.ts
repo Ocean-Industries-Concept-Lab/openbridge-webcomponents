@@ -32,6 +32,16 @@ describe('paddedRange', () => {
     }
   });
 
+  it('keeps a range for flat data that sits on a fixed end', () => {
+    expect(paddedRange(100, 100, undefined, 100)).toEqual([90, 100]);
+    expect(paddedRange(50, 50, 50, undefined)).toEqual([50, 55]);
+    expect(paddedRange(-10, -10, undefined, -10)).toEqual([-11, -10]);
+  });
+
+  it('leaves flat data with no fixed end without a span', () => {
+    expect(paddedRange(5, 5, undefined, undefined)).toEqual([5, 5]);
+  });
+
   it('never puts the top below a fixed bottom that lies above the data', () => {
     const [min, top] = paddedRange(100, 110, 200, undefined);
     expect(min).toBe(200);

@@ -36,6 +36,7 @@ import {customElement} from '../../decorator.js';
  * @property thrust - The thrust of the thruster in percent (-100 - +100)
  * @property touching - Highlight the thruster when the lever is being touched
  * @property priority - Color priority: `Priority.enhanced` uses the blue/enhanced color palette, `Priority.regular` (default) uses the standard palette.
+ * @property advices - Advice ranges and points along the bar. Drawn on the single-sided bar only (`singleSided`); a double-sided bar ignores them.
  * @stable
  */
 @customElement('obc-thruster')
