@@ -22,6 +22,10 @@ export enum ActiveColor {
 }
 
 /**
+ *
+ * @base-width: 96px
+ * @base-height: 100px
+ *
  * @availableWhen speedKnots readout==true
  * @availableWhen maxDigits readout==true
  * @availableWhen fractionDigits readout==true

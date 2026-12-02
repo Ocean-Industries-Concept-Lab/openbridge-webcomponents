@@ -30,6 +30,9 @@ import {customElement} from '../../decorator.js';
 /**
  * @element obc-thruster
  *
+ * @base-width: 192px
+ * @base-height: 384px
+ *
  * @property thrust - The thrust of the thruster in percent (-100 - +100)
  * @property touching - Highlight the thruster when the lever is being touched
  * @property priority - Color priority: `Priority.enhanced` uses the blue/enhanced color palette, `Priority.regular` (default) uses the standard palette.
@@ -641,10 +644,6 @@ export function thruster(
     setpoint = setpoint === undefined ? undefined : -setpoint;
   }
 
-  if (!options.singleSided && options.advices.length > 0) {
-    throw new Error('Double sided thruster does not support advice');
-  }
-
   options.atSetpoint = atSetpoint(thrust, setpoint, options);
 
   const tc = thrusterColors(options, state, priority);
@@ -661,8 +660,9 @@ export function thruster(
   const setpointAtZero =
     Math.abs(setpoint || 0) < options.setpointAtZeroDeadband;
 
+  // Only the single-sided bar has an advice drawing.
   const {topAdvices, bottomAdvices} = convertThrustAdvices(
-    options.advices,
+    options.singleSided ? options.advices : [],
     adviceTriggerReadings(
       options.adviceTrigger ?? AdviceTrigger.both,
       thrust,

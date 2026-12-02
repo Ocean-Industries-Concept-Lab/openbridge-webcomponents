@@ -126,6 +126,9 @@ export {
  * ></obc-gauge-vertical>
  * ```
  *
+ * @base-width: 132px
+ * @base-height: 384px
+ *
  * @property minValue - Minimum scale value
  * @property maxValue - Maximum scale value
  * @property reverse - Plot `minValue` at the top so values grow downward.

@@ -34,6 +34,8 @@ import {customElement} from '../../decorator.js';
  * use `obc-heat-pump` and for heat exchangers `obc-heat-exchanger`; the
  * three tiles differ only in footprint, icon and split geometry.
  *
+ * @base-width: 56px
+ * @base-height: 142px
  * @ignition-base-width: 56px
  * @ignition-base-height: 142px
  * @ignition-center-horizontal

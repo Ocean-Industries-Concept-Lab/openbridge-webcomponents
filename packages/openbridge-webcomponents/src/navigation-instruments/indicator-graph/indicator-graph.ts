@@ -180,7 +180,8 @@ export class ObcIndicatorGraph extends LitElement {
     const lastY = this.data[1][this.data[1].length - 1];
     // @ts-expect-error - valToPct is not a property of the Scale interface
     const yRatio = this.uplot.scales.y.valToPct(lastY);
-    if (yRatio < 0 || yRatio > 1) {
+    // Written as "not inside" so the NaN of an empty series hides the dot too.
+    if (!(yRatio >= 0 && yRatio <= 1)) {
       this.y = undefined;
     } else {
       this.y = yRatio * this.chart.clientHeight;
@@ -194,7 +195,7 @@ export class ObcIndicatorGraph extends LitElement {
     }
     // @ts-expect-error - valToPct is not a property of the Scale interface
     const yRatio = this.uplot.scales.y.valToPct(0);
-    if (yRatio < 0 || yRatio > 1) {
+    if (!(yRatio >= 0 && yRatio <= 1)) {
       this.zeroLineY = undefined;
       return;
     }

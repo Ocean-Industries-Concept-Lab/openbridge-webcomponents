@@ -33,6 +33,8 @@ import {customElement} from '../../decorator.js';
  * `obc-hydraulic-separator` and for heat exchangers `obc-heat-exchanger`;
  * the three tiles differ only in footprint, icon and split geometry.
  *
+ * @base-width: 152px
+ * @base-height: 96px
  * @ignition-base-width: 152px
  * @ignition-base-height: 96px
  * @ignition-center-horizontal

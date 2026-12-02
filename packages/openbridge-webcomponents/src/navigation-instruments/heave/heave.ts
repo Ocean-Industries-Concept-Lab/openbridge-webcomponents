@@ -64,6 +64,9 @@ const FLOATING_OBJECT_ZOOM = 224 / 160;
  *
  * @element obc-heave
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @availableWhen gainScale type==vessel
  * @availableWhen draftOffset type==vessel
  * @availableWhen vesselImage type==vessel

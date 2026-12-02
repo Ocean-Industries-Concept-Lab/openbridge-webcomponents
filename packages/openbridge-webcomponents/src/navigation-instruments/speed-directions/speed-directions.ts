@@ -64,6 +64,9 @@ const COMPASS_TICKMARKS: Tickmark[] = [45, 135, 225, 315].map((angle) => ({
  * Use for docking/maneuvering speed overviews. For a single stepped-arrow
  * readout, use `obc-speed-arrows` instead.
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property speedAlongKnots - Signed speed along the vessel axis: positive fore, negative aft.
  * @property speedAthwartBowKnots - Signed athwart speed at the bow: positive starboard, negative port.
  * @availableWhen speedAthwartBowKnots type!=longLatArrows

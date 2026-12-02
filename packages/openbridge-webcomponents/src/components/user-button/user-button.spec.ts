@@ -1,5 +1,5 @@
 import {describe, it, expect} from 'vitest';
-import {initialsFromName} from './user-button.js';
+import {initialsFromName, Variant, type ObcUserButton} from './user-button.js';
 
 describe('initialsFromName', () => {
   it('takes the first letter of the first and last word', () => {
@@ -23,5 +23,34 @@ describe('initialsFromName', () => {
 
   it('keeps the original case', () => {
     expect(initialsFromName('ola nordmann')).toBe('on');
+  });
+});
+
+describe('obc-user-button initials variant', () => {
+  async function mount(initials: string) {
+    const el = document.createElement('obc-user-button') as ObcUserButton;
+    el.variant = Variant.initials;
+    el.initials = initials;
+    document.body.appendChild(el);
+    await el.updateComplete;
+    return el;
+  }
+
+  it('shows the initials when there are any', async () => {
+    const el = await mount('JD');
+    expect(
+      el.shadowRoot!.querySelector('.user-initials')?.textContent
+    ).toContain('JD');
+    expect(el.shadowRoot!.querySelector('.icon-container')).toBeNull();
+    el.remove();
+  });
+
+  it('falls back to the icon when the initials are empty or blank', async () => {
+    for (const initials of ['', '   ']) {
+      const el = await mount(initials);
+      expect(el.shadowRoot!.querySelector('.icon-container')).not.toBeNull();
+      expect(el.shadowRoot!.querySelector('.user-initials')).toBeNull();
+      el.remove();
+    }
   });
 });

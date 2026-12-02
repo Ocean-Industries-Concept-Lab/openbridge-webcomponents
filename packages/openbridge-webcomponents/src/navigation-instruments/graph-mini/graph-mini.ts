@@ -5,8 +5,27 @@ import uPlot from 'uplot';
 import {customElement} from '../../decorator.js';
 
 /**
+ * The y range of the mini graph: a fixed end stays as given, a free end gets
+ * 10 % of the span between the two ends in use as padding.
+ */
+export function graphMiniRange(
+  dataMin: number,
+  dataMax: number,
+  minY: number | undefined,
+  maxY: number | undefined
+): [number, number] {
+  const top = maxY ?? dataMax;
+  const bottom = minY ?? dataMin;
+  const padding = (top - bottom) * 0.1;
+  return [minY ?? bottom - padding, maxY ?? top + padding];
+}
+
+/**
  * @element obc-graph-mini
  * @description A mini graph component
+ *
+ * @base-width: 48px
+ * @base-height: 48px
  *
  * @property data - The data to display in the graph, first array is the x values, second array is the y values
  * @beta
@@ -50,11 +69,7 @@ export class ObcGraphMini extends LitElement {
             initMax: number,
             _scaleKey: string
           ) => {
-            const range = this.maxY ?? initMax - (this.minY ?? initMin);
-            return [
-              this.minY ?? initMin - range * 0.1,
-              this.maxY ?? initMax + range * 0.1,
-            ] as [number, number];
+            return graphMiniRange(initMin, initMax, this.minY, this.maxY);
           },
         },
       },
@@ -94,7 +109,8 @@ export class ObcGraphMini extends LitElement {
     const lastY = this.data[1][this.data[1].length - 1];
     // @ts-expect-error - valToPct is not a property of the Scale interface
     const yRatio = this.uplot.scales.y.valToPct(lastY);
-    this.y = yRatio * 32 - 3;
+    // An empty series has no last value; the dot then rests on the baseline.
+    this.y = Number.isFinite(yRatio) ? yRatio * 32 - 3 : 0;
   }
 
   override updated(changedProperties: PropertyValues) {

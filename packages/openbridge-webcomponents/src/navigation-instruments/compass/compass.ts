@@ -128,6 +128,8 @@ export enum CompassPriorityElement {
  * ```
  *
  *
+ * @base-width: 384px
+ * @base-height: 384px
  * @ignition-base-height: 512px
  * @ignition-base-width: 512px
  *

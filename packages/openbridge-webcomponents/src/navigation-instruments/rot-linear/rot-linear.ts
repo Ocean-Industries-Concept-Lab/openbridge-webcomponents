@@ -46,6 +46,8 @@ const STRIP_WIDTH = 352;
  * - Use `<obc-rate-of-turn>` for the circular presentation of the same
  *   indication.
  *
+ * @base-width: 384px
+ * @base-height: 128px
  * @ignition-base-height: 170px
  * @ignition-base-width: 512px
  *

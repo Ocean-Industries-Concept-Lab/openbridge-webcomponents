@@ -49,6 +49,8 @@ export enum BusVariant {
  * For an operable or stateful device symbol, use one of the
  * `obc-automation-button`-based device components.
  *
+ * @base-width: 200px
+ * @base-height: 16px
  * @ignition-base-width: 200px
  * @ignition-base-height: 16px
  *

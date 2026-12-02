@@ -152,7 +152,7 @@ export class ObcUserButton extends LitElement {
   }
 
   private get shouldShowIcon() {
-    return this.variant === Variant.icon;
+    return this.variant === Variant.icon || !this.initials?.trim();
   }
 
   override render() {
