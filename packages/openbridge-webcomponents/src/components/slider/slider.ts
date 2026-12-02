@@ -152,7 +152,9 @@ export type ObcSliderChangeEvent = CustomEvent<number>;
  *   appearance, `enhanced` has a larger track and thumb for emphasis, and
  *   `no-input` is read-only.
  * @property decrementLabel - Accessible name of the left step button; the slotted icon carries none.
+ * @availableWhen decrementLabel hasLeftIcon==true
  * @property incrementLabel - Accessible name of the right step button; the slotted icon carries none.
+ * @availableWhen incrementLabel hasRightIcon==true
  * @slot icon-left - Slot for the left icon button (shown when `hasLeftIcon` is true)
  * @slot icon-right - Slot for the right icon button (shown when `hasRightIcon` is true)
  * @attr hugcontainer - If set, the slider will not have any spacing between the slider icons and the container

@@ -56,15 +56,19 @@ export enum ObcTextInputFieldPlacement {
  *
  * @availableWhen errorText error==true
  * @property rejectUpdatesOnFocus - If true, the input field will not update its value on focus
+ * @availableWhen rejectUpdatesOnFocus rejectUpdates==false
  * @property rejectUpdates - If true, the value will only be initially set, and not updated on change
  * @property rejectDuplicateUpdates - If true, the input field will not update its value if the value is the same as the previous value
  *   This is useful to avoid React re-rendering to reset the value.
+ * @availableWhen rejectDuplicateUpdates rejectUpdates==false
  * @property name - Name attribute for form integration
  * @property maxlength - Maximum number of characters allowed
  * @property minlength - Minimum number of characters required
  * @property hasClearButton - Shows a clear button when the input has a value
  * @availableWhen hasLabelIcon label!=''
  * @availableWhen labelPlacement label!=''
+ * @availableWhen hasHelperIcon helperText!='' || (error==true && errorText!='')
+ * @availableWhen helperPlacement helperText!='' || (error==true && errorText!='')
  * @slot leading-icon - Icon displayed before the input value (when `hasLeadingIcon` is true)
  * @slot label-icon - Icon displayed before the label text (when `hasLabelIcon` is true)
  * @slot helper-icon - Icon displayed before helper or error text (when `hasHelperIcon` is true)

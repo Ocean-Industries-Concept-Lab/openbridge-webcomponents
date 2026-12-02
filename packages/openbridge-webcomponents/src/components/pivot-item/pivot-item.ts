@@ -74,6 +74,7 @@ export enum ObcPivotItemDirection {
  *   Use in combination with `hasLeadingIcon` for icon+label layouts.
  * @property label - The text label to display for the item. Only shown if `hasLabel` is true and label is non-empty.
  *   Keep labels concise for best appearance, especially in horizontal layouts.
+ * @availableWhen label hasLabel==true
  * @property disabled - Disables the item, preventing interaction and applying a disabled style.
  *   When `true`, the item cannot be selected and is visually muted.
  * @slot icon - Leading icon slot (shown when `hasLeadingIcon` is true)

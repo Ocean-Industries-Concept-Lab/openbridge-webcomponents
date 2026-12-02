@@ -140,6 +140,7 @@ export type ObcUserMenuSignedInAction = {
  * @property userRole - Role shown under the primary user's label; omit it to show no role.
  * @availableWhen userRole type!=signIn && size==regular
  * @property recentUsers - Recent users for the "Recently signed in" section.
+ * @availableWhen recentUsers hasRecentlySignedIn==true
  * @property signedInActions - Actions shown in the signed-in navigation list.
  * @availableWhen signedInActions type==signedIn
  * @property showUsername - Controls the visibility of the username field.

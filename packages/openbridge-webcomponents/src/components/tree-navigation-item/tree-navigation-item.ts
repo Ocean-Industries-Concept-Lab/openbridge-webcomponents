@@ -123,6 +123,7 @@ export interface TreeNavigationItemAlerts extends AlertCounts {
  *   entry. Computed by `obc-tree-navigation` — rarely set by hand.
  * @property expandable - Whether the row shows an expand/collapse chevron. Leave false for leaf nodes.
  * @property expanded - Whether the node is expanded. Rotates the chevron and sets `aria-expanded`.
+ * @availableWhen expanded expandable==true
  * @property checked - Whether the row is the current selection. Applies the amplified style and
  *   makes the row inert to re-selection (no hover/pressed feedback, no `click`
  *   or navigation); it remains keyboard-focusable. An expandable checked row
