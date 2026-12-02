@@ -2,7 +2,6 @@ import {
   LitElement,
   PropertyValues,
   html,
-  nothing,
   svg,
   unsafeCSS,
   type SVGTemplateResult,
@@ -14,15 +13,10 @@ import '../watch/watch.js';
 import {
   OUTER_RING_RADIUS,
   WatchCircleType,
-  innerRingRadiusFor,
   type WatchArea,
 } from '../watch/watch.js';
 import {Tickmark, TickmarkType} from '../watch/tickmark.js';
 import {HdgArrowStyle, hdgArrow} from '../course-arrows/course-arrows.js';
-import {
-  linearTickInterval,
-  watchfaceLinear,
-} from '../../building-blocks/instrument-linear/instrument-linear.js';
 import {customElement} from '../../decorator.js';
 import {Priority} from '../types.js';
 import {clamp, normalizeSignedAngle} from '../../svghelpers/math.js';
@@ -35,17 +29,8 @@ import {
   type RadialFrame,
 } from '../../svghelpers/radial-frame.js';
 
-export enum AttitudeType {
-  /** Full circular face with the roll scale across the top half. */
-  regular = 'regular',
-  /** Narrow face between a speed bar on the left and a depth bar on the right. */
-  speedDepth = 'speed-depth',
-}
-
 /** Radius of the face, which is the watch's outer ring. */
 const FACE_RADIUS = OUTER_RING_RADIUS;
-/** Inner edge of the roll scale band; the setpoint marker stays inside it. */
-const SCALE_INNER_RADIUS = innerRingRadiusFor(WatchCircleType.single);
 /** Distance between two ladder rungs; one rung is `pitchTickInterval` degrees. */
 const RUNG_SPACING = 64;
 const RUNG_HALF_WIDTH = 12;
@@ -58,22 +43,6 @@ const MIN_PITCH_TICK_INTERVAL = 0.1;
 const MAX_PITCH_TICK_INTERVAL = 90;
 /** Stands in for a `pitchTickInterval` that is not a positive number. */
 const DEFAULT_PITCH_TICK_INTERVAL = 10;
-
-/**
- * Half-width of the face in the `speed-depth` type.
- *
- * TODO(designer): Figma 20108:142405 draws the sides 130 from the centre on a
- * ring of 188. The code ring is 184, so the sides and the bars sit 4 closer.
- */
-const NARROW_FACE_HALF_WIDTH = 126;
-/** Side bar box, the one `obc-heave` and `obc-draft-trim` draw. */
-const GAUGE_HEIGHT = 336;
-const GAUGE_WIDTH = 72;
-const GAUGE_SCALE_WIDTH = 24;
-/** Distance from the centre to the middle of each side bar. */
-const GAUGE_OFFSET = 192;
-/** Frame padding that leaves the side bars the margin the ring has in `regular`. */
-const NARROW_BASE_PADDING = GAUGE_OFFSET + GAUGE_WIDTH / 2 + 16 - 176;
 
 /**
  * Marks of the roll scale. The labels are unsigned because the pointer rides
@@ -109,24 +78,14 @@ function isNumber(value: number | undefined | null): value is number {
  *
  * ## Features / Variants
  *
- * - **`type`:** `regular` (default) is the full circular face with a roll
- *   scale across the top half, labelled 90/45/0/45/90. `speed-depth` narrows
- *   the face, shortens the roll scale to ±45° without labels, and adds a
- *   speed bar on the left and a depth bar on the right.
+ * - **Roll scale:** the band across the top half of the face, labelled
+ *   90/45/0/45/90. `showLabels` turns the labels off.
  * - **Full turns:** `pitch` and `roll` take any angle. Past ±90° of pitch the
  *   ladder runs on to the inverted horizon, with the ground above the sky.
  * - **Pitch ladder:** one rung per `pitchTickInterval` degrees. A smaller
  *   interval magnifies the pitch; a larger one shows more of it.
- * - **Setpoint marker:** `pitchSetpoint` and `rollSetpoint` place a ring with
- *   three stubs on the ladder. It lines up with the vessel symbol when the
- *   attitude reaches the setpoint.
- * - **Direction lines:** `showDirectionLines` draws two lines that fan out
- *   over the ground from the middle of the horizon, with a heavier horizon
- *   line.
- * - **Side bars:** in `speed-depth`, each bar fills from zero to its value on
- *   its own scale (`minSpeed`…`maxSpeed`, `minDepth`…`maxDepth`).
- * - **Priority:** `priority` switches the symbol, the pointer and the bars
- *   between the `regular` and `enhanced` palette.
+ * - **Priority:** `priority` switches the symbol and the pointer between the
+ *   `regular` and `enhanced` palette.
  *
  * ## Usage Guidelines
  *
@@ -139,64 +98,31 @@ function isNumber(value: number | undefined | null): value is number {
  * The scales carry no numbers besides the roll labels. Put the values next to
  * the instrument with `obc-readout` when they have to be read exactly.
  *
- * **TODO(designer)**: Figma 20108:142407 shows no pitch values, no labels or
- * units on the side bars, and no setpoints for speed or depth.
+ * **TODO(designer)**: Figma 20108:142407 shows no pitch values on the ladder.
  *
- * @property type - Layout of the face: `regular`, or `speed-depth` with the two side bars.
  * @property pitch - Pitch in degrees, positive with the front up. The horizon drops below the
  *   symbol as it rises. Any angle is accepted and wraps over a full turn.
  * @property roll - Roll in degrees, positive with the right side down. The horizon and the
  *   pointer turn the other way, as they appear from on board. Any angle is accepted.
- * @property pitchSetpoint - Pitch the marker shows, in degrees. Without it the marker follows the
- *   current pitch. The marker is drawn when either setpoint is set.
- * @property rollSetpoint - Roll the marker is tilted to, in degrees. Without it the marker follows
- *   the current roll.
  * @property pitchTickInterval - Degrees of pitch between two ladder rungs, from 0.1 to 90. Default
  *   `10`, which shows about ±29° on the face.
- * @property showDirectionLines - When `true`, draws the two lines that fan out over the ground and
- *   a heavier horizon line (Figma `aviation-height`, `Direction`).
  * @property showLabels - When `true` (default), labels the roll scale.
- * @availableWhen showLabels type==regular
- * @property speed - Value of the left bar.
- * @availableWhen speed type==speedDepth
- * @property minSpeed - Value at the bottom of the left bar's scale. Default `-100`.
- * @availableWhen minSpeed type==speedDepth
- * @property maxSpeed - Value at the top of the left bar's scale. Default `100`. The bar is not
- *   drawn unless it is greater than `minSpeed`.
- * @availableWhen maxSpeed type==speedDepth
- * @property depth - Value of the right bar. A greater depth fills the bar upward.
- * @availableWhen depth type==speedDepth
- * @property minDepth - Value at the bottom of the right bar's scale. Default `-100`.
- * @availableWhen minDepth type==speedDepth
- * @property maxDepth - Value at the top of the right bar's scale. Default `100`. The bar is not
- *   drawn unless it is greater than `minDepth`.
- * @availableWhen maxDepth type==speedDepth
- * @property priority - Palette of the symbol, the pointer and the bars: `regular` or `enhanced`.
+ * @property priority - Palette of the symbol and the pointer: `regular` or `enhanced`.
  * @property faceDiameter - Outer-ring diameter in CSS pixels. When set, the instrument renders at a
  *   fixed size, so instruments that share the value have rings of the same size.
  * @experimental
  */
 @customElement('obc-attitude')
 export class ObcAttitude extends LitElement {
-  @property({type: String}) type: AttitudeType = AttitudeType.regular;
   @property({type: Number}) pitch = 0;
   @property({type: Number}) roll = 0;
-  @property({type: Number}) pitchSetpoint: number | undefined;
-  @property({type: Number}) rollSetpoint: number | undefined;
   @property({type: Number}) pitchTickInterval = 10;
-  @property({type: Boolean}) showDirectionLines = false;
   @property({type: Boolean, attribute: false}) showLabels = true;
-  @property({type: Number}) speed = 0;
-  @property({type: Number}) minSpeed = -100;
-  @property({type: Number}) maxSpeed = 100;
-  @property({type: Number}) depth = 0;
-  @property({type: Number}) minDepth = -100;
-  @property({type: Number}) maxDepth = 100;
   @property({type: String}) priority: Priority = Priority.regular;
   @property({type: Number, attribute: 'face-diameter'})
   faceDiameter: number | undefined;
 
-  /** Clip and mask ids are looked up in the whole document, so each instance needs its own. */
+  /** Clip ids are looked up in the whole document, so each instance needs its own. */
   private _idPrefix = `attitude-${Math.random().toString(36).slice(2, 9)}`;
   private _frame: RadialFrame | undefined;
   private _hostSizePinned = false;
@@ -214,10 +140,6 @@ export class ObcAttitude extends LitElement {
       this._frame,
       this._hostSizePinned
     );
-  }
-
-  private get isNarrow(): boolean {
-    return this.type === AttitudeType.speedDepth;
   }
 
   private get safeRoll(): number {
@@ -247,22 +169,9 @@ export class ObcAttitude extends LitElement {
     return (degrees * RUNG_SPACING) / interval;
   }
 
-  /** Moves a group from ladder coordinates onto the face: slid by the pitch, tilted against the roll. */
+  /** Moves the horizon from ladder coordinates onto the face: slid by the pitch, tilted against the roll. */
   private get horizonTransform(): string {
     return `rotate(${-this.safeRoll}) translate(0 ${this.ladderUnits(this.wrappedPitch)})`;
-  }
-
-  /**
-   * The face outline at `radius`: a circle, or in the `speed-depth` type the
-   * circle cut to the strip between the two side bars.
-   */
-  private facePath(radius: number): string {
-    if (!this.isNarrow) {
-      return `M ${-radius} 0 A ${radius} ${radius} 0 1 1 ${radius} 0 A ${radius} ${radius} 0 1 1 ${-radius} 0 Z`;
-    }
-    const w = NARROW_FACE_HALF_WIDTH;
-    const h = Math.sqrt(radius * radius - w * w);
-    return `M ${-w} ${-h} A ${radius} ${radius} 0 0 1 ${w} ${-h} V ${h} A ${radius} ${radius} 0 0 1 ${-w} ${h} Z`;
   }
 
   /**
@@ -292,27 +201,11 @@ export class ObcAttitude extends LitElement {
     }
 
     const horizons: SVGTemplateResult[] = [];
-    const directionLines: SVGTemplateResult[] = [];
-    const reach = Math.min(FACE_RADIUS * 2, halfTurn);
-    // A horizon just off the face still sends its direction lines across it.
-    for (
-      let m = Math.ceil((top - reach) / halfTurn);
-      m * halfTurn <= bottom + reach;
-      m++
-    ) {
+    for (let m = Math.ceil(top / halfTurn); m * halfTurn <= bottom; m++) {
       const y = m * halfTurn;
-      if (y >= top && y <= bottom) {
-        horizons.push(
-          svg`<line class="horizon-line" x1=${-FACE_RADIUS} x2=${FACE_RADIUS} y1=${y} y2=${y} />`
-        );
-      }
-      if (this.showDirectionLines) {
-        // The ground is below an upright horizon and above an inverted one.
-        const end = y + (m % 2 === 0 ? reach : -reach);
-        directionLines.push(
-          svg`<path class="direction-lines" d="M ${-reach} ${end} L 0 ${y} L ${reach} ${end}" vector-effect="non-scaling-stroke" />`
-        );
-      }
+      horizons.push(
+        svg`<line class="horizon-line" x1=${-FACE_RADIUS} x2=${FACE_RADIUS} y1=${y} y2=${y} />`
+      );
     }
 
     // Rungs count out from each upright horizon and stop short of the inverted
@@ -344,7 +237,7 @@ export class ObcAttitude extends LitElement {
 
     return svg`
       <g class="horizon" transform=${this.horizonTransform}>
-        ${ground} ${directionLines} ${rungs} ${horizons}
+        ${ground} ${rungs} ${horizons}
       </g>
     `;
   }
@@ -352,47 +245,7 @@ export class ObcAttitude extends LitElement {
   /** The part of the face edge the roll scale band does not already draw. */
   private renderFaceOutline(): SVGTemplateResult {
     const r = FACE_RADIUS;
-    let d = `M ${-r} 0 A ${r} ${r} 0 0 0 ${r} 0`;
-    if (this.isNarrow) {
-      const w = NARROW_FACE_HALF_WIDTH;
-      const h = Math.sqrt(r * r - w * w);
-      // The sides start where they leave the band's end cap, on the 45° line.
-      d = `M ${-w} ${-w} V ${h} A ${r} ${r} 0 0 0 ${w} ${h} V ${-w}`;
-    }
-    return svg`<path class="face-outline" d=${d} vector-effect="non-scaling-stroke" />`;
-  }
-
-  /**
-   * The setpoint marker, placed on the ladder at the setpoint pitch and
-   * tilted to the setpoint roll, so it lines up with the vessel symbol when
-   * both are reached. A setpoint that is not given follows the current value.
-   *
-   * TODO(designer): Figma 35754:88780 (`aviation-plane`, `Point`) draws the
-   * marker 32 above the symbol and does not say what it marks. Confirm.
-   */
-  private renderSetpointMarker(clipId: string) {
-    const hasPitch = isNumber(this.pitchSetpoint);
-    const hasRoll = isNumber(this.rollSetpoint);
-    if (!hasPitch && !hasRoll) {
-      return nothing;
-    }
-    const pitch = hasPitch
-      ? this.wrappedPitch +
-        normalizeSignedAngle(this.pitchSetpoint! - this.wrappedPitch)
-      : this.wrappedPitch;
-    const roll = hasRoll ? this.rollSetpoint! : this.safeRoll;
-    return svg`
-      <g clip-path="url(#${clipId})">
-        <g transform=${this.horizonTransform}>
-          <g class="setpoint-marker" transform="translate(0 ${-this.ladderUnits(pitch)}) rotate(${roll})">
-            <circle r="10" />
-            <line x1="-20" x2="-12" y1="0" y2="0" />
-            <line x1="12" x2="20" y1="0" y2="0" />
-            <line x1="0" x2="0" y1="-20" y2="-12" />
-          </g>
-        </g>
-      </g>
-    `;
+    return svg`<path class="face-outline" d="M ${-r} 0 A ${r} ${r} 0 0 0 ${r} 0" vector-effect="non-scaling-stroke" />`;
   }
 
   private renderVesselSymbol(): SVGTemplateResult {
@@ -412,59 +265,10 @@ export class ObcAttitude extends LitElement {
     `;
   }
 
-  /**
-   * One side bar: filled from zero to the value, with a pill at the value.
-   * The left one is mirrored so its tick lane faces outward.
-   *
-   * TODO(designer): Figma 20108:141499 draws both bars alike, filled upward
-   * on a ±100 scale. Confirm that a greater depth should fill upward.
-   */
-  private renderGauge(
-    name: 'speed' | 'depth',
-    value: number,
-    min: number,
-    max: number,
-    mirrored: boolean
-  ) {
-    if (!isNumber(min) || !isNumber(max) || max <= min) {
-      return nothing;
-    }
-    const zero = clamp(0, min, max);
-    const shown = isNumber(value) ? clamp(value, min, max) : zero;
-    const step = linearTickInterval(GAUGE_HEIGHT, (max - min) / 2);
-    const gauge = watchfaceLinear(
-      {
-        height: GAUGE_HEIGHT,
-        width: GAUGE_WIDTH,
-        scaleWidth: GAUGE_SCALE_WIDTH,
-        minValue: min,
-        maxValue: max,
-      },
-      [{min: Math.min(zero, shown), max: Math.max(zero, shown)}],
-      {value: shown},
-      {container: 'var(--instrument-frame-primary-color)'},
-      {
-        hideContainer: false,
-        off: false,
-        priority: this.priority,
-        maskId: `${this._idPrefix}-${name}`,
-      },
-      {
-        mainTickmarks: min < 0 && max > 0 ? [0] : [],
-        primaryTickmarkInterval: step * 5,
-        secondaryTickmarkInterval: step,
-      },
-      []
-    );
-    const x = mirrored ? -GAUGE_OFFSET : GAUGE_OFFSET;
-    return svg`<g class="gauge-${name}" transform="translate(${x} 0)${mirrored ? ' scale(-1 1)' : ''}">${gauge}</g>`;
-  }
-
   override render() {
-    const labelled = !this.isNarrow && this.showLabels;
     const frame = computeRadialFrame({
-      basePadding: this.isNarrow ? NARROW_BASE_PADDING : 24,
-      labelWidthPx: labelled
+      basePadding: 24,
+      labelWidthPx: this.showLabels
         ? estimateLabelWidthPx(ROLL_SCALE_MARKS.map((mark) => mark.text))
         : 0,
       containerPx: measureContainerPx(this),
@@ -472,36 +276,28 @@ export class ObcAttitude extends LitElement {
     });
     this._frame = frame;
 
-    const half = this.isNarrow ? 45 : 90;
     const areas: WatchArea[] = [
       {
-        startAngle: -half,
-        endAngle: half,
+        startAngle: -90,
+        endAngle: 90,
         roundOutsideCut: true,
         roundInsideCut: true,
       },
     ];
-    const showLabels = labelled && !frame.labelsHidden;
-    const tickmarks: Tickmark[] = ROLL_SCALE_MARKS.filter((mark) =>
-      this.isNarrow
-        ? mark.angle === 0
-        : showLabels || mark.type !== TickmarkType.textOnly
+    const showLabels = this.showLabels && !frame.labelsHidden;
+    const tickmarks: Tickmark[] = ROLL_SCALE_MARKS.filter(
+      (mark) => showLabels || mark.type !== TickmarkType.textOnly
     ).map((mark) => ({...mark, text: showLabels ? mark.text : undefined}));
 
     const faceClip = `${this._idPrefix}-face`;
-    const innerClip = `${this._idPrefix}-inner`;
-    const classes = [
-      'container',
-      this.priority === Priority.enhanced ? 'enhanced' : '',
-      this.showDirectionLines ? 'direction' : '',
-    ].join(' ');
+    const enhanced = this.priority === Priority.enhanced;
 
     return html`
-      <div class=${classes}>
+      <div class="container ${enhanced ? 'enhanced' : ''}">
         <svg viewBox=${frame.viewBox}>
           <defs>
             <clipPath id=${faceClip}>
-              <path d=${this.facePath(FACE_RADIUS)} />
+              <circle r=${FACE_RADIUS} />
             </clipPath>
           </defs>
           <g clip-path="url(#${faceClip})">${this.renderHorizon()}</g>
@@ -515,33 +311,7 @@ export class ObcAttitude extends LitElement {
           .priority=${this.priority}
         ></obc-watch>
         <svg viewBox=${frame.viewBox}>
-          <defs>
-            <clipPath id=${innerClip}>
-              <path d=${this.facePath(SCALE_INNER_RADIUS)} />
-            </clipPath>
-          </defs>
-          ${this.renderSetpointMarker(innerClip)} ${this.renderVesselSymbol()}
-          ${this.renderRollPointer()}
-          ${
-            this.isNarrow
-              ? [
-                  this.renderGauge(
-                    'speed',
-                    this.speed,
-                    this.minSpeed,
-                    this.maxSpeed,
-                    true
-                  ),
-                  this.renderGauge(
-                    'depth',
-                    this.depth,
-                    this.minDepth,
-                    this.maxDepth,
-                    false
-                  ),
-                ]
-              : nothing
-          }
+          ${this.renderVesselSymbol()} ${this.renderRollPointer()}
         </svg>
       </div>
     `;

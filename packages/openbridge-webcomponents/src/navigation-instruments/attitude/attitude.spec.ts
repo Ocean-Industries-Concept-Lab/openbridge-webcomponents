@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {render} from 'vitest-browser-lit';
 import {html} from 'lit';
 import './attitude.js';
-import {AttitudeType, type ObcAttitude} from './attitude.js';
+import type {ObcAttitude} from './attitude.js';
 import type {ObcWatch} from '../watch/watch.js';
 import '../../main.css';
 
@@ -184,93 +184,5 @@ describe('obc-attitude — roll scale and pointer', () => {
   it('drops the labels when showLabels is off', async () => {
     const watch = watchOf(await mount({showLabels: false}));
     expect(watch.tickmarks.some((t) => t.text !== undefined)).toBe(false);
-  });
-});
-
-describe('obc-attitude — setpoint marker', () => {
-  const marker = (el: ObcAttitude) =>
-    el.shadowRoot!.querySelector<SVGGElement>('g.setpoint-marker');
-
-  it('is absent until a setpoint is given', async () => {
-    expect(marker(await mount({pitch: 10, roll: 5}))).toBeNull();
-  });
-
-  it('sits on the ladder at the pitch setpoint', async () => {
-    const el = await mount({pitch: 10, pitchSetpoint: 15});
-    expect(transformOf(marker(el), 'translate')).toEqual([0, -1.5 * RUNG]);
-    // Five degrees above the current pitch: half a rung above the centre.
-    const [, shift] = transformOf(marker(el)!.parentElement, 'translate');
-    expect(shift - 1.5 * RUNG).toBe(-0.5 * RUNG);
-  });
-
-  it('tilts to the roll setpoint and stays at the current pitch', async () => {
-    const el = await mount({pitch: 10, roll: 5, rollSetpoint: -20});
-    expect(transformOf(marker(el), 'translate')).toEqual([0, -RUNG]);
-    expect(transformOf(marker(el), 'rotate')).toEqual([-20]);
-  });
-});
-
-describe('obc-attitude — direction lines', () => {
-  it('draws them only when asked', async () => {
-    const el = await mount();
-    expect(el.shadowRoot!.querySelector('path.direction-lines')).toBeNull();
-    el.showDirectionLines = true;
-    await el.updateComplete;
-    expect(el.shadowRoot!.querySelector('path.direction-lines')).not.toBeNull();
-  });
-
-  it('keeps them while the horizon they start from is just off the face', async () => {
-    const el = await mount({pitch: -30, showDirectionLines: true});
-    expect(el.shadowRoot!.querySelector('line.horizon-line')).toBeNull();
-    expect(el.shadowRoot!.querySelector('path.direction-lines')).not.toBeNull();
-  });
-});
-
-describe('obc-attitude — speed and depth bars', () => {
-  const pill = (el: ObcAttitude, name: string) =>
-    el.shadowRoot!.querySelector(`g.gauge-${name} rect[rx="4"]`);
-
-  it('has none in the regular type', async () => {
-    const el = await mount();
-    expect(el.shadowRoot!.querySelector('g.gauge-speed')).toBeNull();
-    expect(el.shadowRoot!.querySelector('g.gauge-depth')).toBeNull();
-  });
-
-  it('narrows the roll scale to a quarter turn without labels', async () => {
-    const watch = watchOf(await mount({type: AttitudeType.speedDepth}));
-    expect(watch.areas.map((a) => [a.startAngle, a.endAngle])).toEqual([
-      [-45, 45],
-    ]);
-    expect(watch.tickmarks.some((t) => t.text !== undefined)).toBe(false);
-  });
-
-  it('places each value on its own scale', async () => {
-    const el = await mount({
-      type: AttitudeType.speedDepth,
-      speed: 50,
-      depth: 150,
-      minDepth: 0,
-      maxDepth: 200,
-    });
-    // The pill is 8 tall and centred on the value; the scale is 336 tall.
-    expect(Number(pill(el, 'speed')!.getAttribute('y'))).toBe(-84 - 4);
-    expect(Number(pill(el, 'depth')!.getAttribute('y'))).toBe(-84 - 4);
-  });
-
-  it('holds a value beyond the range at the end of the scale', async () => {
-    const el = await mount({type: AttitudeType.speedDepth, speed: 500});
-    expect(Number(pill(el, 'speed')!.getAttribute('y'))).toBe(-168 - 4);
-  });
-
-  it('draws the zero line across the bar only when zero is on the scale', async () => {
-    const fullWidth = (el: ObcAttitude, name: string) =>
-      numbers(el, `g.gauge-${name} line[x1="-36"][x2="36"]`, 'y1');
-    const el = await mount({
-      type: AttitudeType.speedDepth,
-      minDepth: 0,
-      maxDepth: 200,
-    });
-    expect(fullWidth(el, 'speed')).toEqual([0]);
-    expect(fullWidth(el, 'depth')).toEqual([]);
   });
 });

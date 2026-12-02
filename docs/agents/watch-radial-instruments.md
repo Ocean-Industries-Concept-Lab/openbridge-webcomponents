@@ -556,7 +556,7 @@ Common instrument CSS variables used in `watch.ts` and helpers:
 | `azimuth-thruster`          | `obc-watch` + overlay                    | Thruster with angle setpoint and thrust bar                                                                          |
 | `gauge-valve` (automation/) | `obc-watch`                              | Per-port track sectors (`areas` + `roundRadius`/`outlined`), cap-pill `needles`, 60° scale, `scalePosition` rotation |
 | `gnss-skyplot`              | `obc-watch` + `concentric-grid`          | Satellites by azimuth/elevation on the concentric face; categorical hue per constellation, optional legend           |
-| `attitude`                  | `obc-watch` + two overlays               | Moving horizon behind a fixed symbol; `single` band as the roll scale; `speed-depth` adds two `watchfaceLinear` bars |
+| `attitude`                  | `obc-watch` + two overlays               | Moving horizon behind a fixed symbol; `single` band as the roll scale, an arrow head as its pointer                  |
 
 ---
 
@@ -817,14 +817,13 @@ verify that before retuning any of the constants.
 ## `obc-attitude` layer contract
 
 Three layers share one frame: an `<svg>` with the horizon, then `obc-watch`,
-then an `<svg>` with the setpoint marker, the vessel symbol, the roll pointer
-and the side bars.
+then an `<svg>` with the vessel symbol and the roll pointer.
 
 - **The horizon stays under the watch.** The ground is clipped to the face
   circle only, and the roll scale band's own fill is what hides it where the
   two overlap. Moved above the watch, it paints over the band.
-- **Both overlays use `horizonTransform`.** The marker sits on the ladder, so
-  it takes the same slide and tilt as the ground.
+- **`horizonTransform` carries the pitch and the roll.** Anything that belongs
+  on the ladder takes that transform, so it slides and tilts with the ground.
 - **The ladder is periodic.** `y = 0` is the horizon, one rung is
   `pitchTickInterval` degrees, and half a turn away lies the inverted horizon
   with the ground above it. Rungs count out from each upright horizon and stop
@@ -832,11 +831,8 @@ and the side bars.
   repeats with the ground. Only the part the face can show is drawn.
 - **`pitchTickInterval` is clamped to 0.1–90.** Below that, ladder distances
   outgrow what a rung index can count, and the rung loop never ends.
-- **Code radii, not the canvas radii.** The `speed-depth` sides and bars sit 4
-  units closer to the centre than the file draws them, like the ring.
 
-`attitude.spec.ts` pins the transform, the wrap-around, the rungs and the
-marker position.
+`attitude.spec.ts` pins the transform, the wrap-around and the rungs.
 
 ---
 

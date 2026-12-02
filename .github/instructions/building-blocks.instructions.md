@@ -138,9 +138,6 @@ When working with building block components in this directory:
       **Ids are document-scoped**, so any component rendering more than one gauge in
       a single shadow root MUST give each a distinct id — otherwise every gauge
       resolves to the first one's mask.
-    - **A ladder starts inside the scale.** A range that does not reach zero
-      gets its first tick at its own near end, so a scale of 1000–1200 draws
-      twenty ticks, not every multiple from zero (`instrument-linear.spec.ts`).
     - **Scale space is positive-up.** A quantity measured downward (a draught) has to
       be negated, and so do its advice bounds — which additionally swap, since
       negating an interval reverses it: `{min, max}` → `{min: -max, max: -min}`.
