@@ -1,5 +1,5 @@
 ---
-applyTo: "packages/openbridge-webcomponents/src/navigation-instruments/watch/**,packages/openbridge-webcomponents/src/navigation-instruments/compass/**,packages/openbridge-webcomponents/src/navigation-instruments/compass-sector/**,packages/openbridge-webcomponents/src/navigation-instruments/heading/**,packages/openbridge-webcomponents/src/navigation-instruments/rudder/**,packages/openbridge-webcomponents/src/navigation-instruments/wind/**,packages/openbridge-webcomponents/src/navigation-instruments/pitch/**,packages/openbridge-webcomponents/src/navigation-instruments/roll/**,packages/openbridge-webcomponents/src/navigation-instruments/pitch-roll/**,packages/openbridge-webcomponents/src/navigation-instruments/pitch-roll-heave/**,packages/openbridge-webcomponents/src/building-blocks/single-axis-inclinometer/**,packages/openbridge-webcomponents/src/navigation-instruments/speed-gauge/**,packages/openbridge-webcomponents/src/navigation-instruments/gauge-radial/**,packages/openbridge-webcomponents/src/navigation-instruments/rot-sector/**,packages/openbridge-webcomponents/src/navigation-instruments/rate-of-turn/**,packages/openbridge-webcomponents/src/navigation-instruments/course-arrows/**,packages/openbridge-webcomponents/src/navigation-instruments/readout/**,packages/openbridge-webcomponents/src/navigation-instruments/watch-flat/**,packages/openbridge-webcomponents/src/navigation-instruments/compass-flat/**,packages/openbridge-webcomponents/src/navigation-instruments/rot-linear/**,packages/openbridge-webcomponents/src/navigation-instruments/azimuth-thruster/**,packages/openbridge-webcomponents/src/building-blocks/instrument-radial/**,packages/openbridge-webcomponents/src/navigation-instruments/current/**,packages/openbridge-webcomponents/src/navigation-instruments/gauge-proportional/**,packages/openbridge-webcomponents/src/navigation-instruments/pitch-roll-yaw/**,packages/openbridge-webcomponents/src/navigation-instruments/position-deviation/**,packages/openbridge-webcomponents/src/navigation-instruments/gnss-skyplot/**,packages/openbridge-webcomponents/src/navigation-instruments/speed-directions/**,packages/openbridge-webcomponents/src/navigation-instruments/top-view-propulsion/**,packages/openbridge-webcomponents/src/navigation-instruments/velocity-projection-plot/**,packages/openbridge-webcomponents/src/navigation-instruments/wind-propulsion/**,packages/openbridge-webcomponents/src/automation/gauge-valve/**,packages/openbridge-webcomponents/src/automation/gauge-generator/**,packages/openbridge-webcomponents/src/automation/gauge-motors-and-pumps/**"
+applyTo: "packages/openbridge-webcomponents/src/navigation-instruments/watch/**,packages/openbridge-webcomponents/src/navigation-instruments/compass/**,packages/openbridge-webcomponents/src/navigation-instruments/compass-sector/**,packages/openbridge-webcomponents/src/navigation-instruments/heading/**,packages/openbridge-webcomponents/src/navigation-instruments/rudder/**,packages/openbridge-webcomponents/src/navigation-instruments/wind/**,packages/openbridge-webcomponents/src/navigation-instruments/pitch/**,packages/openbridge-webcomponents/src/navigation-instruments/roll/**,packages/openbridge-webcomponents/src/navigation-instruments/pitch-roll/**,packages/openbridge-webcomponents/src/navigation-instruments/pitch-roll-heave/**,packages/openbridge-webcomponents/src/building-blocks/single-axis-inclinometer/**,packages/openbridge-webcomponents/src/navigation-instruments/speed-gauge/**,packages/openbridge-webcomponents/src/navigation-instruments/gauge-radial/**,packages/openbridge-webcomponents/src/navigation-instruments/rot-sector/**,packages/openbridge-webcomponents/src/navigation-instruments/rate-of-turn/**,packages/openbridge-webcomponents/src/navigation-instruments/course-arrows/**,packages/openbridge-webcomponents/src/navigation-instruments/readout/**,packages/openbridge-webcomponents/src/navigation-instruments/watch-flat/**,packages/openbridge-webcomponents/src/navigation-instruments/compass-flat/**,packages/openbridge-webcomponents/src/navigation-instruments/rot-linear/**,packages/openbridge-webcomponents/src/navigation-instruments/azimuth-thruster/**,packages/openbridge-webcomponents/src/building-blocks/instrument-radial/**,packages/openbridge-webcomponents/src/navigation-instruments/current/**,packages/openbridge-webcomponents/src/navigation-instruments/gauge-proportional/**,packages/openbridge-webcomponents/src/navigation-instruments/pitch-roll-yaw/**,packages/openbridge-webcomponents/src/navigation-instruments/attitude/**,packages/openbridge-webcomponents/src/navigation-instruments/position-deviation/**,packages/openbridge-webcomponents/src/navigation-instruments/gnss-skyplot/**,packages/openbridge-webcomponents/src/navigation-instruments/speed-directions/**,packages/openbridge-webcomponents/src/navigation-instruments/top-view-propulsion/**,packages/openbridge-webcomponents/src/navigation-instruments/velocity-projection-plot/**,packages/openbridge-webcomponents/src/navigation-instruments/wind-propulsion/**,packages/openbridge-webcomponents/src/automation/gauge-valve/**,packages/openbridge-webcomponents/src/automation/gauge-generator/**,packages/openbridge-webcomponents/src/automation/gauge-motors-and-pumps/**"
 ---
 
 <!-- GENERATED FILE — DO NOT EDIT.
@@ -523,6 +523,7 @@ Common instrument CSS variables used in `watch.ts` and helpers:
 | `azimuth-thruster`          | `obc-watch` + overlay                    | Thruster with angle setpoint and thrust bar                                                                          |
 | `gauge-valve` (automation/) | `obc-watch`                              | Per-port track sectors (`areas` + `roundRadius`/`outlined`), cap-pill `needles`, 60° scale, `scalePosition` rotation |
 | `gnss-skyplot`              | `obc-watch` + `concentric-grid`          | Satellites by azimuth/elevation on the concentric face; categorical hue per constellation, optional legend           |
+| `attitude`                  | `obc-watch` + two overlays               | Moving horizon behind a fixed symbol; `single` band as the roll scale; `speed-depth` adds two `watchfaceLinear` bars |
 
 ---
 
@@ -777,6 +778,28 @@ width, which reads as a match for the band thickness) to keep
 `HEAVE_CENTRE_GAP_PX` clear of the surrounding band. All three rules are
 no-ops at the un-zoomed defaults, which is what reproduces the design exactly —
 verify that before retuning any of the constants.
+
+---
+
+## `obc-attitude` layer contract
+
+Three layers share one frame: an `<svg>` with the horizon, then `obc-watch`,
+then an `<svg>` with the setpoint marker, the vessel symbol, the roll pointer
+and the side bars.
+
+- **The horizon stays under the watch.** The ground is clipped to the face
+  circle only, and the roll scale band's own fill is what hides it where the
+  two overlap. Moved above the watch, it paints over the band.
+- **Both overlays use `horizonTransform`.** The marker sits on the ladder, so
+  it takes the same slide and tilt as the ground.
+- **The ladder is periodic.** `y = 0` is the horizon, one rung is
+  `pitchTickInterval` degrees, and half a turn away lies the inverted horizon
+  with the ground above it. Only the part the face can show is drawn.
+- **Code radii, not the canvas radii.** The `speed-depth` sides and bars sit 4
+  units closer to the centre than the file draws them, like the ring.
+
+`attitude.spec.ts` pins the transform, the wrap-around, the rungs and the
+marker position.
 
 ---
 
