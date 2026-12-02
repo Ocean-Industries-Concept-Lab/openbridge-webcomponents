@@ -159,7 +159,7 @@ When working with SVG helper utilities:
    - `rectangular.ts`: Helpers for rectangular shapes and layouts
    - `circle.ts`: Helpers for circular/radial shapes
    - `roundedArch.ts`: Helpers for rounded arch paths
-   - `math.ts`: `clamp`, `clampPercent`, `normalizeAngle`, `degToRad`, `radToDeg` — import them rather than inlining the idiom
+   - `math.ts`: `clamp`, `clampPercent`, `normalizeAngle`, `normalizeSignedAngle`, `degToRad`, `radToDeg` — import them rather than inlining the idiom
    - `setpoint.ts`, `setpoint-mixin.ts`, `setpoint-bundle.ts`: Setpoint marker design layer, state management, and animation. See `setpoint.md` for full documentation.
    - `advice.ts`, `advice-linear.ts`, `advice-patterns.ts`, `advice-mixin.ts`, `advice-bundle.ts`: Advice design layer, linear renderer, pattern tiles, state management. See `advice.md`.
    - `index.ts`: Export all helpers for convenient importing

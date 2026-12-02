@@ -27,6 +27,7 @@ globs:
   - packages/openbridge-webcomponents/src/navigation-instruments/current/**
   - packages/openbridge-webcomponents/src/navigation-instruments/gauge-proportional/**
   - packages/openbridge-webcomponents/src/navigation-instruments/pitch-roll-yaw/**
+  - packages/openbridge-webcomponents/src/navigation-instruments/attitude/**
   - packages/openbridge-webcomponents/src/navigation-instruments/position-deviation/**
   - packages/openbridge-webcomponents/src/navigation-instruments/gnss-skyplot/**
   - packages/openbridge-webcomponents/src/navigation-instruments/speed-directions/**
@@ -555,6 +556,7 @@ Common instrument CSS variables used in `watch.ts` and helpers:
 | `azimuth-thruster`          | `obc-watch` + overlay                    | Thruster with angle setpoint and thrust bar                                                                          |
 | `gauge-valve` (automation/) | `obc-watch`                              | Per-port track sectors (`areas` + `roundRadius`/`outlined`), cap-pill `needles`, 60° scale, `scalePosition` rotation |
 | `gnss-skyplot`              | `obc-watch` + `concentric-grid`          | Satellites by azimuth/elevation on the concentric face; categorical hue per constellation, optional legend           |
+| `attitude`                  | `obc-watch` + two overlays               | Moving horizon behind a fixed symbol; `single` band as the roll scale, turned by `rotation` under a fixed arrow head |
 
 ---
 
@@ -809,6 +811,35 @@ width, which reads as a match for the band thickness) to keep
 `HEAVE_CENTRE_GAP_PX` clear of the surrounding band. All three rules are
 no-ops at the un-zoomed defaults, which is what reproduces the design exactly —
 verify that before retuning any of the constants.
+
+---
+
+## `obc-attitude` layer contract
+
+Three layers share one frame: an `<svg>` with the horizon, then `obc-watch`,
+then an `<svg>` with the vessel symbol and the roll pointer.
+
+- **The horizon stays under the watch.** The ground is clipped to the face
+  circle only, and the roll scale band's own fill is what hides it where the
+  two overlap. Moved above the watch, it paints over the band.
+- **`horizonTransform` carries the pitch and the roll.** Anything that belongs
+  on the ladder takes that transform, so it slides and tilts with the ground.
+- **The roll scale turns, the pointer does not.** The pointer and the vessel
+  symbol are fixed to the vehicle. `obc-watch` gets `rollScaleRotation` as its
+  `rotation`: against the roll, plus half a turn while the pitch is past
+  vertical, so the zero mark keeps pointing at the sky. The arc that closes
+  the face edge takes the same rotation. `rotation` stays a number at zero
+  roll, or the labels would jump between the watch's two label layouts.
+- **The ladder is periodic.** `y = 0` is the horizon, one rung is
+  `pitchTickInterval` degrees, and half a turn away lies the inverted horizon
+  with the ground above it. Rungs count out from each upright horizon and stop
+  short of the inverted one, so an interval that does not divide 180 still
+  repeats with the ground. Only the part the face can show is drawn.
+- **`pitchTickInterval` is clamped to 0.1–90.** Below that, ladder distances
+  outgrow what a rung index can count, and the rung loop never ends.
+
+`attitude.spec.ts` pins the transform, the wrap-around, the rungs and the
+turn of the roll scale.
 
 ---
 
