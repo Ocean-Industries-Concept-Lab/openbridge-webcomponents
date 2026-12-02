@@ -36,9 +36,7 @@ import {customElement} from '../../decorator.js';
  *
  * @base-width: 56px
  * @base-height: 142px
- * @ignition-base-width: 56px
- * @ignition-base-height: 142px
- * @ignition-center-horizontal
+ * @base-center-horizontal
  *
  * @slot badges - Custom badges, overriding the enum-driven defaults.
  * @slot tag - Text or element replacing the `tag` property readout.

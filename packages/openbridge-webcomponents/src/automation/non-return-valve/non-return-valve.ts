@@ -36,9 +36,9 @@ const DISC =
  *
  * @property flowDirection - The direction the valve lets the medium through; the symbol turns with it.
  * @property variant - `regular` draws the round button, `flat` only the symbol.
- * @ignition-base-height: 82px
- * @ignition-base-width: 66px
- * @ignition-center
+ * @base-width: 66px
+ * @base-height: 82px
+ * @base-center
  * @experimental
  */
 @customElement('obc-non-return-valve')

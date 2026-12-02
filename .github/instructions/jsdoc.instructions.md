@@ -257,7 +257,7 @@ reaches the manifest and the description. Write a manual `if:` in the story's
 An element that draws at a fixed size, or whose drawing only fills the box it
 is given, says which box it needs when nothing else sizes it. A tool that
 places an element with no properties set (a visual designer, a layout
-generator) reads the two tags from the class JSDoc. Without them it has to
+generator) reads the tags from the class JSDoc. Without them it has to
 guess, and a drawing that fills its box collapses to nothing.
 
 ```ts
@@ -279,20 +279,23 @@ guess, and a drawing that fills its box collapses to nothing.
   round or square instrument) and the other side from its own proportions:
   384 × 128 for a strip, 192 × 384 for a thrust bar. An indicator that scales
   gets the 48 × 48 of its fixed siblings.
+- **An element drawn around an anchor point** has no box of its own (the
+  anchored automation valves, a 0 × 0 host). It adds `@base-center` on the
+  line after the pair: the box is centred on that point.
+  `@base-center-horizontal` and `@base-center-vertical` centre one axis only.
 - **No tags** on an element sized by its content (buttons, inputs, menus,
-  readouts), on one drawn around an anchor point with no box of its own (the
-  automation symbols), on a building block that is never placed on its own,
-  or on a deprecated element.
+  readouts), on an automation button, which its base class sizes, on a
+  building block that is never placed on its own, or on a deprecated element.
 - `src/base-size.spec.ts` mounts every tagged element with no properties set.
   An element with a size of its own has to measure its tags, and one that
   keeps a shape has to have tags of that shape. One that takes any box is
   held to the 384 or 48 above and to fitting the tagged box, nothing more:
-  its other side is yours to get right.
+  its other side is yours to get right. One with no box has to carry
+  `@base-center`.
 
-Some elements also carry an earlier, prefixed spelling of the pair, a few
-with an anchor tag of the same prefix, and three automation tiles keep the
-size they had under it. Those lines stay while consumers read them; write no
-new ones.
+The automation elements tagged before this convention keep the size they had:
+the heat pump, the heat exchanger, the hydraulic separator and the four
+anchored valves.
 
 ## Comment style
 
@@ -382,8 +385,8 @@ The story reads the class docs from the manifest via `classDocs()`; there is no 
    `@deprecated` (see
    [Component lifecycle tags](#component-lifecycle-tags-stable--beta--experimental--deprecated))
 
-Nothing else goes in the block. The `@base-width` / `@base-height` pair is not
-part of it: it sits in its own paragraph before the block
+Nothing else goes in the block. The `@base-*` tags are not part of it: they
+sit in their own paragraph before the block
 ([Default box](#default-box-base-width--base-height)).
 
 ● **Why this matters — two separate tools read these tags, and they do not read

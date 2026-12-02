@@ -25,6 +25,8 @@ interface Tagged {
   tag: string;
   width: number;
   height: number;
+  /** `@base-center`: the box is centred on the point the element draws around. */
+  anchored: boolean;
 }
 
 const settle = async (el: HTMLElement) => {
@@ -74,7 +76,8 @@ const KEEPS_EARLIER_SIZE = new Set([
  * else sizes it (docs/agents/jsdoc.md). An element with a size of its own must
  * measure its tags, and one that keeps a shape must have tags of that shape.
  * One that takes any box is held to the convention only: nothing measurable
- * tells a 384 × 128 strip from a 384 × 192 one.
+ * tells a 384 × 128 strip from a 384 × 192 one. One with no box at all has to
+ * say `@base-center`, and its size is taken on trust.
  */
 it('every @base-width / @base-height pair matches the bare element', async () => {
   document.documentElement.setAttribute('data-obc-theme', 'day');
@@ -83,7 +86,7 @@ it('every @base-width / @base-height pair matches the bare element', async () =>
 
   for (const [path, load] of Object.entries(sources)) {
     const text = await load();
-    if (!text.includes('@base-width') && !text.includes('@base-height')) {
+    if (!/@base-(width|height|center)/.test(text)) {
       continue;
     }
     const width = text.match(/^ \* @base-width: (\d+)px$/m);
@@ -93,11 +96,16 @@ it('every @base-width / @base-height pair matches the bare element', async () =>
       problems.push(`${path}: write both tags as "@base-width: 48px"`);
       continue;
     }
+    const anchor = text.match(/^ \* @base-center.*$/m)?.[0];
+    if (anchor && !/^ \* @base-center(-horizontal|-vertical)?$/.test(anchor)) {
+      problems.push(`${path}: "${anchor.slice(3)}" is not an anchor tag`);
+    }
     tagged.push({
       path,
       tag: tag[1],
       width: Number(width[1]),
       height: Number(height[1]),
+      anchored: /^ \* @base-center$/m.test(text),
     });
   }
 
@@ -108,9 +116,11 @@ it('every @base-width / @base-height pair matches the bare element', async () =>
     const roomy = await mount(t.tag, `width: ${ROOM}px; height: ${ROOM}px;`);
 
     if (roomy.width === 0 || roomy.height === 0) {
-      problems.push(
-        `${t.tag}: has no box (it draws around a point), so it gets no tags`
-      );
+      if (!t.anchored) {
+        problems.push(
+          `${t.tag}: has no box (it draws around a point), so it needs @base-center`
+        );
+      }
       continue;
     }
 

@@ -102,8 +102,6 @@ export enum HeadingPriorityElement {
  *
  * @base-width: 384px
  * @base-height: 384px
- * @ignition-base-height: 512px
- * @ignition-base-width: 512px
  *
  * @availableWhen newHeadingSetpoint headingSetpoint!=null
  * @availableWhen atHeadingSetpoint headingSetpoint!=null && autoAtHeadingSetpoint==false

@@ -51,8 +51,6 @@ export enum BusVariant {
  *
  * @base-width: 200px
  * @base-height: 16px
- * @ignition-base-width: 200px
- * @ignition-base-height: 16px
  *
  * @property label - Centered label text; the bar renders empty when omitted.
  * @property size - Bar height and typography preset.
