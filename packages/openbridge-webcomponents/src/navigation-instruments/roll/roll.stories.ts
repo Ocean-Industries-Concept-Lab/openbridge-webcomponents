@@ -11,6 +11,7 @@ const meta: Meta<typeof ObcRoll> = {
   tags: ['autodocs', '6.0'],
   component: 'obc-roll',
   args: {
+    hasReadout: false,
     width: 400,
     roll: -10,
     minAvgRoll: -10,

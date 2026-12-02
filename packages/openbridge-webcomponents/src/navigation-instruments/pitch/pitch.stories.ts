@@ -14,6 +14,7 @@ const meta: Meta<typeof ObcPitch> = {
   tags: ['autodocs', '6.0'],
   component: 'obc-pitch',
   args: {
+    hasReadout: false,
     width: 400,
     pitch: 3,
     minAvgPitch: -6,
