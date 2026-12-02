@@ -58,3 +58,8 @@
     }
   }
 }
+
+/* An inline <svg> sits on the text baseline and leaves a 4 px gap below it. */
+:host > svg {
+  display: block;
+}

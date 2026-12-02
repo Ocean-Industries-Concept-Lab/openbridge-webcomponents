@@ -256,6 +256,44 @@ reaches the manifest and the description. Write a manual `if:` in the story's
 
 ---
 
+## Default box (`@base-width` / `@base-height`)
+
+An element that draws at a fixed size, or whose drawing only fills the box it
+is given, says which box it needs when nothing else sizes it. A tool that
+places an element with no properties set (a visual designer, a layout
+generator) reads the two tags from the class JSDoc. Without them it has to
+guess, and a drawing that fills its box collapses to nothing.
+
+```ts
+/**
+ * <markdown sections …>
+ *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
+ * @property …
+ */
+```
+
+- **The format is exact:** `@base-width: 384px` — colon, space, whole pixels,
+  `px`. The pair is its own paragraph, before the `@property` block.
+- **A fixed drawing** gets the size the bare element measures: 48 × 48 for an
+  indicator, 132 × 384 for the vertical gauge, 320 × 320 for a circular chart.
+- **A drawing that fills its box** gets 384 on its long side — 384 × 384 for a
+  round or square instrument — and the other side from its own proportions:
+  384 × 128 for a strip, 192 × 384 for a thrust bar. An indicator that scales
+  gets the 48 × 48 of its fixed siblings.
+- **No tags** on an element sized by its content (buttons, inputs, menus,
+  readouts), on a building block that is never placed on its own, or on a
+  deprecated element.
+- `src/base-size.spec.ts` mounts every tagged element with no properties set.
+  It fails when a fixed element does not measure its tags, or when one that
+  fills its box overflows the tagged box.
+
+Twelve elements also carry the earlier, prefixed spelling of the pair
+(`@ignition-base-*`), some with `@ignition-center*`. Those stay while
+consumers read them; write no new ones.
+
 ## Comment style
 
 Implementation comments follow [`coding-standards.md`](coding-standards.md) (why-only, three
@@ -344,7 +382,9 @@ The story reads the class docs from the manifest via `classDocs()`; there is no 
    `@deprecated` (see
    [Component lifecycle tags](#component-lifecycle-tags-stable--beta--experimental--deprecated))
 
-Nothing else goes in the block.
+Nothing else goes in the block. The `@base-width` / `@base-height` pair is not
+part of it: it sits in its own paragraph before the block
+([Default box](#default-box-base-width--base-height)).
 
 ● **Why this matters — two separate tools read these tags, and they do not read
 the same thing.** The full contract, including the two-consumer table, the

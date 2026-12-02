@@ -1,0 +1,130 @@
+import {expect, it} from 'vitest';
+import './main.css';
+
+// The pattern list is written out twice: import.meta.glob only takes literals.
+const sources = import.meta.glob<string>(
+  [
+    './**/*.ts',
+    '!./**/*.stories.ts',
+    '!./**/*.spec.ts',
+    '!./icons/**',
+    '!./generated/**',
+  ],
+  {query: '?raw', import: 'default'}
+);
+const modules = import.meta.glob([
+  './**/*.ts',
+  '!./**/*.stories.ts',
+  '!./**/*.spec.ts',
+  '!./icons/**',
+  '!./generated/**',
+]);
+
+interface Tagged {
+  path: string;
+  tag: string;
+  width: number;
+  height: number;
+}
+
+const settle = async (el: HTMLElement) => {
+  const frame = () =>
+    new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+  await (el as HTMLElement & {updateComplete?: Promise<unknown>})
+    .updateComplete;
+  await frame();
+  await frame();
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  await frame();
+};
+
+async function mount(tag: string, boxStyle: string) {
+  const box = document.createElement('div');
+  box.style.cssText = `position: absolute; left: 0; top: 0; ${boxStyle}`;
+  const el = document.createElement(tag);
+  box.appendChild(el);
+  document.body.appendChild(box);
+  await settle(el);
+  const rect = el.getBoundingClientRect();
+  const result = {
+    width: rect.width,
+    height: rect.height,
+    scrollWidth: box.scrollWidth,
+    scrollHeight: box.scrollHeight,
+  };
+  box.remove();
+  return result;
+}
+
+const near = (a: number, b: number) => Math.abs(a - b) <= 1;
+
+/**
+ * `@base-width` / `@base-height` say which box an element needs when nothing
+ * else sizes it (docs/agents/jsdoc.md). A consumer cannot check the numbers,
+ * so this does: a fixed-size element must measure what its tags say, and one
+ * that fills its box must fit the tagged box.
+ */
+it('every @base-width / @base-height pair matches the bare element', async () => {
+  document.documentElement.setAttribute('data-obc-theme', 'day');
+  const tagged: Tagged[] = [];
+  const problems: string[] = [];
+
+  for (const [path, load] of Object.entries(sources)) {
+    const text = await load();
+    if (!text.includes('@base-width') && !text.includes('@base-height')) {
+      continue;
+    }
+    const width = text.match(/^ \* @base-width: (\d+)px$/m);
+    const height = text.match(/^ \* @base-height: (\d+)px$/m);
+    const tag = text.match(/@customElement\(\s*'([^']+)'/);
+    if (!width || !height || !tag) {
+      problems.push(`${path}: write both tags as "@base-width: 48px"`);
+      continue;
+    }
+    tagged.push({
+      path,
+      tag: tag[1],
+      width: Number(width[1]),
+      height: Number(height[1]),
+    });
+  }
+
+  for (const t of tagged) {
+    await modules[t.path]();
+    const alone = await mount(t.tag, 'display: inline-block;');
+    let fixed = alone.width > 0 && alone.height > 0;
+    if (fixed) {
+      const roomy = await mount(t.tag, 'width: 800px; height: 800px;');
+      fixed =
+        near(alone.width, roomy.width) && near(alone.height, roomy.height);
+    }
+
+    if (fixed) {
+      if (!near(alone.width, t.width) || !near(alone.height, t.height)) {
+        problems.push(
+          `${t.tag}: tagged ${t.width}x${t.height}, measures ${alone.width}x${alone.height}`
+        );
+      }
+      continue;
+    }
+
+    const boxed = await mount(
+      t.tag,
+      `width: ${t.width}px; height: ${t.height}px; overflow: auto;`
+    );
+    if (
+      boxed.width > t.width + 1 ||
+      boxed.height > t.height + 1 ||
+      boxed.scrollWidth > t.width + 1 ||
+      boxed.scrollHeight > t.height + 1
+    ) {
+      problems.push(
+        `${t.tag}: does not fit its ${t.width}x${t.height} box ` +
+          `(host ${boxed.width}x${boxed.height}, content ${boxed.scrollWidth}x${boxed.scrollHeight})`
+      );
+    }
+  }
+
+  expect(tagged.length).toBeGreaterThan(50);
+  expect(problems).toEqual([]);
+}, 180_000);

@@ -10,3 +10,8 @@
   align-items: end;
   justify-content: space-between;
 }
+
+/* An inline <svg> sits on the text baseline and leaves a 4 px gap below it. */
+.arrow-container > svg {
+  display: block;
+}

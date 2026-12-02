@@ -24,9 +24,6 @@ export function graphMiniRange(
  * @element obc-graph-mini
  * @description A mini graph component
  *
- * @base-width: 48px
- * @base-height: 48px
- *
  * @property data - The data to display in the graph, first array is the x values, second array is the y values
  * @beta
  */
