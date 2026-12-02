@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {render} from 'vitest-browser-lit';
 import {html} from 'lit';
 import './attitude.js';
-import type {ObcAttitude} from './attitude.js';
+import {AttitudeType, type ObcAttitude} from './attitude.js';
 import type {ObcWatch} from '../watch/watch.js';
 import '../../main.css';
 
@@ -204,5 +204,155 @@ describe('obc-attitude — roll scale and pointer', () => {
   it('drops the labels when showLabels is off', async () => {
     const watch = watchOf(await mount({showLabels: false}));
     expect(watch.tickmarks.some((t) => t.text !== undefined)).toBe(false);
+  });
+});
+
+describe('obc-attitude — flight path vector', () => {
+  const marker = (el: ObcAttitude) =>
+    el.shadowRoot!.querySelector<SVGGElement>('g.flight-path-vector');
+
+  it('is absent until a flight path or drift angle is given', async () => {
+    expect(marker(await mount({pitch: 10, roll: 5}))).toBeNull();
+  });
+
+  it('sits on the horizon for level travel, whatever the pitch', async () => {
+    const el = await mount({pitch: 4, flightPathAngle: 0});
+    expect(transformOf(marker(el), 'translate')).toEqual([0, 0]);
+    // The horizon it rides on is 0.4 of a rung below the vessel symbol.
+    const [, shift] = transformOf(marker(el)!.parentElement, 'translate');
+    expect(shift).toBeCloseTo(0.4 * RUNG, 6);
+  });
+
+  it('climbs the ladder with the flight path angle', async () => {
+    const el = await mount({flightPathAngle: 5});
+    expect(transformOf(marker(el), 'translate')).toEqual([0, -0.5 * RUNG]);
+  });
+
+  it('moves sideways with the drift, on the scale of the ladder', async () => {
+    const el = await mount({driftAngle: -10});
+    expect(transformOf(marker(el), 'translate')).toEqual([-RUNG, 0]);
+    el.pitchTickInterval = 5;
+    await el.updateComplete;
+    expect(transformOf(marker(el), 'translate')).toEqual([-2 * RUNG, 0]);
+  });
+
+  it('stays upright while the horizon it rides on tilts', async () => {
+    const el = await mount({roll: 30, flightPathAngle: 5, driftAngle: 5});
+    expect(transformOf(marker(el)!.parentElement, 'rotate')).toEqual([-30]);
+    expect(transformOf(marker(el), 'rotate')).toEqual([30]);
+  });
+});
+
+describe('obc-attitude — direction lines', () => {
+  it('draws them only when asked', async () => {
+    const el = await mount();
+    expect(el.shadowRoot!.querySelector('path.direction-lines')).toBeNull();
+    el.showDirectionLines = true;
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('path.direction-lines')).not.toBeNull();
+  });
+
+  it('keeps them while the horizon they start from is just off the face', async () => {
+    const el = await mount({pitch: -30, showDirectionLines: true});
+    expect(el.shadowRoot!.querySelector('line.horizon-line')).toBeNull();
+    expect(el.shadowRoot!.querySelector('path.direction-lines')).not.toBeNull();
+  });
+});
+
+describe('obc-attitude — speed and depth bars', () => {
+  const pill = (el: ObcAttitude, name: string) =>
+    el.shadowRoot!.querySelector(`g.gauge-${name} rect[rx="4"]`);
+
+  it('has none in the regular type', async () => {
+    const el = await mount();
+    expect(el.shadowRoot!.querySelector('g.gauge-speed')).toBeNull();
+    expect(el.shadowRoot!.querySelector('g.gauge-depth')).toBeNull();
+  });
+
+  it('narrows the roll scale to a quarter turn without labels', async () => {
+    const watch = watchOf(await mount({type: AttitudeType.speedDepth}));
+    expect(watch.areas.map((a) => [a.startAngle, a.endAngle])).toEqual([
+      [-45, 45],
+    ]);
+    expect(watch.tickmarks.some((t) => t.text !== undefined)).toBe(false);
+  });
+
+  it('turns the short roll scale and cuts it at the edge of the window', async () => {
+    const watch = watchOf(
+      await mount({type: AttitudeType.speedDepth, roll: 20})
+    );
+    expect(watch.rotation).toBe(-20);
+    // The left 20° of the scale have turned out of the window.
+    expect(watch.areas.map((a) => [a.startAngle, a.endAngle])).toEqual([
+      [-25, 45],
+    ]);
+    expect(watch.tickmarks.map((t) => t.angle)).toEqual([0]);
+  });
+
+  it('drops the zero mark once it has left the window', async () => {
+    const watch = watchOf(
+      await mount({type: AttitudeType.speedDepth, roll: 60})
+    );
+    expect(watch.areas.map((a) => [a.startAngle, a.endAngle])).toEqual([
+      [15, 45],
+    ]);
+    expect(watch.tickmarks).toEqual([]);
+  });
+
+  it('draws no roll scale once it has turned out of the window', async () => {
+    const el = await mount({type: AttitudeType.speedDepth, roll: 90});
+    expect(el.shadowRoot!.querySelector('obc-watch')).toBeNull();
+  });
+
+  it('shows the roll scale in the lower window when upside down', async () => {
+    const watch = watchOf(
+      await mount({type: AttitudeType.speedDepth, pitch: 172, roll: -15})
+    );
+    expect(watch.rotation).toBe(195);
+    expect(watch.areas.map((a) => [a.startAngle, a.endAngle])).toEqual([
+      [-45, 30],
+    ]);
+  });
+
+  it('closes the window edge where the roll scale has turned away', async () => {
+    const outline = async (roll: number) =>
+      (await mount({type: AttitudeType.speedDepth, roll}))
+        .shadowRoot!.querySelector('path.face-outline')!
+        .getAttribute('d')!;
+    const arcs = (d: string) => (d.match(/A /g) ?? []).length;
+    // Level: only the lower arc; the scale covers the upper one.
+    expect(arcs(await outline(0))).toBe(1);
+    // Turned: the corner the scale left needs its piece of the upper arc.
+    expect(arcs(await outline(20))).toBe(2);
+  });
+
+  it('places each value on its own scale', async () => {
+    const el = await mount({
+      type: AttitudeType.speedDepth,
+      speed: 50,
+      depth: 150,
+      minDepth: 0,
+      maxDepth: 200,
+    });
+    // The pill is 8 tall and centred on the value; the scale is 336 tall.
+    expect(Number(pill(el, 'speed')!.getAttribute('y'))).toBe(-84 - 4);
+    expect(Number(pill(el, 'depth')!.getAttribute('y'))).toBe(-84 - 4);
+  });
+
+  it('holds a value beyond the range at the end of the scale', async () => {
+    const el = await mount({type: AttitudeType.speedDepth, speed: 500});
+    expect(Number(pill(el, 'speed')!.getAttribute('y'))).toBe(-168 - 4);
+  });
+
+  it('draws the zero line across the bar only when zero is on the scale', async () => {
+    const fullWidth = (el: ObcAttitude, name: string) =>
+      numbers(el, `g.gauge-${name} line[x1="-36"][x2="36"]`, 'y1');
+    const el = await mount({
+      type: AttitudeType.speedDepth,
+      minDepth: 0,
+      maxDepth: 200,
+    });
+    expect(fullWidth(el, 'speed')).toEqual([0]);
+    expect(fullWidth(el, 'depth')).toEqual([]);
   });
 });

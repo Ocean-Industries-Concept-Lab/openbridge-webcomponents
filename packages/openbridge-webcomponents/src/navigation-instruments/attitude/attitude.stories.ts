@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from '@storybook/web-components-vite';
-import {ObcAttitude} from './attitude.js';
+import {AttitudeType, ObcAttitude} from './attitude.js';
 import './attitude.js';
 import {widthDecorator} from '../../storybook-util.js';
 import {Priority} from '../types.js';
@@ -10,18 +10,24 @@ const meta: Meta<typeof ObcAttitude> = {
   component: 'obc-attitude',
   args: {
     width: 512,
+    type: AttitudeType.regular,
     pitch: 0,
     roll: 0,
     pitchTickInterval: 10,
+    showDirectionLines: false,
     showLabels: true,
     priority: Priority.regular,
   },
   argTypes: {
     width: {control: {type: 'range', min: 100, max: 1000, step: 1}},
+    type: {control: 'select', options: Object.values(AttitudeType)},
     pitch: {control: {type: 'range', min: -180, max: 180, step: 0.5}},
     roll: {control: {type: 'range', min: -180, max: 180, step: 0.5}},
+    flightPathAngle: {control: {type: 'range', min: -90, max: 90, step: 0.5}},
+    driftAngle: {control: {type: 'range', min: -45, max: 45, step: 0.5}},
     pitchTickInterval: {control: {type: 'range', min: 1, max: 90, step: 1}},
     priority: {control: 'select', options: Object.values(Priority)},
+    showDirectionLines: {control: 'boolean'},
     showLabels: {control: 'boolean'},
   },
   decorators: [widthDecorator],
@@ -71,9 +77,68 @@ export const FineLadder: Story = {
   },
 };
 
+/**
+ * The front points 8° up while the vehicle travels level and drifts 6° to the
+ * left: the marker sits on the horizon line, left of the centre.
+ */
+export const FlightPathVector: Story = {
+  args: {
+    pitch: 8,
+    roll: -12,
+    flightPathAngle: 0,
+    driftAngle: -6,
+  },
+};
+
+export const FlightPathVectorEnhanced: Story = {
+  args: {
+    ...FlightPathVector.args,
+    priority: Priority.enhanced,
+  },
+};
+
+export const DirectionLines: Story = {
+  args: {
+    showDirectionLines: true,
+    pitch: -8,
+    roll: 10,
+  },
+};
+
 export const WithoutLabels: Story = {
   args: {
     showLabels: false,
+  },
+};
+
+/** Both bars at half of their upper range (Figma 20108:142405). */
+export const SpeedDepth: Story = {
+  args: {
+    type: AttitudeType.speedDepth,
+    speed: 50,
+    depth: 50,
+  },
+};
+
+export const SpeedDepthEnhanced: Story = {
+  args: {
+    ...SpeedDepth.args,
+    priority: Priority.enhanced,
+  },
+};
+
+/** Each bar on its own scale: speed either side of zero, depth from zero up. */
+export const SpeedDepthRanges: Story = {
+  args: {
+    type: AttitudeType.speedDepth,
+    pitch: -14,
+    roll: 20,
+    speed: -4,
+    minSpeed: -10,
+    maxSpeed: 30,
+    depth: 140,
+    minDepth: 0,
+    maxDepth: 200,
   },
 };
 
