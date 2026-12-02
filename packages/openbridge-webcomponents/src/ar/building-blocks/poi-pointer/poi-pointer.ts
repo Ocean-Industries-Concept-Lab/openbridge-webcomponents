@@ -85,6 +85,8 @@ const BOX_FILTER_DEADBAND_PX = 0.25;
  *   box-height="8"
  * ></obc-poi-pointer>
  * ```
+ * @availableWhen boxWidth type!=point || state==selected
+ * @availableWhen boxHeight type!=point || state==selected
  * @experimental
  */
 @customElement('obc-poi-pointer')

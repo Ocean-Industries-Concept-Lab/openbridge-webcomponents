@@ -30,6 +30,8 @@ export enum AlertDetailPageType {
 
 @localized()
 /**
+ * @availableWhen timeFormatter hasActivated==true || hasAcknowledged==true || hasRectified==true
+ * @availableWhen timeSinceFormatter hasTimer==true || hasShelvingTimer==true
  * @slot note-label - Label for the note section, rendered when `hasNote` is true
  * @slot note - Note content, rendered when `hasNote` is true
  * @slot readout-graph-title - Title for the readout graph, rendered when `hasReadoutGraph` is true
