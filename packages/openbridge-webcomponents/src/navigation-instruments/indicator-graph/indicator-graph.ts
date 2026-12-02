@@ -3,6 +3,7 @@ import {property, query, state} from 'lit/decorators.js';
 import compentStyle from './indicator-graph.css?inline';
 import uPlot from 'uplot';
 import {customElement} from '../../decorator.js';
+import {paddedRange} from '../graph-mini/graph-shared.js';
 
 export enum ObcIndicatorGraphSize {
   small = 'small',
@@ -116,12 +117,16 @@ export class ObcIndicatorGraph extends LitElement {
     _scaleKey: string
   ): [number, number] {
     const {min: minY, max: maxY} = this.layout.y ?? {};
-    const range = maxY ?? initMax - (minY ?? initMin);
-    let min = minY ?? initMin - range * 0.1;
+    const [bottom, top] = paddedRange(initMin, initMax, minY, maxY);
     if (minY === undefined && this.layout.y?.showZeroLine !== false) {
-      min = Math.min(0, min);
+      return [Math.min(0, bottom), top];
     }
-    return [min, maxY ?? initMax + range * 0.1] as [number, number];
+    return [bottom, top];
+  }
+
+  /** An empty or flat series has no ratio; its mark rests on the baseline. */
+  private toPixels(ratio: number): number {
+    return Number.isFinite(ratio) ? ratio * this.chart.clientHeight : 0;
   }
 
   private get _effectiveSize() {
@@ -180,11 +185,10 @@ export class ObcIndicatorGraph extends LitElement {
     const lastY = this.data[1][this.data[1].length - 1];
     // @ts-expect-error - valToPct is not a property of the Scale interface
     const yRatio = this.uplot.scales.y.valToPct(lastY);
-    // Written as "not inside" so the NaN of an empty series hides the dot too.
-    if (!(yRatio >= 0 && yRatio <= 1)) {
+    if (yRatio < 0 || yRatio > 1) {
       this.y = undefined;
     } else {
-      this.y = yRatio * this.chart.clientHeight;
+      this.y = this.toPixels(yRatio);
     }
     this.updateZeroLine();
   }
@@ -195,11 +199,11 @@ export class ObcIndicatorGraph extends LitElement {
     }
     // @ts-expect-error - valToPct is not a property of the Scale interface
     const yRatio = this.uplot.scales.y.valToPct(0);
-    if (!(yRatio >= 0 && yRatio <= 1)) {
+    if (yRatio < 0 || yRatio > 1) {
       this.zeroLineY = undefined;
       return;
     }
-    this.zeroLineY = yRatio * this.chart.clientHeight;
+    this.zeroLineY = this.toPixels(yRatio);
   }
 
   override updated(changedProperties: PropertyValues) {

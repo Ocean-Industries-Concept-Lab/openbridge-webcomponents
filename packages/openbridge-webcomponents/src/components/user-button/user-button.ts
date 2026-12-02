@@ -176,7 +176,7 @@ export class ObcUserButton extends LitElement {
 
     const visibleText = [this.label, this.sublabel].filter(Boolean).join(', ');
     const accessibleName =
-      (!this.static && visibleText) || this.initials || 'User button';
+      (!this.static && visibleText) || this.initials?.trim() || 'User button';
 
     const label =
       this.label && !this.static

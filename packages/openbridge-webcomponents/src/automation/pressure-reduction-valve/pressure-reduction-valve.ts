@@ -25,8 +25,6 @@ import {ObcPressureValveBase} from '../direction-valve-shared/direction-valve-sh
  *
  * @property flowDirection - The direction the medium flows through the valve; the actuator and the self-actuation line turn with it.
  * @property variant - `regular` draws the round button, `flat` only the symbol.
- * @base-width: 66px
- * @base-height: 82px
  * @ignition-base-height: 82px
  * @ignition-base-width: 66px
  * @ignition-center

@@ -53,4 +53,12 @@ describe('obc-user-button initials variant', () => {
       el.remove();
     }
   });
+
+  it('does not name the button with blank initials', async () => {
+    const el = await mount('   ');
+    expect(
+      el.shadowRoot!.querySelector('[aria-label]')?.getAttribute('aria-label')
+    ).toBe('User button');
+    el.remove();
+  });
 });

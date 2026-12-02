@@ -275,20 +275,24 @@ guess, and a drawing that fills its box collapses to nothing.
   `px`. The pair is its own paragraph, before the `@property` block.
 - **A fixed drawing** gets the size the bare element measures: 48 × 48 for an
   indicator, 132 × 384 for the vertical gauge, 320 × 320 for a circular chart.
-- **A drawing that fills its box** gets 384 on its long side — 384 × 384 for a
-  round or square instrument — and the other side from its own proportions:
+- **A drawing that fills its box** gets 384 on its long side (384 × 384 for a
+  round or square instrument) and the other side from its own proportions:
   384 × 128 for a strip, 192 × 384 for a thrust bar. An indicator that scales
   gets the 48 × 48 of its fixed siblings.
 - **No tags** on an element sized by its content (buttons, inputs, menus,
-  readouts), on a building block that is never placed on its own, or on a
-  deprecated element.
+  readouts), on one drawn around an anchor point with no box of its own (the
+  automation symbols), on a building block that is never placed on its own,
+  or on a deprecated element.
 - `src/base-size.spec.ts` mounts every tagged element with no properties set.
-  It fails when a fixed element does not measure its tags, or when one that
-  fills its box overflows the tagged box.
+  An element with a size of its own has to measure its tags, and one that
+  keeps a shape has to have tags of that shape. One that takes any box is
+  held to the 384 or 48 above and to fitting the tagged box, nothing more:
+  its other side is yours to get right.
 
-Twelve elements also carry the earlier, prefixed spelling of the pair
-(`@ignition-base-*`), some with `@ignition-center*`. Those stay while
-consumers read them; write no new ones.
+Some elements also carry an earlier, prefixed spelling of the pair, a few
+with an anchor tag of the same prefix, and three automation tiles keep the
+size they had under it. Those lines stay while consumers read them; write no
+new ones.
 
 ## Comment style
 

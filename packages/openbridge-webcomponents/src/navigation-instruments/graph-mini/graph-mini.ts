@@ -3,22 +3,7 @@ import {property, query, state} from 'lit/decorators.js';
 import compentStyle from './graph-mini.css?inline';
 import uPlot from 'uplot';
 import {customElement} from '../../decorator.js';
-
-/**
- * The y range of the mini graph: a fixed end stays as given, a free end gets
- * 10 % of the span between the two ends in use as padding.
- */
-export function graphMiniRange(
-  dataMin: number,
-  dataMax: number,
-  minY: number | undefined,
-  maxY: number | undefined
-): [number, number] {
-  const top = maxY ?? dataMax;
-  const bottom = minY ?? dataMin;
-  const padding = (top - bottom) * 0.1;
-  return [minY ?? bottom - padding, maxY ?? top + padding];
-}
+import {paddedRange} from './graph-shared.js';
 
 /**
  * @element obc-graph-mini
@@ -66,7 +51,7 @@ export class ObcGraphMini extends LitElement {
             initMax: number,
             _scaleKey: string
           ) => {
-            return graphMiniRange(initMin, initMax, this.minY, this.maxY);
+            return paddedRange(initMin, initMax, this.minY, this.maxY);
           },
         },
       },

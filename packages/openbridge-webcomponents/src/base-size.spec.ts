@@ -58,11 +58,23 @@ async function mount(tag: string, boxStyle: string) {
 
 const near = (a: number, b: number) => Math.abs(a - b) <= 1;
 
+const ROOM = 800;
+const LONG_SIDE = 384;
+const INDICATOR = 48;
+
+// Tagged before the convention; these scale but keep the size they had.
+const KEEPS_EARLIER_SIZE = new Set([
+  'obc-heat-exchanger',
+  'obc-heat-pump',
+  'obc-hydraulic-separator',
+]);
+
 /**
  * `@base-width` / `@base-height` say which box an element needs when nothing
- * else sizes it (docs/agents/jsdoc.md). A consumer cannot check the numbers,
- * so this does: a fixed-size element must measure what its tags say, and one
- * that fills its box must fit the tagged box.
+ * else sizes it (docs/agents/jsdoc.md). An element with a size of its own must
+ * measure its tags, and one that keeps a shape must have tags of that shape.
+ * One that takes any box is held to the convention only: nothing measurable
+ * tells a 384 × 128 strip from a 384 × 192 one.
  */
 it('every @base-width / @base-height pair matches the bare element', async () => {
   document.documentElement.setAttribute('data-obc-theme', 'day');
@@ -91,21 +103,51 @@ it('every @base-width / @base-height pair matches the bare element', async () =>
 
   for (const t of tagged) {
     await modules[t.path]();
+    const says = `${t.width}x${t.height}`;
     const alone = await mount(t.tag, 'display: inline-block;');
-    let fixed = alone.width > 0 && alone.height > 0;
-    if (fixed) {
-      const roomy = await mount(t.tag, 'width: 800px; height: 800px;');
-      fixed =
-        near(alone.width, roomy.width) && near(alone.height, roomy.height);
+    const roomy = await mount(t.tag, `width: ${ROOM}px; height: ${ROOM}px;`);
+
+    if (roomy.width === 0 || roomy.height === 0) {
+      problems.push(
+        `${t.tag}: has no box (it draws around a point), so it gets no tags`
+      );
+      continue;
     }
 
-    if (fixed) {
+    const ownWidth = alone.width > 0 && near(alone.width, roomy.width);
+    const ownHeight = alone.height > 0 && near(alone.height, roomy.height);
+    if (ownWidth || ownHeight) {
       if (!near(alone.width, t.width) || !near(alone.height, t.height)) {
         problems.push(
-          `${t.tag}: tagged ${t.width}x${t.height}, measures ${alone.width}x${alone.height}`
+          `${t.tag}: tagged ${says}, measures ${alone.width}x${alone.height}`
         );
       }
       continue;
+    }
+
+    if (!near(roomy.width, ROOM) || !near(roomy.height, ROOM)) {
+      const scale =
+        Math.max(t.width, t.height) / Math.max(roomy.width, roomy.height);
+      const width = roomy.width * scale;
+      const height = roomy.height * scale;
+      if (!near(width, t.width) || !near(height, t.height)) {
+        problems.push(
+          `${t.tag}: tagged ${says}, keeps the shape ` +
+            `${Math.round(width)}x${Math.round(height)}`
+        );
+      }
+    }
+
+    const indicator = t.width === INDICATOR && t.height === INDICATOR;
+    if (
+      Math.max(t.width, t.height) !== LONG_SIDE &&
+      !indicator &&
+      !KEEPS_EARLIER_SIZE.has(t.tag)
+    ) {
+      problems.push(
+        `${t.tag}: tagged ${says}; an element that scales gets ` +
+          `${LONG_SIDE} on its long side, or ${INDICATOR}x${INDICATOR} as an indicator`
+      );
     }
 
     const boxed = await mount(
@@ -119,7 +161,7 @@ it('every @base-width / @base-height pair matches the bare element', async () =>
       boxed.scrollHeight > t.height + 1
     ) {
       problems.push(
-        `${t.tag}: does not fit its ${t.width}x${t.height} box ` +
+        `${t.tag}: does not fit its ${says} box ` +
           `(host ${boxed.width}x${boxed.height}, content ${boxed.scrollWidth}x${boxed.scrollHeight})`
       );
     }
