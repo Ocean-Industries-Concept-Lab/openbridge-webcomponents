@@ -86,10 +86,13 @@ export enum TransmitterType {
  * | alert-timer | `hasAlert`, bottom/top flap                              | Timer in the alert flap.        |
  *
  * @property maxDigits - Integer digits to reserve / hint (independent of `fractionDigits`).
+ * @availableWhen maxDigits type!=indicator
  * @property hasSignSpacer - Reserve a minus-sign column on every segment, filled by the real sign
  *   only while a value is negative, so the chip's width does not change
  *   across zero.
+ * @availableWhen hasSignSpacer type!=indicator
  * @property hasDegree - Show a degree column between the value and the unit (e.g. `12.3°` then `C`).
+ * @availableWhen hasDegree type!=indicator
  * @property showLine - Draw the leader line. Set `false` when the line is drawn by other tools;
  *   the transmitter is then a plain box with no padding or anchor offset, and
  *   `orientation` only sets the side of the chip the id tag sits on.
@@ -111,10 +114,22 @@ export enum TransmitterType {
  * @property showAlertIcon - Show the `alert-icon` slot in a large side, bottom or top flap.
  * @availableWhen showAlertIcon hasAlert==true && alertFrameType in [LargeSideFlip, BottomFlip, TopFlip]
  * @property adviceValue - Advisory value shown in the leading advice segment when `hasAdvice`.
+ * @availableWhen adviceValue type!=indicator && hasAdvice==true
  * @property setpointValue - Target value shown in the setpoint segment when `hasSetPoint`.
+ * @availableWhen setpointValue type!=indicator && hasSetPoint==true
  * @property tag - Tag identifier shown when `type` is `indicator` (e.g. `TT`).
+ * @availableWhen tag type==indicator
  * @property idTag - Optional identifier shown below the chip (e.g. `#0000`).
  * @property data - Trend data for the graph types: `[xValues, yValues]`.
+ * @availableWhen data type in [horizontalGraph, verticalGraph]
+ * @availableWhen value type!=indicator
+ * @availableWhen unit type!=indicator
+ * @availableWhen fractionDigits type!=indicator
+ * @availableWhen hintedZeros type!=indicator
+ * @availableWhen hasIcon type!=indicator
+ * @availableWhen hasAdvice type!=indicator
+ * @availableWhen hasSetPoint type!=indicator
+ * @availableWhen lineType showLine==true
  * @slot icon - Leading icon in the value chip.
  * @slot alert-icon - Custom icon in the alert flap, shown when `hasAlert` and `showAlertIcon`.
  * @slot alert-label - Label in a bottom or top alert flap, shown when `hasAlert`.

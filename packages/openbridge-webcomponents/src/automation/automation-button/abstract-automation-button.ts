@@ -108,6 +108,7 @@ type BadgeCorner = keyof AutomationButtonBadgeLayout;
  * @property static - Draws the device as present with its state unknown: a grey button, and the static icon where the device has one.
  * @availableWhen readoutPosition showReadoutStack==true
  * @availableWhen showStatus showReadoutStack==true
+ * @availableWhen showStatusIcon showStatus==true
  * @availableWhen readoutSize showReadoutStack==true
  * @availableWhen tag showReadoutStack==true
  * @property activated - Enables the activated background color, used to indicate that the button is activated/selected.

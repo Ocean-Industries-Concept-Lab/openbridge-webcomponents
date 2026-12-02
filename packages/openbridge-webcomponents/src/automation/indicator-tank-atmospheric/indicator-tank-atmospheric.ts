@@ -64,6 +64,8 @@ const FRAME_PATH =
  *
  * @property level - Current level, 0-100 (%)
  * @property data - History samples, 0-100 (%) each, oldest first
+ * @availableWhen data variant==trend
+ * @availableWhen hasIcon variant==bar
  * @slot icon - Centered icon overlay, defaults to `obi-tank`
  * @beta
  */

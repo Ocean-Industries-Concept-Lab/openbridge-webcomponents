@@ -4,6 +4,7 @@ import {LineMedium, lineColor, LineType, lineWidth} from '../index.js';
 import {customElement} from '../../decorator.js';
 
 /**
+ * @availableWhen medium lineType!=connector
  * @deprecated The line components are deprecated and will be removed in future releases.
  * Please use the `@oicl/connector-diagram` package instead.
  */
