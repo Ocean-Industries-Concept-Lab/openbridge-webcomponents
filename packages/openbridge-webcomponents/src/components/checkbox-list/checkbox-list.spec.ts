@@ -47,6 +47,20 @@ describe('obc-checkbox-list', () => {
     expect(rows[1].hidden).toBe(false);
   });
 
+  it('lets expand-toggle bubble on, for a consumer that switches a parent’s totals', async () => {
+    const rows = [item(1, true, false), item(2)];
+    await mount(rows);
+    const seen: boolean[] = [];
+    const onToggle = (event: Event) =>
+      seen.push((event as CustomEvent<boolean>).detail);
+    document.body.addEventListener('expand-toggle', onToggle);
+    rows[0]
+      .shadowRoot!.querySelector<HTMLButtonElement>('.chevron-button')!
+      .click();
+    document.body.removeEventListener('expand-toggle', onToggle);
+    expect(seen).toEqual([true]);
+  });
+
   it('recomputes when expanded is changed from outside', async () => {
     const rows = [item(1, true, true), item(2)];
     await mount(rows);

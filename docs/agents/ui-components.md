@@ -267,10 +267,13 @@ chevron slot, so flat lists such as the context menu's nested checkboxes keep
 their own compact padding instead.
 
 A row's trailing `alerts` badges are the navigation rows' badges: regular
-`obc-badge`s from `rankAlertCounts`, hidden while an expandable row is
-expanded, as `obc-navigation-item-group` hides its own. The `counter` text
-after them stays. Totals are the consumer's, since the list adds nothing up;
-`checkbox-item.spec.ts` pins the rest.
+`obc-badge`s from `rankAlertCounts`, drawn as given whether or not the row is
+expanded. Totals are the consumer's, set per row as on the navigation menu: a
+collapsed parent gets the total of the rows beneath it, an expanded one only
+its own counts, switched on `expand-toggle`. Unlike
+`obc-navigation-item-group`, the row never hides an expanded parent's badges,
+since a parent can carry alerts of its own; `checkbox-item.spec.ts` pins the
+rest.
 
 ## Soft dismiss (menus and overlays)
 

@@ -256,11 +256,11 @@ const alertRows: {title: string; options: Partial<RowOptions>}[] = [
     },
   },
   {
-    title: 'Expanded parent: the rows beneath it show the badges',
+    title: 'Collapsed parent: the total of the rows beneath it',
     options: {
       level: 1,
       expandable: true,
-      expanded: true,
+      expanded: false,
       counter: '123',
       alerts: {combine: true, countAlarm: 2},
     },

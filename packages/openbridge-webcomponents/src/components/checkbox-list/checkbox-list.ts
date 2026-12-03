@@ -31,9 +31,9 @@ import {computeHiddenRows} from './checkbox-list-visibility.js';
  *   align; use level 0 for a plain list.
  * - The list owns the `hidden` attribute of its rows; do not bind it yourself.
  * - Selection stays per row: listen to each row's `change`.
- * - Counters and alert badges stay per row as well: the list adds nothing up,
- *   so give a parent row the totals of the rows beneath it, as the navigation
- *   menu's groups take theirs.
+ * - Counters and alert badges stay per row as well: the list adds nothing up.
+ *   Give a collapsed parent the total of the rows beneath it and an expanded
+ *   one only its own counts; listen for `expand-toggle` to switch.
  *
  * ### Accessibility
  * The host is the `role="group"`; rows are ordinary checkboxes and buttons in

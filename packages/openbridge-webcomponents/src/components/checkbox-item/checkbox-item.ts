@@ -15,7 +15,7 @@ import {
   type ObcCheckboxChangeEvent,
 } from '../checkbox/checkbox.js';
 import type {AlertBadgeCounts} from '../../types.js';
-import {rankAlertCounts, type RankedAlertCount} from '../../alert-severity.js';
+import {rankAlertCounts} from '../../alert-severity.js';
 
 export enum ObcCheckboxItemState {
   enabled = 'enabled',
@@ -60,9 +60,10 @@ export type ObcCheckboxItemExpandToggleEvent = CustomEvent<boolean>;
  *   expandable so chevrons and checkboxes line up.
  * - Prefer `hoverStyle="touch-target"` for standard list behaviour.
  * - `alerts` takes the counts `obc-navigation-item` takes:
- *   `.alerts=${{countAlarm: 2, countWarning: 1}}`. A parent row usually sets
- *   `combine` and totals the rows beneath it; once expanded it hides its
- *   badges, as those rows show their own.
+ *   `.alerts=${{countAlarm: 2, countWarning: 1}}`. The row draws what it is
+ *   given, expanded or not, so a parent's totals are yours: give a collapsed
+ *   parent the total of the rows beneath it, usually with `combine`, and an
+ *   expanded one only its own counts, switching on `expand-toggle`.
  * - `counter` is text, so format the number before passing it in.
  *
  * ### Accessibility
@@ -102,8 +103,7 @@ export type ObcCheckboxItemExpandToggleEvent = CustomEvent<boolean>;
  *   `has Alert badge`); omit it, or leave every count at 0, for a row with no
  *   alerts. Its `combine` flag collapses them into one badge carrying the total
  *   and the highest severity present; otherwise each non-zero count gets its
- *   own badge, most severe first. An expanded row hides them.
- * @availableWhen alerts expandable==false || expanded==false
+ *   own badge, most severe first.
  * @property level - Depth in a nested list. 0 is a plain row; 1 reserves the chevron slot; each level above 1 adds a spacer.
  * @property expandable - Shows the chevron button that fires `expand-toggle`.
  * @property expanded - Whether the row's children are shown; drives the chevron direction and `aria-expanded`.
@@ -208,14 +208,10 @@ export class ObcCheckboxItem extends LitElement {
     this.checkboxElement?.focus(options);
   }
 
-  /** An expanded parent leaves its alerts to the rows it discloses. */
-  private get alertBadges(): RankedAlertCount[] {
-    if (!this.alerts || (this.expandable && this.expanded)) return [];
-    return rankAlertCounts(this.alerts, this.alerts.combine);
-  }
-
   private renderTrailing() {
-    const badges = this.alertBadges;
+    const badges = this.alerts
+      ? rankAlertCounts(this.alerts, this.alerts.combine)
+      : [];
     if (badges.length === 0 && this.counter === '') return nothing;
     return html`<div class="trailing">
       ${

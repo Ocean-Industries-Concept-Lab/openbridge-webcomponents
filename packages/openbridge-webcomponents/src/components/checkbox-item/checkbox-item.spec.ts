@@ -146,7 +146,7 @@ describe('obc-checkbox-item counter and alerts', () => {
     expect(sr(el).querySelector('.trailing')).toBeNull();
   });
 
-  it('an expanded parent hides its badges and keeps its counter', async () => {
+  it('an expanded parent draws the alerts it is given: totals are the consumer’s', async () => {
     const el = await mount((e) => {
       e.level = 1;
       e.expandable = true;
@@ -154,11 +154,8 @@ describe('obc-checkbox-item counter and alerts', () => {
       e.counter = '7';
       e.alerts = {countAlarm: 1};
     });
-    expect(badges(el)).toEqual([]);
-    expect(sr(el).querySelector('.counter')!.textContent).toBe('7');
-    el.expanded = false;
-    await el.updateComplete;
     expect(badges(el)).toEqual([[AlertType.Alarm, 1]]);
+    expect(sr(el).querySelector('.counter')!.textContent).toBe('7');
   });
 
   it('a click on a badge toggles the row like the rest of it', async () => {
