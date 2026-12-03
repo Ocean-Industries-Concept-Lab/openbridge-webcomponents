@@ -119,6 +119,58 @@ export const WithDescriptions: Story = {
     </obc-checkbox-list>`,
 };
 
+/**
+ * Each row carries its own `counter` and `alerts`; a parent row is given the
+ * totals of the rows beneath it, with `combine`, and hides its badges while expanded.
+ */
+export const WithCountersAndAlertBadges: Story = {
+  render: (args) =>
+    html`<obc-checkbox-list style="width:320px" .hoverStyle=${args.hoverStyle}>
+      <obc-checkbox-item
+        level="1"
+        expandable
+        expanded
+        label="Sensors"
+        counter="24"
+        .alerts=${{combine: true, countAlarm: 2, countWarning: 1, countCaution: 3}}
+        status=${CheckboxStatus.mixed}
+      ></obc-checkbox-item>
+      <obc-checkbox-item
+        level="2"
+        label="Temperature"
+        counter="12"
+        .alerts=${{countAlarm: 2, countWarning: 1}}
+        status=${CheckboxStatus.checked}
+      ></obc-checkbox-item>
+      <obc-checkbox-item
+        level="2"
+        label="Pressure"
+        counter="8"
+        .alerts=${{countCaution: 3}}
+      ></obc-checkbox-item>
+      <obc-checkbox-item level="2" label="Flow" counter="4"></obc-checkbox-item>
+      <obc-checkbox-item
+        level="1"
+        expandable
+        label="Actuators"
+        counter="16"
+        .alerts=${{combine: true, countWarning: 2, countCaution: 1}}
+      ></obc-checkbox-item>
+      <obc-checkbox-item
+        level="2"
+        label="Valves"
+        counter="10"
+        .alerts=${{countWarning: 2}}
+      ></obc-checkbox-item>
+      <obc-checkbox-item
+        level="2"
+        label="Motors"
+        counter="6"
+        .alerts=${{countCaution: 1}}
+      ></obc-checkbox-item>
+    </obc-checkbox-list>`,
+};
+
 /** `level` is not capped at 2: each level above 1 adds one more spacer. */
 export const DeepNesting: Story = {
   render: (args) =>

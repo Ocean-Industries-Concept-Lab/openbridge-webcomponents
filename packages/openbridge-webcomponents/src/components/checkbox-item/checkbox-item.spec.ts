@@ -1,6 +1,8 @@
 import {afterEach, describe, expect, it} from 'vitest';
 import './checkbox-item.js';
 import type {ObcCheckboxItem} from './checkbox-item.js';
+import type {ObcBadge} from '../badge/badge.js';
+import {AlertType} from '../../types.js';
 
 async function mount(setup: (el: ObcCheckboxItem) => void = () => {}) {
   const el = document.createElement('obc-checkbox-item');
@@ -97,6 +99,73 @@ describe('obc-checkbox-item expandable', () => {
     let changes = 0;
     el.addEventListener('change', () => changes++);
     sr(el).querySelector<HTMLElement>('.checkbox-label')!.click();
+    expect(changes).toBe(1);
+    expect(el.status).toBe('checked');
+  });
+});
+
+describe('obc-checkbox-item counter and alerts', () => {
+  const badges = (el: ObcCheckboxItem) =>
+    Array.from(sr(el).querySelectorAll<ObcBadge>('obc-badge')).map((b) => [
+      b.type,
+      b.number,
+    ]);
+
+  it('renders no trailing content by default', async () => {
+    const el = await mount();
+    expect(sr(el).querySelector('.trailing')).toBeNull();
+  });
+
+  it('renders the counter only when non-empty', async () => {
+    const el = await mount((e) => (e.counter = '123'));
+    expect(sr(el).querySelector('.counter')!.textContent).toBe('123');
+    el.counter = '';
+    await el.updateComplete;
+    expect(sr(el).querySelector('.trailing')).toBeNull();
+  });
+
+  it('renders one badge per non-zero severity, most severe first', async () => {
+    const el = await mount(
+      (e) => (e.alerts = {countCaution: 3, countAlarm: 2, countWarning: 0})
+    );
+    expect(badges(el)).toEqual([
+      [AlertType.Alarm, 2],
+      [AlertType.Caution, 3],
+    ]);
+  });
+
+  it('combine renders one badge: the total, in the most severe type', async () => {
+    const el = await mount(
+      (e) => (e.alerts = {combine: true, countCaution: 3, countAlarm: 2})
+    );
+    expect(badges(el)).toEqual([[AlertType.Alarm, 5]]);
+  });
+
+  it('renders nothing for counts of zero', async () => {
+    const el = await mount((e) => (e.alerts = {countAlarm: 0}));
+    expect(sr(el).querySelector('.trailing')).toBeNull();
+  });
+
+  it('an expanded parent hides its badges and keeps its counter', async () => {
+    const el = await mount((e) => {
+      e.level = 1;
+      e.expandable = true;
+      e.expanded = true;
+      e.counter = '7';
+      e.alerts = {countAlarm: 1};
+    });
+    expect(badges(el)).toEqual([]);
+    expect(sr(el).querySelector('.counter')!.textContent).toBe('7');
+    el.expanded = false;
+    await el.updateComplete;
+    expect(badges(el)).toEqual([[AlertType.Alarm, 1]]);
+  });
+
+  it('a click on a badge toggles the row like the rest of it', async () => {
+    const el = await mount((e) => (e.alerts = {countAlarm: 1}));
+    let changes = 0;
+    el.addEventListener('change', () => changes++);
+    sr(el).querySelector<HTMLElement>('obc-badge')!.click();
     expect(changes).toBe(1);
     expect(el.status).toBe('checked');
   });
