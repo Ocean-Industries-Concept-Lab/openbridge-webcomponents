@@ -3,7 +3,7 @@
 // The stock search is fuzzy and scores a story's name above the name of the
 // component a docs page belongs to: `button` lands on a story called "Button",
 // `heading` lists every "Leading Icon" story, and the highlight colours single
-// letters all over the list. This rewrites three spots of the manager bundle:
+// letters all over the list. This rewrites two spots of the manager bundle:
 // in `storybook-static` after a build, and on the way out of the dev server.
 //
 // Usage: node patch-storybook-search.mjs [storybook-static]
@@ -35,15 +35,36 @@ export function rankSearchResults(results, query) {
   ];
 }
 
+/**
+ * Drops the highlighted runs too short to mean anything.
+ *
+ * The search marks every letter the query contains, wherever it stands, so a
+ * run under three letters is noise unless the query is that short itself. A
+ * match left without a run goes too: Storybook would render it as an empty
+ * name. Like `rankSearchResults`, this runs from Storybook's bundle.
+ */
+export function trimHighlights(results, query) {
+  const shortest = Math.min(3, query.trim().length);
+  return results.map((result) => ({
+    ...result,
+    matches: result.matches
+      .map((match) => ({
+        ...match,
+        indices: match.indices.filter(
+          ([start, end]) => end - start + 1 >= shortest
+        ),
+      }))
+      .filter((match) => match.indices.length > 0),
+  }));
+}
+
 /** Each `from` is text of Storybook's search component, as its bundle spells it. */
 const EDITS = [
   // 0 accepts exact matches only, 1 anything; at 0.2 "Leading" answers "heading".
   {from: 'threshold: 0.2,', to: 'threshold: 0.1,'},
-  // The search marks every letter the query contains; runs under three are noise.
-  {from: 'minMatchCharLength: 1,', to: 'minMatchCharLength: 3,'},
   {
     from: 'fuse.search(input).filter(',
-    to: `(${rankSearchResults})(fuse.search(input), input).filter(`,
+    to: `(${trimHighlights})((${rankSearchResults})(fuse.search(input), input), input).filter(`,
   },
 ];
 
@@ -81,16 +102,13 @@ function readInstalledManager() {
  * Makes the dev server answer with the patched manager bundle, so
  * `npm run storybook` searches like the built site. `.storybook/middleware.mjs`
  * hands this to Storybook, which calls it before adding its own handler for
- * the same path. A manager the edits do not fit is left to Storybook: a
- * half-done upgrade should still start.
+ * the same path. A manager it cannot read, or that the edits do not fit, is
+ * left to Storybook: a half-done upgrade should still start.
  */
-export function servePatchedSearch(
-  app,
-  managerSource = readInstalledManager()
-) {
+export function servePatchedSearch(app, readManager = readInstalledManager) {
   let patched;
   try {
-    patched = patchSearch(managerSource);
+    patched = patchSearch(readManager());
   } catch (error) {
     console.warn(`${error.message}\nThe dev server keeps the stock search.`);
     return;

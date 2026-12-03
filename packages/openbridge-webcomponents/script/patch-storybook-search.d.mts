@@ -7,6 +7,15 @@ export function rankSearchResults<T extends SearchResult>(
   query: string
 ): T[];
 
+export interface HighlightedResult {
+  matches: {indices: [number, number][]}[];
+}
+
+export function trimHighlights<T extends HighlightedResult>(
+  results: T[],
+  query: string
+): T[];
+
 export function patchSearch(managerSource: string): string;
 
 export interface DevServer {
@@ -24,5 +33,5 @@ export interface DevServer {
 
 export function servePatchedSearch(
   app: DevServer,
-  managerSource?: string
+  readManager?: () => string
 ): void;

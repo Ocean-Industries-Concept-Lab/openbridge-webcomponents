@@ -6,6 +6,7 @@ import {
   patchSearch,
   rankSearchResults,
   servePatchedSearch,
+  trimHighlights,
 } from './patch-storybook-search.mjs';
 
 type Entry = {type: string; name: string; path: string[]};
@@ -82,6 +83,42 @@ describe('rankSearchResults', () => {
   });
 });
 
+const matched = (name: string, indices: [number, number][]) => ({
+  ...story(name, 'Instruments', 'Speed Directions'),
+  matches: [{key: 'name', value: name, indices}],
+});
+
+describe('trimHighlights', () => {
+  it('drops the highlighted runs shorter than three letters', () => {
+    const results = [
+      matched('Along Athwart Arrows Compass', [
+        [0, 0],
+        [2, 2],
+        [6, 6],
+        [21, 27],
+      ]),
+    ];
+    expect(trimHighlights(results, 'compass')[0].matches).toEqual([
+      {key: 'name', value: 'Along Athwart Arrows Compass', indices: [[21, 27]]},
+    ]);
+  });
+
+  it('drops a match left with nothing to highlight, which Storybook would render as an empty name', () => {
+    const results = [
+      matched('Long Lat Arrows', [
+        [1, 1],
+        [6, 6],
+      ]),
+    ];
+    expect(trimHighlights(results, 'compass')[0].matches).toEqual([]);
+  });
+
+  it('keeps the whole match of a query shorter than three letters', () => {
+    const results = [matched('Pitch', [[0, 1]])];
+    expect(trimHighlights(results, 'pi')).toEqual(results);
+  });
+});
+
 const manager = `
   var options = {
     shouldSort: !0,
@@ -92,11 +129,14 @@ const manager = `
 `;
 
 describe('patchSearch', () => {
-  it('tightens the options and ranks the results with code that runs on its own', () => {
+  it('tightens the threshold and tidies the results with code that runs on its own', () => {
     const found = [
-      {item: {type: 'group', name: 'Compass', path: []}},
-      story('Compass', 'Automation', 'Tank'),
-      docs('Instruments', 'Compass'),
+      {item: {type: 'group', name: 'Compass', path: []}, matches: []},
+      matched('Arrows Compass', [
+        [0, 0],
+        [7, 13],
+      ]),
+      {...docs('Instruments', 'Compass'), matches: []},
     ];
     const run = new Function(
       'fuse',
@@ -108,12 +148,13 @@ describe('patchSearch', () => {
     expect(options).toEqual({
       shouldSort: true,
       threshold: 0.1,
-      minMatchCharLength: 3,
+      minMatchCharLength: 1,
     });
     expect(labels(allMatches)).toEqual([
       'Instruments / Compass / Docs',
-      'Automation / Tank / Compass',
+      'Instruments / Speed Directions / Arrows Compass',
     ]);
+    expect(allMatches[1].matches[0].indices).toEqual([[7, 13]]);
   });
 
   it('applies to the manager of the installed Storybook', () => {
@@ -127,7 +168,6 @@ describe('patchSearch', () => {
     const patched = patchSearch(source);
 
     expect(patched).toContain('threshold: 0.1,');
-    expect(patched).toContain('minMatchCharLength: 3,');
     expect(patched).not.toContain('fuse.search(input).filter(');
   });
 
@@ -159,7 +199,7 @@ describe('servePatchedSearch', () => {
 
   it('answers the request for the manager bundle with the patched source', () => {
     const app = devServer();
-    servePatchedSearch(app, manager);
+    servePatchedSearch(app, () => manager);
 
     const response = {setHeader: vi.fn(), end: vi.fn()};
     app.routes.get('/sb-manager/runtime.js')?.({}, response as never);
@@ -171,7 +211,7 @@ describe('servePatchedSearch', () => {
     expect(response.end).toHaveBeenCalledWith(patchSearch(manager));
   });
 
-  it('patches the installed Storybook when given no source', () => {
+  it('patches the installed Storybook when given no reader', () => {
     const app = devServer();
     servePatchedSearch(app);
 
@@ -184,10 +224,22 @@ describe('servePatchedSearch', () => {
   it('leaves a manager it cannot patch to Storybook and says so', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const app = devServer();
-    servePatchedSearch(app, 'var options = {};');
+    servePatchedSearch(app, () => 'var options = {};');
 
     expect(app.routes.size).toBe(0);
     expect(warn.mock.calls[0][0]).toMatch(/stock search/);
+    warn.mockRestore();
+  });
+
+  it('leaves a manager it cannot read to Storybook and says so', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const app = devServer();
+    servePatchedSearch(app, () => {
+      throw new Error('ENOENT: no such file, open dist/manager/runtime.js');
+    });
+
+    expect(app.routes.size).toBe(0);
+    expect(warn.mock.calls[0][0]).toMatch(/ENOENT.*stock search/s);
     warn.mockRestore();
   });
 });
