@@ -73,6 +73,10 @@ const TRAVEL_HALF_PX = Math.min(
  * ## Usage Guidelines
  *
  * Use when you need a small heave cue next to other compact indicators.
+ *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @stable
  */
 @customElement('obc-heave-indicator')

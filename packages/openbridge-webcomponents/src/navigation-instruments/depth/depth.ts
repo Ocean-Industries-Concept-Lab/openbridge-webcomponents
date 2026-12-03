@@ -94,6 +94,9 @@ function deepest(...series: (number | undefined)[][]): number {
  * `prediction` and `scan` are `{x, value}` with `x` a distance along the
  * track, negative astern.
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property type - `regular`, `prediction` or `scanned`.
  * @property data - History samples; `echoValue` draws the echo band under the line.
  * @property prediction - Predicted depths ahead, `x` a distance from the vessel.

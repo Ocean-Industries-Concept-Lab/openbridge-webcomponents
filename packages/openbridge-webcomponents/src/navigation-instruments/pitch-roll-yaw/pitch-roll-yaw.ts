@@ -84,6 +84,9 @@ const LABEL_TEXTS = ['0', '90', '180', '-90'] as const;
  * `obc-pitch-roll-heave`; for heading against a compass card use
  * `obc-compass`.
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property pitch - Pitch in degrees; positive moves the attitude dot up.
  * @property roll - Roll in degrees; positive moves the attitude dot right.
  * @property yaw - Yaw deviation in degrees on the ±180° scale (0° = top, positive =

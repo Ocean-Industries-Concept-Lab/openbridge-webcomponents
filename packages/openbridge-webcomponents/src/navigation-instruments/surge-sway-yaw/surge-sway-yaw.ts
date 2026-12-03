@@ -122,6 +122,9 @@ function normalizeYaw(value: number): number {
  * once. For attitude (pitch/roll/yaw) use `obc-pitch-roll-yaw`; for a single
  * thrust axis with direction use `obc-azimuth-thruster`.
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property type - `input` (default) shows setpoint markers only; `input-output` adds the
  *   yaw arc on the ring band and surge/sway value bars in the cross columns.
  * @property surge - Longitudinal value in percent of the scale (−100…+100); positive is up

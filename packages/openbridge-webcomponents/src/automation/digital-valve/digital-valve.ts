@@ -82,9 +82,9 @@ export function digitalValveReadouts(
 }
 
 /**
- * @ignition-base-height: 82px
- * @ignition-base-width: 66px
- * @ignition-center
+ * @base-width: 66px
+ * @base-height: 82px
+ * @base-center
  *
  * @property flowDirection - Direction the medium flows through the valve; the symbol turns with it.
  *   When unset, `vertical` picks `down`, otherwise `right`.

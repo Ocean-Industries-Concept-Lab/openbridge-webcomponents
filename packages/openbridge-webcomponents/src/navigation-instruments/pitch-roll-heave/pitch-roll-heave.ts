@@ -142,6 +142,9 @@ function distanceToRect(
  *
  * @element obc-pitch-roll-heave
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property heaveRange - Half-extent of the heave scale in metres; the column spans `±heaveRange`.
  * @property heaveAdvice - Advice ranges and points on the heave column, in metres; see `svghelpers/advice.ts` for the shape.
  * @property pitchArcAngle - Half-extent of the pitch arc in degrees. Also drives the heave column

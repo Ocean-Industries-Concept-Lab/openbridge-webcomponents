@@ -46,8 +46,8 @@ const STRIP_WIDTH = 352;
  * - Use `<obc-rate-of-turn>` for the circular presentation of the same
  *   indication.
  *
- * @ignition-base-height: 170px
- * @ignition-base-width: 512px
+ * @base-width: 384px
+ * @base-height: 128px
  *
  * @property rateOfTurnDegreesPerMinute - Measured rate of turn in degrees per minute (positive = starboard).
  *   When unset, no bar is shown and the readout shows a dash.

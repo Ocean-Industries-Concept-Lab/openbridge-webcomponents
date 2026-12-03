@@ -58,6 +58,9 @@ export {RotType, RotPosition};
  *
  * @element obc-rate-of-turn
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property rateOfTurnDegreesPerMinute - Measured rate of turn in degrees per minute (positive = starboard).
  *   When `undefined`, the legacy `rotationsPerMinute` value is used.
  * @property rotDotAnimationFactor - Visual amplification applied to the spinning dot animation. Default `18`

@@ -1,5 +1,5 @@
 import {describe, it, expect} from 'vitest';
-import {convertThrustAdvices} from './thruster.js';
+import {convertThrustAdvices, type ObcThruster} from './thruster.js';
 import {AdviceState} from '../../svghelpers/advice.js';
 
 describe('convertThrustAdvices', () => {
@@ -108,5 +108,16 @@ describe('convertThrustAdvices', () => {
       30
     );
     expect(topAdvices[0].state).toBe(AdviceState.triggered);
+  });
+});
+
+describe('obc-thruster', () => {
+  it('draws the double-sided bar when advices are set', async () => {
+    const el = document.createElement('obc-thruster') as ObcThruster;
+    el.advices = [{min: 20, max: 50, category: 'caution'}];
+    document.body.appendChild(el);
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('svg')).not.toBeNull();
+    el.remove();
   });
 });

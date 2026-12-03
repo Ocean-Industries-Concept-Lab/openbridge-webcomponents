@@ -62,6 +62,10 @@ let nextTrackClipId = 0;
  * ## Usage Guidelines
  *
  * Use when you need a small roll cue next to other compact indicators.
+ *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @stable
  */
 @customElement('obc-roll-indicator')
