@@ -125,7 +125,7 @@
     display: flex;
     align-items: center;
     gap: var(--ui-components-checkbox-label-spacing);
-    flex-shrink: 0;
+    flex-shrink: 0; /* a long label shortens to an ellipsis; a count is never cut */
     padding-right: var(--ui-components-checkbox-padding-horizontal);
   }
 

@@ -265,6 +265,14 @@ const alertRows: {title: string; options: Partial<RowOptions>}[] = [
       alerts: {combine: true, countAlarm: 2},
     },
   },
+  {
+    title: 'Long label: it shortens, the badges and the counter stay whole',
+    options: {
+      label: 'A label too long for the width of its row',
+      counter: '1 234',
+      alerts: {countAlarm: 12, countWarning: 3},
+    },
+  },
 ];
 
 export const AlertBadges: Story = {
@@ -277,7 +285,7 @@ export const AlertBadges: Story = {
             <div style="font-weight:600;">${title}</div>
             <obc-checkbox-item
               style="width:320px;"
-              .label=${args.label}
+              .label=${options.label ?? args.label}
               .hoverStyle=${args.hoverStyle}
               .counter=${options.counter ?? ''}
               .alerts=${options.alerts}

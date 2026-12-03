@@ -124,10 +124,6 @@ export const WithDescriptions: Story = {
     </obc-checkbox-list>`,
 };
 
-/**
- * Each row carries its own `counter` and `alerts`; a parent row is given the
- * totals of the rows beneath it, with `combine`, and hides its badges while expanded.
- */
 const parentTotals: Record<string, AlertBadgeCounts> = {
   Sensors: {combine: true, countAlarm: 2, countWarning: 1, countCaution: 3},
   Actuators: {combine: true, countWarning: 2, countCaution: 1},
