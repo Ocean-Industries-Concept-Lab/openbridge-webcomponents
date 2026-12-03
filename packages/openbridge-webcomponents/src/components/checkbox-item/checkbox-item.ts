@@ -70,8 +70,10 @@ export type ObcCheckboxItemExpandToggleEvent = CustomEvent<boolean>;
  * The checkbox and the chevron are separate controls in the natural tab
  * order. The chevron is a native button named by the row's label, with the
  * state in `aria-expanded`, following the WAI-ARIA checkbox and disclosure
- * button patterns. The alert badges and the counter are not announced: the
- * checkbox is named by `label` alone.
+ * button patterns.
+ *
+ * Left out: announcing the alert badges and the counter; the checkbox is
+ * named by `label` alone.
  *
  * ### Example
  * ```html
