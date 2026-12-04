@@ -160,7 +160,7 @@ export class ObcNumberInputField extends LitElement {
   /** The value as the field shows it now: ungrouped while it is being edited. */
   private formatForState(): string {
     const formatted = this.formatValueForDisplay(this.value);
-    return this.hasFocus
+    return this.hasFocus && !this.readonly
       ? removeGroupingFromDisplay(formatted, this.getFormatOptions())
       : formatted;
   }
@@ -257,8 +257,9 @@ export class ObcNumberInputField extends LitElement {
 
   private onBlur() {
     this.hasFocus = false;
-    if (this.readonly || this.displayOverride) return;
-    this.commitDisplay();
+    if (this.readonly) return;
+    // A consumer's override is the text to show: the edit is still reported.
+    if (!this.displayOverride) this.commitDisplay();
     if (!valuesEqual(this.value, this.lastCommittedValue)) {
       this.lastCommittedValue = this.value;
       this.dispatchChange();

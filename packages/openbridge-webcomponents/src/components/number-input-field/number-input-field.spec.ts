@@ -428,6 +428,17 @@ describe('obc-number-input-field', () => {
       expect(input.value).toContain(' ');
     });
 
+    it('keeps the grouped display when an override is cleared in focus', async () => {
+      el.displayOverride = '1234,50';
+      await el.updateComplete;
+      input.focus();
+      await el.updateComplete;
+
+      el.displayOverride = '';
+      await el.updateComplete;
+      expect(input.value).toBe('1 234.5');
+    });
+
     it('keeps its value across a focus/blur round trip', async () => {
       input.focus();
       await el.updateComplete;
@@ -684,6 +695,26 @@ describe('obc-number-input-field', () => {
       el.displayOverride = '';
       await el.updateComplete;
       expect(input.value).toBe('1,234.5');
+    });
+
+    it('fires change on blur after an edit and keeps the override', async () => {
+      const handler = vi.fn();
+      el.addEventListener('change', handler);
+      el.value = 4;
+      el.displayOverride = '04';
+      await el.updateComplete;
+      input.focus();
+      input.setSelectionRange(2, 2);
+      await userEvent.keyboard('5');
+      el.displayOverride = '045';
+      await el.updateComplete;
+
+      input.blur();
+      await el.updateComplete;
+      expect(handler).toHaveBeenCalledTimes(1);
+      const event = handler.mock.calls[0][0] as CustomEvent<{value: number}>;
+      expect(event.detail.value).toBe(45);
+      expect(input.value).toBe('045');
     });
 
     it('empties when value and override are cleared during an edit', async () => {
