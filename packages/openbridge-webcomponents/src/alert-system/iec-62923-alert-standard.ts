@@ -17,10 +17,10 @@ import {msg} from '@lit/localize';
 import '../icons/icon-alerts.js';
 import '../icons/icon-unacknowledged.js';
 import '../icons/icon-alarm-emergency-iec.js';
+import '../icons/icon-alarm-emergency-outlined.js';
 import '../icons/icon-alarm-noack-iec.js';
 import '../icons/icon-warning-noack-iec.js';
 import '../icons/icon-caution-color-iec.js';
-import '../icons/icon-caution-badge-outline.js';
 import {FlashingSpeed} from '../types.js';
 import {
   ALERT_ACTION_ID_APPLIED_BY_ACK_VISIBLE_BUTTON,
@@ -64,13 +64,11 @@ const Unacknowledged = 'unacked';
 const Active = 'active';
 const Acknowledge = ALERT_ACTION_ID_APPLIED_BY_ACK_VISIBLE_BUTTON;
 
-// TODO(designer): IEC 62923 draws an active emergency alarm as a flashing red
-// square; the off frame is empty until the design draws one.
 const EMERGENCY_ALARM_GLYPH: AlertGlyph = {
   frame: html`<obi-alarm-emergency-iec usecsscolor></obi-alarm-emergency-iec>`,
-  flashFrame: html`<obi-caution-badge-outline
+  flashFrame: html`<obi-alarm-emergency-outlined
     usecsscolor
-  ></obi-caution-badge-outline>`,
+  ></obi-alarm-emergency-outlined>`,
 };
 
 const STEADY_EMERGENCY_ALARM_GLYPH: AlertGlyph = {

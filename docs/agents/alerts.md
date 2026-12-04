@@ -186,7 +186,7 @@ in `iec-62923-alert-glyphs.ts`, apart from the IEC 62923 standard.
 
 ## Open
 
-- Designs the standards borrow: the emergency alarm's off frame, glyphs for ISA-18.2 high and medium and for its shelved, suppressed and out-of-service states (#1330).
+- Designs the standards borrow: glyphs for ISA-18.2 high and medium and for its shelved, suppressed and out-of-service states (#1330).
 - A menu item and a table cell show at most two and one action; a state that offers more needs a design (#1330).
 - IEC 60601-1-8 asks 1.4 to 2.8 Hz for a high priority, faster than the library's fast tempo (#1330).
 - Where consumers read how to set the standard, and the not-affiliated statement (#1406).
