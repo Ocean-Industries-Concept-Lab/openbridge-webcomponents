@@ -1,4 +1,5 @@
 import {describe, it, expect, afterEach} from 'vitest';
+import {userEvent} from '@vitest/browser/context';
 import './keyboard-full.js';
 import {ObcKeyboardFull} from './keyboard-full.js';
 import {deepActiveElement} from '../../internal/_test-utils.js';
@@ -147,12 +148,19 @@ describe('obc-keyboard-full', () => {
       fieldInput(el).setSelectionRange(start, end);
     }
 
+    /** A pointer press, mousedown included, which is where a key could take focus. */
+    async function tapKey(el: ObcKeyboardFull, key: HTMLElement) {
+      await userEvent.click(key);
+      await el.updateComplete;
+    }
+
     it('types over the selected text', async () => {
       const el = await createKeyboard({value: 'abcd'});
       await select(el, 1, 3);
-      await pressKey(el, letterKeys(el)[0]);
+      await tapKey(el, letterKeys(el)[0]);
 
       expect(el.value).toBe('aqd');
+      expect(deepActiveElement()).toBe(fieldInput(el));
       expect(fieldInput(el).selectionStart).toBe(2);
       expect(fieldInput(el).selectionEnd).toBe(2);
     });
@@ -163,9 +171,10 @@ describe('obc-keyboard-full', () => {
       const backspace = el.shadowRoot!.querySelector(
         '.delete-button'
       ) as HTMLElement;
-      await pressKey(el, backspace);
+      await tapKey(el, backspace);
 
       expect(el.value).toBe('ad');
+      expect(deepActiveElement()).toBe(fieldInput(el));
       expect(fieldInput(el).selectionStart).toBe(1);
     });
   });

@@ -238,8 +238,12 @@ export class ObcKeyboardNumeric extends LitElement {
   /** Whether a key may type `char` over `range`. */
   private canType(char: string, range: CaretRange): boolean {
     if (this.validationPattern) {
-      const regex = new RegExp(this.validationPattern);
-      return regex.test(typeAt(this.value, range, char).value);
+      try {
+        const regex = new RegExp(this.validationPattern);
+        return regex.test(typeAt(this.value, range, char).value);
+      } catch {
+        // Not a pattern: the key rules below apply, as the field falls back to its own.
+      }
     }
 
     if (!ALLOWED_CHARS.includes(char)) {

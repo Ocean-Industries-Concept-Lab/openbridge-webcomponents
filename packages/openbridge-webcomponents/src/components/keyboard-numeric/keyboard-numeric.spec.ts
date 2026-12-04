@@ -366,6 +366,14 @@ describe('obc-keyboard-numeric caret', () => {
     expect(input(el).value).toBe('192');
   });
 
+  it('falls back to the key rules when validationPattern is not a pattern', async () => {
+    const {el, changes} = await setup();
+    el.validationPattern = '[';
+    await settle(el);
+    await tap(el, '1', ',', ',');
+    expect(last(changes)?.value).toBe('1,');
+  });
+
   it('appends when the field does not have focus', async () => {
     const {el, changes} = await setup({value: '1234'});
     select(el, 2);

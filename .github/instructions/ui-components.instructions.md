@@ -256,8 +256,8 @@ displayOverride).
   (`internal/events.ts`), so a press leaves focus and the caret in the field.
 - A key edits where the caret is, or over the selection (`internal/caret.ts`).
   The numeric keyboard does so only while its field has focus and appends
-  otherwise; its key rules and `validationPattern` are checked against the
-  text the key would leave.
+  otherwise. Its key rules are checked against the text the key would leave;
+  a `validationPattern` takes their place, on the keys as in the field.
 - The numeric minus key is drawn as a dash and types `-`, so `value` holds
   the minus `Number()` reads. A value given with a dash is still read.
 - The field renders `inputmode="none"`: the device opens no on-screen
