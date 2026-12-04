@@ -272,7 +272,7 @@ export class ObcKeyboardNumeric extends LitElement {
 
   private evaluateExpression() {
     // A plain number stays as typed; evaluating it would read 0042 as octal.
-    if (!/[+\-–×÷*/]/.test(this.value.slice(1))) return;
+    if (/^[+\-–]?[\d.,]*$/.test(this.value)) return;
 
     try {
       const expression = this.value

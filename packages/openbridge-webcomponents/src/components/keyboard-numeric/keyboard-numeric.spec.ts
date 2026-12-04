@@ -189,6 +189,18 @@ describe('obc-keyboard-numeric', () => {
     expect(last(dones)).toEqual({value: '11', numericValue: 11});
   });
 
+  it('calculates a value in parentheses on DONE', async () => {
+    const {el, dones} = await setup({value: '(42)'});
+    await tap(el, 'DONE');
+    expect(last(dones)).toEqual({value: '42', numericValue: 42});
+  });
+
+  it('calculates a negated value in parentheses on DONE', async () => {
+    const {el, dones} = await setup({value: '–(3)'});
+    await tap(el, 'DONE');
+    expect(last(dones)).toEqual({value: '-3', numericValue: -3});
+  });
+
   it('types the decimal separator it is given', async () => {
     const {el} = await setup({decimalSeparator: '.', hasCalculation: true});
     expect(decimalKey(el)).toBe('.');
