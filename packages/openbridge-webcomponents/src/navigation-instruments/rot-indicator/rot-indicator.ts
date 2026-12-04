@@ -233,13 +233,13 @@ export class ObcRotIndicator extends LitElement {
             segmentX + segmentRadius
           } ${segmentY}
              Z"
-          fill="var(--instrument-port-secondary-color)"
+          fill="var(--instrument-port-tertiary-color)"
         />
         <circle
           cx=${dotCx}
           cy=${dotCy}
           r=${dotR}
-          fill="var(--instrument-port-primary-color)"
+          fill="var(--instrument-port-secondary-color)"
         />
       </svg>
     `;

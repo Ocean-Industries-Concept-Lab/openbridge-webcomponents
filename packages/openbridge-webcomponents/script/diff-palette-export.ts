@@ -36,12 +36,16 @@ for (const c of diff.added) {
 }
 for (const c of diff.changed)
   console.log(`~ [${c.block}] ${c.name}: ${c.before} -> ${c.after}`);
+for (const c of diff.shifted)
+  console.log(
+    `? [${c.block}] ${c.name} now has the value ${c.from} had: if the design file renamed the variable, its consumers follow to the new name`
+  );
 
 const perBlock = new Map<string, number>();
 for (const c of diff.changed)
   perBlock.set(c.block, (perBlock.get(c.block) ?? 0) + 1);
 console.log('');
 console.log(
-  `renamed ${diff.renamed.length}, removed ${diff.removed.length - diff.renamed.length}, added ${diff.added.length - diff.renamed.length}, changed ${diff.changed.length}`
+  `renamed ${diff.renamed.length}, removed ${diff.removed.length - diff.renamed.length}, added ${diff.added.length - diff.renamed.length}, changed ${diff.changed.length}, of which shifted ${diff.shifted.length}`
 );
 for (const [block, n] of perBlock) console.log(`  changed in ${block}: ${n}`);

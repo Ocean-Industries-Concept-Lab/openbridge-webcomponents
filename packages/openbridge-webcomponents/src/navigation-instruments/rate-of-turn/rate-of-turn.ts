@@ -129,10 +129,10 @@ export class ObcRateOfTurn extends LitElement {
     if (this.rotPortStarboard) {
       const rot = this.rateOfTurnDegreesPerMinute ?? 0;
       if (rot > 0) {
-        return 'var(--instrument-starboard-secondary-color)';
+        return 'var(--instrument-starboard-tertiary-color)';
       }
       if (rot < 0) {
-        return 'var(--instrument-port-secondary-color)';
+        return 'var(--instrument-port-tertiary-color)';
       }
     }
     return this.priority === Priority.enhanced
@@ -144,10 +144,10 @@ export class ObcRateOfTurn extends LitElement {
     if (this.rotPortStarboard) {
       const rot = this.rateOfTurnDegreesPerMinute ?? 0;
       if (rot > 0) {
-        return 'var(--instrument-starboard-primary-color)';
+        return 'var(--instrument-starboard-secondary-color)';
       }
       if (rot < 0) {
-        return 'var(--instrument-port-primary-color)';
+        return 'var(--instrument-port-secondary-color)';
       }
       return 'var(--instrument-regular-secondary-color)';
     }

@@ -499,7 +499,25 @@ Common instrument CSS variables used in `watch.ts` and helpers:
 
 /* Border/silhouette */
 --border-silhouette-color
+
+/* Port and starboard: the same three roles, and a frame pair */
+--instrument-starboard-primary-color      --instrument-port-primary-color
+--instrument-starboard-secondary-color    --instrument-port-secondary-color
+--instrument-starboard-tertiary-color     --instrument-port-tertiary-color
+--instrument-starboard-frame-primary      --instrument-port-frame-primary-color
 ```
+
+**Port and starboard keep the role, not the element name.** The port and
+starboard colours carry the roles of the regular and enhanced ones: an element
+drawn in `--instrument-enhanced-secondary-color` takes
+`--instrument-starboard-secondary-color` or `--instrument-port-secondary-color`
+when it is coloured by direction (`rotPortStarboard`, the speed arrows), and a
+tertiary one the tertiary. Look up what the element reads in the enhanced
+priority and keep that role: "bar" is the light track on the rate of turn and
+the dark fill on a thruster, so the element's name decides nothing. At exactly
+0 nothing is port or starboard: a band or a dot keeps its priority colour and
+a needle reads `--instrument-regular-secondary-color`. The port and starboard
+arcs on the scale ring (`starboardPortIndicator`) read the frame pair.
 
 ---
 

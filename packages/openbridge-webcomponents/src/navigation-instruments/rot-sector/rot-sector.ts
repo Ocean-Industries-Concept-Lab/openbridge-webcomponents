@@ -160,10 +160,10 @@ export class ObcRotSector extends AdviceMixin(SetpointMixin(LitElement)) {
   private get _barColor(): string {
     if (this.portStarboard) {
       if (this.value > 0) {
-        return 'var(--instrument-starboard-secondary-color)';
+        return 'var(--instrument-starboard-tertiary-color)';
       }
       if (this.value < 0) {
-        return 'var(--instrument-port-secondary-color)';
+        return 'var(--instrument-port-tertiary-color)';
       }
     }
 
@@ -244,10 +244,10 @@ export class ObcRotSector extends AdviceMixin(SetpointMixin(LitElement)) {
   private get _needleColor(): string {
     if (this.portStarboard) {
       if (this.value > 0) {
-        return 'var(--instrument-starboard-primary-color)';
+        return 'var(--instrument-starboard-secondary-color)';
       }
       if (this.value < 0) {
-        return 'var(--instrument-port-primary-color)';
+        return 'var(--instrument-port-secondary-color)';
       }
       return 'var(--instrument-regular-secondary-color)';
     }
