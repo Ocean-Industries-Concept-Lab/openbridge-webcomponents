@@ -1,5 +1,6 @@
 import {LitElement, html, nothing, unsafeCSS} from 'lit';
 import {property, state, query} from 'lit/decorators.js';
+import {localized, msg} from '@lit/localize';
 import {customElement} from '../../decorator.js';
 import componentStyle from './keyboard-full.css?inline';
 
@@ -180,7 +181,7 @@ export enum ObcKeyboardFullMode {
  * @availableWhen parameterName showTopBar==true
  * @property inputType - Input type forwarded to the embedded input field. Set to `password` to mask
  *   the entered value (a show/hide toggle is then shown inside the field).
- * @property closeLabel - Accessible name of the close button; the icon carries none.
+ * @property closeLabel - Accessible name of the close button, which shows only an icon; "Close" when left empty.
  * @property autofocus - Focuses the field each time the keyboard is added to the page, without scrolling. A keyboard that stays on the page and is only shown again needs a call to `focus()` instead.
  * @fires {CustomEvent<{value: string}>} value-change - Dispatched whenever the text value changes
  *   (on key press, backspace, space, or direct input field editing). The `detail.value` contains
@@ -192,11 +193,12 @@ export enum ObcKeyboardFullMode {
  * @beta
  */
 @customElement('obc-keyboard-full')
+@localized()
 export class ObcKeyboardFull extends LitElement {
   @property({type: String}) type: ObcKeyboardFullType =
     ObcKeyboardFullType.Floating;
 
-  @property({type: String}) closeLabel = 'Close';
+  @property({type: String}) closeLabel = '';
 
   @property({type: Boolean}) showTopBar = false;
   @property({type: String}) parameterName = 'Parameter name';
@@ -429,7 +431,7 @@ export class ObcKeyboardFull extends LitElement {
           variant="normal"
           cornerLeft
           @mousedown=${preventFocusLoss}
-          aria-label="Move cursor left"
+          aria-label=${msg('Move cursor left')}
           @click=${this.onCursorLeft}
         >
           <obi-arrow-left-google></obi-arrow-left-google>
@@ -438,7 +440,7 @@ export class ObcKeyboardFull extends LitElement {
           variant="normal"
           cornerRight
           @mousedown=${preventFocusLoss}
-          aria-label="Move cursor right"
+          aria-label=${msg('Move cursor right')}
           @click=${this.onCursorRight}
         >
           <obi-arrow-right-google></obi-arrow-right-google>
@@ -592,7 +594,7 @@ export class ObcKeyboardFull extends LitElement {
           @mousedown=${preventFocusLoss}
           @click=${this.onSpace}
         >
-          SPACE
+          ${msg('SPACE')}
         </obc-button>
       </div>
     `;
@@ -641,7 +643,7 @@ export class ObcKeyboardFull extends LitElement {
           @mousedown=${preventFocusLoss}
           @click=${this.onSpace}
         >
-          SPACE
+          ${msg('SPACE')}
         </obc-button>
       </div>
     `;
@@ -676,7 +678,7 @@ export class ObcKeyboardFull extends LitElement {
           @mousedown=${preventFocusLoss}
           @click=${this.onSpace}
         >
-          SPACE
+          ${msg('SPACE')}
         </obc-button>
       </div>
     `;
@@ -711,7 +713,7 @@ export class ObcKeyboardFull extends LitElement {
           @mousedown=${preventFocusLoss}
           @click=${this.onSpace}
         >
-          SPACE
+          ${msg('SPACE')}
         </obc-button>
       </div>
     `;
@@ -727,7 +729,7 @@ export class ObcKeyboardFull extends LitElement {
                   <div class="parameter-name">${this.parameterName}</div>
                   <obc-icon-button
                     variant="flat"
-                    aria-label=${this.closeLabel}
+                    aria-label=${this.closeLabel || msg('Close')}
                     @click=${this.onCloseClick}
                   >
                     <obi-close-google></obi-close-google>
@@ -768,7 +770,7 @@ export class ObcKeyboardFull extends LitElement {
                 showLeadingIcon
               >
                 <obi-backspace-google slot="leading-icon"></obi-backspace-google
-                >DEL
+                >${msg('DEL')}
               </obc-button>
 
               <obc-check-button
@@ -780,7 +782,7 @@ export class ObcKeyboardFull extends LitElement {
                 ?showIcon=${true}
               >
                 <obi-shift-lock slot="icon"></obi-shift-lock>
-                CAPS
+                ${msg('CAPS')}
               </obc-check-button>
 
               ${this.renderModeButton()}
@@ -791,7 +793,7 @@ export class ObcKeyboardFull extends LitElement {
                 @mousedown=${preventFocusLoss}
                 @click=${this.onDone}
               >
-                DONE
+                ${msg('DONE')}
               </obc-button>
             </div>
           </div>

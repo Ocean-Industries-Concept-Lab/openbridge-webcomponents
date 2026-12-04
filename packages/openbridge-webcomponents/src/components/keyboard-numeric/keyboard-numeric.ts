@@ -1,5 +1,6 @@
 import {LitElement, html, nothing, unsafeCSS} from 'lit';
 import {property, query, state} from 'lit/decorators.js';
+import {localized, msg} from '@lit/localize';
 import {customElement} from '../../decorator.js';
 import componentStyle from './keyboard-numeric.css?inline';
 
@@ -130,7 +131,7 @@ const ALLOWED_CHARS_PATTERN = `^[${ALLOWED_CHARS.map((c) =>
  * @property unit - Unit text (%, kg, °C, etc.)
  * @property inputFieldTextAlign - Text alignment in input field
  * @property validationPattern - Optional regex pattern for validation (applies to both keyboard and direct input)
- * @property closeLabel - Accessible name of the close button; the icon carries none.
+ * @property closeLabel - Accessible name of the close button, which shows only an icon; "Close" when left empty.
  * @property placeholder - Text shown while the field is empty. Unset shows `00,0` or `00.0`, after the decimal separator; `""` shows none.
  * @property decimalSeparator - Character the decimal key types, `,` or `.`. Unset follows the browser locale; any other value types `.`.
  * @property autofocus - Focuses the field each time the keyboard is added to the page, without scrolling. A keyboard that stays on the page and is only shown again needs a call to `focus()` instead.
@@ -141,6 +142,7 @@ const ALLOWED_CHARS_PATTERN = `^[${ALLOWED_CHARS.map((c) =>
  * @beta
  */
 @customElement('obc-keyboard-numeric')
+@localized()
 export class ObcKeyboardNumeric extends LitElement {
   @property({type: String}) type: ObcKeyboardNumericType =
     ObcKeyboardNumericType.Floating;
@@ -149,7 +151,7 @@ export class ObcKeyboardNumeric extends LitElement {
 
   @property({type: String}) label = 'Parameter name';
 
-  @property({type: String}) closeLabel = 'Close';
+  @property({type: String}) closeLabel = '';
 
   @property({type: String}) value = '';
 
@@ -371,7 +373,7 @@ export class ObcKeyboardNumeric extends LitElement {
         <obc-icon-button
           class="calculation-button"
           @mousedown=${preventFocusLoss}
-          aria-label="Plus"
+          aria-label=${msg('Plus')}
           @click=${() => this.handleCalculationKey('+')}
         >
           <obi-up-iec></obi-up-iec>
@@ -379,7 +381,7 @@ export class ObcKeyboardNumeric extends LitElement {
         <obc-icon-button
           class="calculation-button"
           @mousedown=${preventFocusLoss}
-          aria-label="Minus"
+          aria-label=${msg('Minus')}
           @click=${() => this.handleCalculationKey('-')}
         >
           <obi-down-iec></obi-down-iec>
@@ -387,7 +389,7 @@ export class ObcKeyboardNumeric extends LitElement {
         <obc-icon-button
           class="calculation-button"
           @mousedown=${preventFocusLoss}
-          aria-label="Multiply"
+          aria-label=${msg('Multiply')}
           @click=${() => this.handleCalculationKey('×')}
         >
           <obi-multiply></obi-multiply>
@@ -395,7 +397,7 @@ export class ObcKeyboardNumeric extends LitElement {
         <obc-icon-button
           class="calculation-button"
           @mousedown=${preventFocusLoss}
-          aria-label="Divide"
+          aria-label=${msg('Divide')}
           @click=${() => this.handleCalculationKey('÷')}
         >
           <obi-divide></obi-divide>
@@ -403,7 +405,7 @@ export class ObcKeyboardNumeric extends LitElement {
         <obc-icon-button
           class="calculation-button"
           @mousedown=${preventFocusLoss}
-          aria-label="Equals"
+          aria-label=${msg('Equals')}
           @click=${() => this.handleCalculationKey('=')}
         >
           <obi-equal></obi-equal>
@@ -479,7 +481,7 @@ export class ObcKeyboardNumeric extends LitElement {
                   <div class="parameter-name">${this.label}</div>
                   <obc-icon-button
                     variant="flat"
-                    aria-label=${this.closeLabel}
+                    aria-label=${this.closeLabel || msg('Close')}
                     @click=${this.handleCloseClick}
                   >
                     <obi-close-google></obi-close-google>
@@ -509,14 +511,14 @@ export class ObcKeyboardNumeric extends LitElement {
                     <obi-backspace-google
                       slot="leading-icon"
                     ></obi-backspace-google
-                    >DEL
+                    >${msg('DEL')}
                   </obc-button>
                   <obc-button
                     class="action-button clear"
                     @mousedown=${preventFocusLoss}
                     @click=${this.handleClear}
                   >
-                    CLEAR
+                    ${msg('CLEAR')}
                   </obc-button>
                   ${
                     this.has2Symbols
@@ -543,7 +545,7 @@ export class ObcKeyboardNumeric extends LitElement {
                   @mousedown=${preventFocusLoss}
                   @click=${this.handleDone}
                 >
-                  DONE
+                  ${msg('DONE')}
                 </obc-button>
               </div>
             </div>

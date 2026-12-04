@@ -14,7 +14,10 @@ describe('obc-keyboard-full', () => {
 
   async function createKeyboard(
     props: Partial<
-      Pick<ObcKeyboardFull, 'showNumberRow' | 'value' | 'autofocus'>
+      Pick<
+        ObcKeyboardFull,
+        'showNumberRow' | 'value' | 'autofocus' | 'showTopBar'
+      >
     > = {}
   ): Promise<ObcKeyboardFull> {
     const el = document.createElement('obc-keyboard-full');
@@ -160,6 +163,24 @@ describe('obc-keyboard-full', () => {
     it('asks for no OS keyboard', async () => {
       const el = await createKeyboard();
       expect(fieldInput(el).getAttribute('inputmode')).toBe('none');
+    });
+  });
+
+  describe('labels', () => {
+    it('names the close button Close unless closeLabel is set', async () => {
+      const el = await createKeyboard({showTopBar: true});
+      const close = () =>
+        el.shadowRoot!.querySelector('.top-bar obc-icon-button')!;
+      expect(el.closeLabel).toBe('');
+      expect(close().getAttribute('aria-label')).toBe('Close');
+
+      el.closeLabel = 'Lukk';
+      await el.updateComplete;
+      expect(close().getAttribute('aria-label')).toBe('Lukk');
+
+      el.closeLabel = '';
+      await el.updateComplete;
+      expect(close().getAttribute('aria-label')).toBe('Close');
     });
   });
 });

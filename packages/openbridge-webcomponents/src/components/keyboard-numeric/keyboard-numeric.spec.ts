@@ -21,6 +21,7 @@ interface SetupProps {
   hasCalculation?: boolean;
   has2Symbols?: boolean;
   autofocus?: boolean;
+  hasTitleBar?: boolean;
 }
 
 /** Renders a keyboard with the `,` key unless a separator is given. */
@@ -36,6 +37,7 @@ async function setup(props: SetupProps = {}) {
       .placeholder=${props.placeholder}
       ?hasCalculation=${props.hasCalculation ?? false}
       ?has2Symbols=${props.has2Symbols ?? false}
+      ?hasTitleBar=${props.hasTitleBar ?? false}
       .autofocus=${props.autofocus ?? false}
       @value-change=${(e: ObcKeyboardNumericValueEvent) =>
         changes.push(e.detail)}
@@ -251,5 +253,23 @@ describe('obc-keyboard-numeric focus', () => {
       await tap(el, label);
       expect(deepActiveElement(), label).toBe(input(el));
     }
+  });
+});
+
+describe('obc-keyboard-numeric labels', () => {
+  it('names the close button Close unless closeLabel is set', async () => {
+    const {el} = await setup({hasTitleBar: true});
+    const close = () =>
+      el.shadowRoot!.querySelector('.top-bar obc-icon-button')!;
+    expect(el.closeLabel).toBe('');
+    expect(close().getAttribute('aria-label')).toBe('Close');
+
+    el.closeLabel = 'Lukk';
+    await settle(el);
+    expect(close().getAttribute('aria-label')).toBe('Lukk');
+
+    el.closeLabel = '';
+    await settle(el);
+    expect(close().getAttribute('aria-label')).toBe('Close');
   });
 });
