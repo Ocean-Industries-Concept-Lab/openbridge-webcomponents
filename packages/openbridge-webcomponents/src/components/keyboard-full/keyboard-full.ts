@@ -1,5 +1,6 @@
 import {LitElement, html, nothing, unsafeCSS} from 'lit';
 import {property, state, query} from 'lit/decorators.js';
+import {localized, msg} from '@lit/localize';
 import {customElement} from '../../decorator.js';
 import componentStyle from './keyboard-full.css?inline';
 
@@ -17,7 +18,14 @@ import {
 } from '../text-input-field/text-input-field.js';
 import '../button/button.js';
 import '../check-button/check-button.js';
-import {stopPropagation} from '../../internal/events.js';
+import {preventFocusLoss, stopPropagation} from '../../internal/events.js';
+import {AutofocusController} from '../../internal/autofocus-controller.js';
+import {
+  backspaceAt,
+  caretRange,
+  typeAt,
+  type CaretEdit,
+} from '../../internal/caret.js';
 
 export enum ObcKeyboardFullType {
   Floating = 'floating',
@@ -123,13 +131,15 @@ export enum ObcKeyboardFullMode {
  *
  * The component maintains proper cursor position during editing:
  * - Clicking within the input field positions the cursor at that location
- * - Key presses insert characters at the current cursor position (not just at the end)
- * - Backspace removes the character immediately before the cursor
+ * - Key presses insert characters at the current cursor position (not just at the end), over the selected text when there is any
+ * - Backspace removes the selected text, or the character immediately before the cursor
  * - Space bar inserts a space at the cursor position
  * - Arrow buttons move the cursor left/right one character at a time
  *
  * Focus is automatically maintained on the input field during keyboard interactions to prevent
  * focus loss when clicking keyboard buttons (via `@mousedown` prevention).
+ * The field asks the device for no on-screen keyboard of its own (`inputmode="none"`);
+ * a physical keyboard still types into it.
  *
  * ## Example Usage
  *
@@ -174,10 +184,11 @@ export enum ObcKeyboardFullMode {
  * </obc-keyboard-full>
  * ```
  *
- * @availableWhen parameterName showTopBar==true
+ * @property parameterName - Name of the value being entered: shown in the top bar, and the field's accessible name.
  * @property inputType - Input type forwarded to the embedded input field. Set to `password` to mask
  *   the entered value (a show/hide toggle is then shown inside the field).
- * @property closeLabel - Accessible name of the close button; the icon carries none.
+ * @property closeLabel - Accessible name of the close button, which shows only an icon; "Close" when left empty.
+ * @property autofocus - Focuses the field each time the keyboard is added to the page, without scrolling. A keyboard that stays on the page and is only shown again needs a call to `focus()` instead.
  * @fires {CustomEvent<{value: string}>} value-change - Dispatched whenever the text value changes
  *   (on key press, backspace, space, or direct input field editing). The `detail.value` contains
  *   the complete current text string.
@@ -188,11 +199,12 @@ export enum ObcKeyboardFullMode {
  * @beta
  */
 @customElement('obc-keyboard-full')
+@localized()
 export class ObcKeyboardFull extends LitElement {
   @property({type: String}) type: ObcKeyboardFullType =
     ObcKeyboardFullType.Floating;
 
-  @property({type: String}) closeLabel = 'Close';
+  @property({type: String}) closeLabel = '';
 
   @property({type: Boolean}) showTopBar = false;
   @property({type: String}) parameterName = 'Parameter name';
@@ -209,8 +221,24 @@ export class ObcKeyboardFull extends LitElement {
   @state() private mode: ObcKeyboardFullMode = ObcKeyboardFullMode.ABC;
   @state() private capsLock = false;
 
+  @property({type: Boolean}) override autofocus = false;
+
   @query('obc-text-input-field')
   private inputField!: ObcTextInputField;
+
+  protected readonly autofocusController = new AutofocusController(this);
+
+  /** Focus lands on the field, not on the host. */
+  public override focus(options?: FocusOptions): void {
+    this.inputField?.focus(options);
+  }
+
+  // The field renders after the keyboard; autofocus waits for both.
+  protected override async getUpdateComplete(): Promise<boolean> {
+    const result = await super.getUpdateComplete();
+    await this.inputField?.updateComplete;
+    return result;
+  }
 
   // Keyboard layouts
   private readonly numberRow = [
@@ -266,75 +294,34 @@ export class ObcKeyboardFull extends LitElement {
     );
   };
 
-  private preventFocusLoss = (e: MouseEvent) => {
-    e.preventDefault();
+  private get nativeInput(): HTMLInputElement | null {
+    return this.inputField?.shadowRoot?.querySelector('input') ?? null;
+  }
+
+  /** Applies a key's edit, then focuses the field with the caret after it. */
+  private async applyEdit(edit: CaretEdit) {
+    const input = this.nativeInput;
+    this.value = edit.value;
+    this.dispatchValueChange();
+    // An input type without a selection reports null and has no caret to set.
+    if (!input || input.selectionStart === null) return;
+    await this.updateComplete;
+    input.focus();
+    input.setSelectionRange(edit.caret, edit.caret);
+  }
+
+  private onKeyPress = (char: string) => {
+    const range = caretRange(this.nativeInput, this.value.length);
+    void this.applyEdit(typeAt(this.value, range, char));
   };
 
-  private onKeyPress = async (char: string) => {
-    const inputElement = this.inputField?.shadowRoot?.querySelector(
-      'input'
-    ) as HTMLInputElement | null;
-    if (inputElement && inputElement.selectionStart !== null) {
-      const cursorPos = inputElement.selectionStart;
-      this.value =
-        this.value.slice(0, cursorPos) + char + this.value.slice(cursorPos);
-      this.dispatchValueChange();
-
-      // Move cursor forward after insertion
-      await this.updateComplete;
-      inputElement.focus();
-      inputElement.setSelectionRange(cursorPos + 1, cursorPos + 1);
-    } else {
-      this.value += char;
-      this.dispatchValueChange();
-    }
+  private onBackspace = () => {
+    const range = caretRange(this.nativeInput, this.value.length);
+    const edit = backspaceAt(this.value, range);
+    if (edit.value !== this.value) void this.applyEdit(edit);
   };
 
-  private onBackspace = async () => {
-    const inputElement = this.inputField?.shadowRoot?.querySelector(
-      'input'
-    ) as HTMLInputElement | null;
-    if (
-      inputElement &&
-      inputElement.selectionStart !== null &&
-      inputElement.selectionStart > 0
-    ) {
-      const cursorPos = inputElement.selectionStart;
-      this.value =
-        this.value.slice(0, cursorPos - 1) + this.value.slice(cursorPos);
-      this.dispatchValueChange();
-
-      // Move cursor back after deletion
-      await this.updateComplete;
-      inputElement.focus();
-      inputElement.setSelectionRange(cursorPos - 1, cursorPos - 1);
-    } else if (this.value.length > 0 && !inputElement) {
-      // Fallback: remove from end
-      this.value = this.value.slice(0, -1);
-      this.dispatchValueChange();
-    }
-  };
-
-  private onSpace = async () => {
-    const inputElement = this.inputField?.shadowRoot?.querySelector(
-      'input'
-    ) as HTMLInputElement | null;
-    if (inputElement && inputElement.selectionStart !== null) {
-      const cursorPos = inputElement.selectionStart;
-      this.value =
-        this.value.slice(0, cursorPos) + ' ' + this.value.slice(cursorPos);
-      this.dispatchValueChange();
-
-      // Move cursor forward after insertion
-      await this.updateComplete;
-      inputElement.focus();
-      inputElement.setSelectionRange(cursorPos + 1, cursorPos + 1);
-    } else {
-      // Fallback: append to end
-      this.value += ' ';
-      this.dispatchValueChange();
-    }
-  };
+  private onSpace = () => this.onKeyPress(' ');
 
   private onToggleCaps = () => {
     this.capsLock = !this.capsLock;
@@ -412,8 +399,8 @@ export class ObcKeyboardFull extends LitElement {
         <obc-icon-button
           variant="normal"
           cornerLeft
-          @mousedown=${this.preventFocusLoss}
-          aria-label="Move cursor left"
+          @mousedown=${preventFocusLoss}
+          aria-label=${msg('Move cursor left')}
           @click=${this.onCursorLeft}
         >
           <obi-arrow-left-google></obi-arrow-left-google>
@@ -421,8 +408,8 @@ export class ObcKeyboardFull extends LitElement {
         <obc-icon-button
           variant="normal"
           cornerRight
-          @mousedown=${this.preventFocusLoss}
-          aria-label="Move cursor right"
+          @mousedown=${preventFocusLoss}
+          aria-label=${msg('Move cursor right')}
           @click=${this.onCursorRight}
         >
           <obi-arrow-right-google></obi-arrow-right-google>
@@ -439,7 +426,7 @@ export class ObcKeyboardFull extends LitElement {
             <obc-button
               class="action-button mode-button"
               variant="normal"
-              @mousedown=${this.preventFocusLoss}
+              @mousedown=${preventFocusLoss}
               @click=${() =>
                 this.onToggleMode(ObcKeyboardFullMode.SymbolsWithNumberRow)}
             >
@@ -450,7 +437,7 @@ export class ObcKeyboardFull extends LitElement {
             <obc-button
               class="action-button mode-button"
               variant="normal"
-              @mousedown=${this.preventFocusLoss}
+              @mousedown=${preventFocusLoss}
               @click=${() => this.onToggleMode(ObcKeyboardFullMode.ABC)}
             >
               ABC
@@ -464,7 +451,7 @@ export class ObcKeyboardFull extends LitElement {
         <obc-button
           class="action-button mode-button"
           variant="normal"
-          @mousedown=${this.preventFocusLoss}
+          @mousedown=${preventFocusLoss}
           @click=${() => this.onToggleMode(ObcKeyboardFullMode.Numbers)}
         >
           123
@@ -477,7 +464,7 @@ export class ObcKeyboardFull extends LitElement {
         <obc-button
           class="action-button mode-button"
           variant="normal"
-          @mousedown=${this.preventFocusLoss}
+          @mousedown=${preventFocusLoss}
           @click=${() => this.onToggleMode(ObcKeyboardFullMode.Symbols)}
         >
           #+=
@@ -490,7 +477,7 @@ export class ObcKeyboardFull extends LitElement {
       <obc-button
         class="action-button mode-button"
         variant="normal"
-        @mousedown=${this.preventFocusLoss}
+        @mousedown=${preventFocusLoss}
         @click=${() => this.onToggleMode(ObcKeyboardFullMode.ABC)}
       >
         ABC
@@ -530,7 +517,7 @@ export class ObcKeyboardFull extends LitElement {
                         <obc-button
                           class="key-button"
                           variant="raised"
-                          @mousedown=${this.preventFocusLoss}
+                          @mousedown=${preventFocusLoss}
                           @click=${() => this.onKeyPress(key)}
                         >
                           ${key}
@@ -559,7 +546,7 @@ export class ObcKeyboardFull extends LitElement {
                     <obc-button
                       class="key-button"
                       variant="normal"
-                      @mousedown=${this.preventFocusLoss}
+                      @mousedown=${preventFocusLoss}
                       @click=${() => this.onKeyPress(label)}
                     >
                       ${label}
@@ -573,10 +560,10 @@ export class ObcKeyboardFull extends LitElement {
         <obc-button
           ?fullWidth=${true}
           class="space-button"
-          @mousedown=${this.preventFocusLoss}
+          @mousedown=${preventFocusLoss}
           @click=${this.onSpace}
         >
-          SPACE
+          ${msg('SPACE')}
         </obc-button>
       </div>
     `;
@@ -592,7 +579,7 @@ export class ObcKeyboardFull extends LitElement {
                 <obc-button
                   class="key-button"
                   variant="raised"
-                  @mousedown=${this.preventFocusLoss}
+                  @mousedown=${preventFocusLoss}
                   @click=${() => this.onKeyPress(key)}
                 >
                   ${key}
@@ -608,7 +595,7 @@ export class ObcKeyboardFull extends LitElement {
                     <obc-button
                       class="key-button"
                       variant="normal"
-                      @mousedown=${this.preventFocusLoss}
+                      @mousedown=${preventFocusLoss}
                       @click=${() => this.onKeyPress(key)}
                     >
                       ${key}
@@ -622,10 +609,10 @@ export class ObcKeyboardFull extends LitElement {
         <obc-button
           ?fullWidth=${true}
           class="space-button"
-          @mousedown=${this.preventFocusLoss}
+          @mousedown=${preventFocusLoss}
           @click=${this.onSpace}
         >
-          SPACE
+          ${msg('SPACE')}
         </obc-button>
       </div>
     `;
@@ -643,7 +630,7 @@ export class ObcKeyboardFull extends LitElement {
                     <obc-button
                       class="key-button"
                       variant="normal"
-                      @mousedown=${this.preventFocusLoss}
+                      @mousedown=${preventFocusLoss}
                       @click=${() => this.onKeyPress(key)}
                     >
                       ${key}
@@ -657,10 +644,10 @@ export class ObcKeyboardFull extends LitElement {
         <obc-button
           ?fullWidth=${true}
           class="space-button"
-          @mousedown=${this.preventFocusLoss}
+          @mousedown=${preventFocusLoss}
           @click=${this.onSpace}
         >
-          SPACE
+          ${msg('SPACE')}
         </obc-button>
       </div>
     `;
@@ -678,7 +665,7 @@ export class ObcKeyboardFull extends LitElement {
                     <obc-button
                       class="key-button"
                       variant="normal"
-                      @mousedown=${this.preventFocusLoss}
+                      @mousedown=${preventFocusLoss}
                       @click=${() => this.onKeyPress(key)}
                     >
                       ${key}
@@ -692,10 +679,10 @@ export class ObcKeyboardFull extends LitElement {
         <obc-button
           ?fullWidth=${true}
           class="space-button"
-          @mousedown=${this.preventFocusLoss}
+          @mousedown=${preventFocusLoss}
           @click=${this.onSpace}
         >
-          SPACE
+          ${msg('SPACE')}
         </obc-button>
       </div>
     `;
@@ -711,7 +698,7 @@ export class ObcKeyboardFull extends LitElement {
                   <div class="parameter-name">${this.parameterName}</div>
                   <obc-icon-button
                     variant="flat"
-                    aria-label=${this.closeLabel}
+                    aria-label=${this.closeLabel || msg('Close')}
                     @click=${this.onCloseClick}
                   >
                     <obi-close-google></obi-close-google>
@@ -725,6 +712,8 @@ export class ObcKeyboardFull extends LitElement {
           <div class="input-container">
             <obc-text-input-field
               class="input-field"
+              inputmode="none"
+              .ariaLabel=${this.parameterName || null}
               .value=${this.value}
               .placeholder=${this.placeholder}
               .size=${this.inputSize}
@@ -746,24 +735,24 @@ export class ObcKeyboardFull extends LitElement {
 
               <obc-button
                 class="action-button delete-button"
-                @mousedown=${this.preventFocusLoss}
+                @mousedown=${preventFocusLoss}
                 @click=${this.onBackspace}
                 showLeadingIcon
               >
                 <obi-backspace-google slot="leading-icon"></obi-backspace-google
-                >DEL
+                >${msg('DEL')}
               </obc-button>
 
               <obc-check-button
                 class="action-button caps-button"
                 type="regular"
                 ?checked=${this.capsLock}
-                @mousedown=${this.preventFocusLoss}
+                @mousedown=${preventFocusLoss}
                 @click=${this.onToggleCaps}
                 ?showIcon=${true}
               >
                 <obi-shift-lock slot="icon"></obi-shift-lock>
-                CAPS
+                ${msg('CAPS')}
               </obc-check-button>
 
               ${this.renderModeButton()}
@@ -771,10 +760,10 @@ export class ObcKeyboardFull extends LitElement {
               <obc-button
                 class="action-button done-button"
                 variant="raised"
-                @mousedown=${this.preventFocusLoss}
+                @mousedown=${preventFocusLoss}
                 @click=${this.onDone}
               >
-                DONE
+                ${msg('DONE')}
               </obc-button>
             </div>
           </div>

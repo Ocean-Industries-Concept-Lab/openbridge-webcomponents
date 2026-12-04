@@ -242,6 +242,41 @@ centred number input sizes itself with `field-sizing: content`, and where
 that is unsupported it fills the field, reading right-aligned rather than
 pushing the value out of a narrow box.
 
+## On-screen keyboards
+
+`obc-keyboard-numeric` and `obc-keyboard-full` own the text in their field.
+The numeric keyboard hands its string to the number field as
+`displayOverride`, which the field shows as given and never clears: no digit
+grouping, no reformatting on focus or blur, leading zeros kept. Setting it
+back to `''` shows the formatted `value` again (`number-input-field.spec.ts`,
+displayOverride).
+
+- Every key cancels `mousedown` with `preventFocusLoss`
+  (`internal/events.ts`), so a press leaves focus and the caret in the field.
+- A key edits where the caret is, or over the selection (`internal/caret.ts`).
+  The numeric keyboard does so only while its field has focus and appends
+  otherwise. Its key rules are checked against the text the key would leave;
+  a `validationPattern` takes their place, on the keys as in the field.
+- The numeric minus key is drawn as a dash and types `-`, so `value` holds
+  the minus `Number()` reads. A value given with a dash is still read.
+- The field renders `inputmode="none"`: the device opens no on-screen
+  keyboard over ours, and a physical keyboard still types. Turning the OS
+  keyboard off in the system settings works too, but for every app and field.
+- `autofocus` runs through `AutofocusController`
+  (`internal/autofocus-controller.ts`): it focuses the host's field each time
+  the host is added to the page, after the host's update, so a framework
+  wrapper that sets the property just after inserting the element is read.
+  A keyboard that stays on the page and is shown again needs `focus()`.
+  `getUpdateComplete()` waits for the field, so both see it rendered.
+- The numeric decimal key types `decimalSeparator` (`,` or `.`, the browser
+  locale's when unset or empty), and the default placeholder and calculated
+  results follow it. DONE and `=` calculate only an expression; a plain
+  number stays as typed, because evaluating `0042` reads it as an octal
+  number.
+
+`keyboard-numeric.spec.ts` and `keyboard-full.spec.ts` pin all of this; the
+`*-keyboard.spec.ts` files pin Escape.
+
 ## Pointer drags
 
 `obc-start-stop-switch` and `obc-slide-button` move their thumb by the

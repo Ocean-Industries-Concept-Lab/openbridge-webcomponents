@@ -161,4 +161,11 @@ describe('obc-textarea-field', () => {
       );
     });
   });
+
+  describe('focus', () => {
+    it('focus() focuses the inner control', () => {
+      el.focus();
+      expect(deepActiveElement()).toBe(textarea);
+    });
+  });
 });
