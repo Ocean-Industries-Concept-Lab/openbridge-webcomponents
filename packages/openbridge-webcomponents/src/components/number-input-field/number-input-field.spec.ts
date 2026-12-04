@@ -9,6 +9,7 @@ import {
 } from './number-input-field.js';
 import {render} from 'vitest-browser-lit';
 import {html} from 'lit';
+import {deepActiveElement} from '../../internal/_test-utils.js';
 
 const FONT_PROPS = [
   'fontFamily',
@@ -645,6 +646,20 @@ describe('obc-number-input-field', () => {
       const advances = textAdvances(input, '000.000');
       const width = advances[advances.length - 1];
       expect(Math.abs(input.offsetWidth - width)).toBeLessThanOrEqual(1);
+    });
+  });
+
+  describe('focus and input mode', () => {
+    it('focus() focuses the inner control', () => {
+      el.focus();
+      expect(deepActiveElement()).toBe(input);
+    });
+
+    it('keeps its input mode unless inputmode is set', async () => {
+      expect(input.getAttribute('inputmode')).toBe('decimal');
+      el.setAttribute('inputmode', 'none');
+      await el.updateComplete;
+      expect(input.getAttribute('inputmode')).toBe('none');
     });
   });
 });

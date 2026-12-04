@@ -62,6 +62,7 @@ export enum ObcNumberInputFieldPlacement {
  *   value does not match this pattern is blocked at the `beforeinput` stage.
  *   When unset, a permissive numeric filter (digits, sign, active separators,
  *   whitespace) is applied instead.
+ * @property inputMode - Virtual keyboard the field asks for; "none" when the page draws its own. Unset keeps `decimal`.
  * @slot leading-icon - Icon displayed before the input value (when `hasLeadingIcon` is true)
  * @slot label-icon - Icon displayed before the label text (when `hasLabelIcon` is true)
  * @slot helper-icon - Icon displayed before helper or error text (when `hasHelperIcon` is true)
@@ -119,6 +120,8 @@ export class ObcNumberInputField extends LitElement {
 
   @property({type: String}) validationPattern = '';
 
+  @property({type: String, attribute: 'inputmode'}) override inputMode = '';
+
   @state() private hasFocus = false;
   @state() private displayText = '';
   @state() private previousValue = NaN;
@@ -128,6 +131,11 @@ export class ObcNumberInputField extends LitElement {
   private focusFromValueClick = false;
 
   @query('.value-input') private inputElement?: HTMLInputElement;
+
+  /** Focus lands on the input inside, not on the host. */
+  public override focus(options?: FocusOptions): void {
+    this.inputElement?.focus(options);
+  }
 
   get displayValue(): string {
     return this.displayText;
@@ -462,7 +470,7 @@ export class ObcNumberInputField extends LitElement {
             <div class="label-container">
               <input
                 type="text"
-                inputmode="decimal"
+                inputmode=${this.inputMode || 'decimal'}
                 class="value-input"
                 .value=${display}
                 @focus=${this.onFocus}

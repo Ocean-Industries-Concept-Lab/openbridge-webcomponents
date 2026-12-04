@@ -63,6 +63,7 @@ export enum ObcTextInputFieldPlacement {
  * @property maxlength - Maximum number of characters allowed
  * @property minlength - Minimum number of characters required
  * @property hasClearButton - Shows a clear button when the input has a value
+ * @property inputMode - Virtual keyboard the field asks for; "none" when the page draws its own. Unset follows `type`.
  * @availableWhen hasLabelIcon label!=''
  * @availableWhen labelPlacement label!=''
  * @slot leading-icon - Icon displayed before the input value (when `hasLeadingIcon` is true)
@@ -117,6 +118,8 @@ export class ObcTextInputField extends LitElement {
   @property({type: String}) helperPlacement: ObcTextInputFieldPlacement =
     ObcTextInputFieldPlacement.Left;
 
+  @property({type: String, attribute: 'inputmode'}) override inputMode = '';
+
   /** Internal state for password visibility toggle */
   @state() private passwordVisible = false;
   @state() private hasFocus = false;
@@ -124,6 +127,11 @@ export class ObcTextInputField extends LitElement {
   @state() private previousInputElementValue = '';
 
   @query('.value-input') private inputElement?: HTMLInputElement;
+
+  /** Focus lands on the input inside, not on the host. */
+  public override focus(options?: FocusOptions): void {
+    this.inputElement?.focus(options);
+  }
 
   private onInput(e: Event) {
     this.value = (e.target as HTMLInputElement).value;
@@ -322,7 +330,7 @@ export class ObcTextInputField extends LitElement {
             <div class="label-container">
               <input
                 type=${effectiveType}
-                inputmode=${this.getInputMode()}
+                inputmode=${this.inputMode || this.getInputMode()}
                 class="value-input"
                 .value=${value}
                 @focus=${this.onFocus}
