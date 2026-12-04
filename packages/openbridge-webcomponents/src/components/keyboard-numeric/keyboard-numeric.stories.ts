@@ -1,5 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/web-components-vite';
 import {html} from 'lit';
+import {expect, waitFor} from 'storybook/test';
+import {deepActiveElement} from '../../internal/focus.js';
 import {
   ObcKeyboardNumericType,
   type ObcKeyboardNumericValueEvent,
@@ -22,6 +24,7 @@ type ObcKeyboardNumericArgs = {
   inputFieldTextAlign: ObcNumberInputFieldTextAlign;
   placeholder?: string;
   decimalSeparator?: string;
+  autofocus: boolean;
 };
 
 const meta: Meta<ObcKeyboardNumericArgs> = {
@@ -150,6 +153,14 @@ A numeric keyboard for input fields with calculation capabilities.
       description:
         'Character the decimal key types; unset follows the browser locale',
     },
+    autofocus: {
+      control: 'boolean',
+      description:
+        'Focuses the field each time the keyboard is added to the page',
+      table: {
+        defaultValue: {summary: 'false'},
+      },
+    },
   },
   args: {
     type: ObcKeyboardNumericType.Floating,
@@ -164,6 +175,7 @@ A numeric keyboard for input fields with calculation capabilities.
     unit: '',
     inputFieldTextAlign: ObcNumberInputFieldTextAlign.Right,
     decimalSeparator: ',',
+    autofocus: false,
   },
 } satisfies Meta<ObcKeyboardNumericArgs>;
 
@@ -185,6 +197,7 @@ const renderKeyboard = (args: ObcKeyboardNumericArgs) => html`
     .inputFieldTextAlign=${args.inputFieldTextAlign}
     .placeholder=${args.placeholder}
     .decimalSeparator=${args.decimalSeparator}
+    .autofocus=${args.autofocus}
     @value-change=${(e: ObcKeyboardNumericValueEvent) =>
       console.log('value-change:', e.detail.value, e.detail.numericValue)}
     @done-click=${(e: ObcKeyboardNumericValueEvent) => {
@@ -380,6 +393,35 @@ export const DecimalPoint: Story = {
     },
   },
   render: renderKeyboard,
+};
+
+export const OptionCode: Story = {
+  args: {
+    label: 'Option code',
+    hasTitleBar: true,
+    hasCalculation: false,
+    has2Symbols: false,
+    placeholder: '',
+    inputFieldTextAlign: ObcNumberInputFieldTextAlign.Center,
+    validationPattern: '^[0-9]*$',
+    autofocus: true,
+  },
+  render: renderKeyboard,
+  play: async ({canvasElement}) => {
+    const keyboard = canvasElement.querySelector('obc-keyboard-numeric')!;
+    await keyboard.updateComplete;
+    const field = keyboard.shadowRoot!.querySelector('obc-number-input-field')!;
+    const input = field.shadowRoot!.querySelector('input');
+    await waitFor(() => expect(deepActiveElement()).toBe(input));
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A code keypad: the field takes focus when the keyboard appears, the code is centred, there is no placeholder, and an anchored `validationPattern` lets only digits through. Leading zeros stay, and DONE reports the code as typed.',
+      },
+    },
+  },
 };
 
 export const Playground: Story = {

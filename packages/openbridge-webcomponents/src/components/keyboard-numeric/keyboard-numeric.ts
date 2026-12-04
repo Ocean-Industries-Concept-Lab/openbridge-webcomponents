@@ -1,5 +1,5 @@
 import {LitElement, html, nothing, unsafeCSS} from 'lit';
-import {property, state} from 'lit/decorators.js';
+import {property, query, state} from 'lit/decorators.js';
 import {customElement} from '../../decorator.js';
 import componentStyle from './keyboard-numeric.css?inline';
 
@@ -23,6 +23,8 @@ import {
   getLocaleNumberSeparators,
   parseNumberInput,
 } from '../number-input-field/number-input-format.js';
+import {AutofocusController} from '../../internal/autofocus-controller.js';
+import {preventFocusLoss} from '../../internal/events.js';
 
 export enum ObcKeyboardNumericType {
   Floating = 'floating',
@@ -104,7 +106,9 @@ const ALLOWED_CHARS_PATTERN = `^[${ALLOWED_CHARS.map((c) =>
  *
  * The field shows the value exactly as typed: leading zeros, the decimal
  * separator and no digit grouping. `value-change` and `done-click` carry the
- * text and the number it reads as.
+ * text and the number it reads as. A key press leaves focus in the field, and
+ * the field asks the device for no on-screen keyboard of its own
+ * (`inputmode="none"`); a physical keyboard still types into it.
  *
  * ## Usage Guidelines
  *
@@ -129,6 +133,7 @@ const ALLOWED_CHARS_PATTERN = `^[${ALLOWED_CHARS.map((c) =>
  * @property closeLabel - Accessible name of the close button; the icon carries none.
  * @property placeholder - Text shown while the field is empty. Unset shows `00,0` or `00.0`, after the decimal separator; `""` shows none.
  * @property decimalSeparator - Character the decimal key types, `,` or `.`. Unset follows the browser locale; any other value types `.`.
+ * @property autofocus - Focuses the field each time the keyboard is added to the page, without scrolling. A keyboard that stays on the page and is only shown again needs a call to `focus()` instead.
  * @slot leading-icon - Custom leading icon shown inside the input field (rendered when `hasLeadingIcon` is true).
  * @fires {CustomEvent<void>} close-click - Fired when the close button (or Escape) dismisses the keyboard.
  * @fires {ObcKeyboardNumericValueEvent} value-change - Fired whenever the value changes, with the text as typed and `numericValue`, the number it reads as (`NaN` when empty or an unfinished expression).
@@ -167,8 +172,26 @@ export class ObcKeyboardNumeric extends LitElement {
 
   @property({type: String}) decimalSeparator?: string;
 
+  @property({type: Boolean}) override autofocus = false;
+
   @state() private content: ObcKeyboardNumericContent =
     ObcKeyboardNumericContent.Numbers;
+
+  @query('obc-number-input-field') private inputField?: ObcNumberInputField;
+
+  protected readonly autofocusController = new AutofocusController(this);
+
+  /** Focus lands on the field, not on the host. */
+  public override focus(options?: FocusOptions): void {
+    this.inputField?.focus(options);
+  }
+
+  // The field renders after the keyboard; autofocus waits for both.
+  protected override async getUpdateComplete(): Promise<boolean> {
+    const result = await super.getUpdateComplete();
+    await this.inputField?.updateComplete;
+    return result;
+  }
 
   private get activeDecimalSeparator(): string {
     const separator =
@@ -347,6 +370,7 @@ export class ObcKeyboardNumeric extends LitElement {
       <div class="calculation-container">
         <obc-icon-button
           class="calculation-button"
+          @mousedown=${preventFocusLoss}
           aria-label="Plus"
           @click=${() => this.handleCalculationKey('+')}
         >
@@ -354,6 +378,7 @@ export class ObcKeyboardNumeric extends LitElement {
         </obc-icon-button>
         <obc-icon-button
           class="calculation-button"
+          @mousedown=${preventFocusLoss}
           aria-label="Minus"
           @click=${() => this.handleCalculationKey('-')}
         >
@@ -361,6 +386,7 @@ export class ObcKeyboardNumeric extends LitElement {
         </obc-icon-button>
         <obc-icon-button
           class="calculation-button"
+          @mousedown=${preventFocusLoss}
           aria-label="Multiply"
           @click=${() => this.handleCalculationKey('×')}
         >
@@ -368,6 +394,7 @@ export class ObcKeyboardNumeric extends LitElement {
         </obc-icon-button>
         <obc-icon-button
           class="calculation-button"
+          @mousedown=${preventFocusLoss}
           aria-label="Divide"
           @click=${() => this.handleCalculationKey('÷')}
         >
@@ -375,6 +402,7 @@ export class ObcKeyboardNumeric extends LitElement {
         </obc-icon-button>
         <obc-icon-button
           class="calculation-button"
+          @mousedown=${preventFocusLoss}
           aria-label="Equals"
           @click=${() => this.handleCalculationKey('=')}
         >
@@ -402,6 +430,7 @@ export class ObcKeyboardNumeric extends LitElement {
                   <obc-button
                     class="key-button"
                     variant="normal"
+                    @mousedown=${preventFocusLoss}
                     @click=${() => this.handleKeyPress(label)}
                   >
                     ${label}
@@ -419,6 +448,7 @@ export class ObcKeyboardNumeric extends LitElement {
     return html`
       <obc-number-input-field
         class="input-field"
+        inputmode="none"
         .value=${parseNumberInput(this.value)}
         .displayOverride=${this.value}
         .unit=${this.unit}
@@ -472,6 +502,7 @@ export class ObcKeyboardNumeric extends LitElement {
                 <div class="function-buttons-container">
                   <obc-button
                     class="action-button"
+                    @mousedown=${preventFocusLoss}
                     @click=${this.handleBackspace}
                     showLeadingIcon
                   >
@@ -482,6 +513,7 @@ export class ObcKeyboardNumeric extends LitElement {
                   </obc-button>
                   <obc-button
                     class="action-button clear"
+                    @mousedown=${preventFocusLoss}
                     @click=${this.handleClear}
                   >
                     CLEAR
@@ -492,6 +524,7 @@ export class ObcKeyboardNumeric extends LitElement {
                           <obc-button
                             class="action-button symbols"
                             variant="normal"
+                            @mousedown=${preventFocusLoss}
                             @click=${this.handleToggleContent}
                           >
                             ${
@@ -507,6 +540,7 @@ export class ObcKeyboardNumeric extends LitElement {
                 <obc-button
                   class="action-button done"
                   variant="raised"
+                  @mousedown=${preventFocusLoss}
                   @click=${this.handleDone}
                 >
                   DONE

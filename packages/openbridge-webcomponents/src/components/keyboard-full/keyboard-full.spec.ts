@@ -1,6 +1,7 @@
 import {describe, it, expect, afterEach} from 'vitest';
 import './keyboard-full.js';
 import {ObcKeyboardFull} from './keyboard-full.js';
+import {deepActiveElement} from '../../internal/_test-utils.js';
 
 describe('obc-keyboard-full', () => {
   const mounted: ObcKeyboardFull[] = [];
@@ -12,7 +13,9 @@ describe('obc-keyboard-full', () => {
   });
 
   async function createKeyboard(
-    props: Partial<Pick<ObcKeyboardFull, 'showNumberRow' | 'value'>> = {}
+    props: Partial<
+      Pick<ObcKeyboardFull, 'showNumberRow' | 'value' | 'autofocus'>
+    > = {}
   ): Promise<ObcKeyboardFull> {
     const el = document.createElement('obc-keyboard-full');
     Object.assign(el, props);
@@ -127,6 +130,36 @@ describe('obc-keyboard-full', () => {
       await pressKey(el, letterKeys(el)[0]);
 
       expect(values).toEqual(['Q']);
+    });
+  });
+
+  describe('focus', () => {
+    function fieldInput(el: ObcKeyboardFull): HTMLInputElement {
+      const field = el.shadowRoot!.querySelector('obc-text-input-field')!;
+      return field.shadowRoot!.querySelector('input')!;
+    }
+
+    it('focuses its field when added with autofocus', async () => {
+      const el = await createKeyboard({autofocus: true});
+      await new Promise(requestAnimationFrame);
+      expect(deepActiveElement()).toBe(fieldInput(el));
+    });
+
+    it('does not take focus without autofocus', async () => {
+      const el = await createKeyboard();
+      await new Promise(requestAnimationFrame);
+      expect(deepActiveElement()).not.toBe(fieldInput(el));
+    });
+
+    it('focus() focuses the field', async () => {
+      const el = await createKeyboard();
+      el.focus();
+      expect(deepActiveElement()).toBe(fieldInput(el));
+    });
+
+    it('asks for no OS keyboard', async () => {
+      const el = await createKeyboard();
+      expect(fieldInput(el).getAttribute('inputmode')).toBe('none');
     });
   });
 });

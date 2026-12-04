@@ -10,6 +10,7 @@ import type {
 } from './keyboard-numeric.js';
 import type {ObcNumberInputField} from '../number-input-field/number-input-field.js';
 import {getLocaleNumberSeparators} from '../number-input-field/number-input-format.js';
+import {deepActiveElement} from '../../internal/_test-utils.js';
 
 type Detail = ObcKeyboardNumericValueEvent['detail'];
 
@@ -18,6 +19,8 @@ interface SetupProps {
   decimalSeparator?: string;
   placeholder?: string;
   hasCalculation?: boolean;
+  has2Symbols?: boolean;
+  autofocus?: boolean;
 }
 
 /** Renders a keyboard with the `,` key unless a separator is given. */
@@ -32,6 +35,8 @@ async function setup(props: SetupProps = {}) {
       .decimalSeparator=${decimalSeparator}
       .placeholder=${props.placeholder}
       ?hasCalculation=${props.hasCalculation ?? false}
+      ?has2Symbols=${props.has2Symbols ?? false}
+      .autofocus=${props.autofocus ?? false}
       @value-change=${(e: ObcKeyboardNumericValueEvent) =>
         changes.push(e.detail)}
       @done-click=${(e: ObcKeyboardNumericValueEvent) => dones.push(e.detail)}
@@ -208,5 +213,43 @@ describe('obc-keyboard-numeric', () => {
     el.placeholder = '';
     await settle(el);
     expect(input(el).placeholder).toBe('');
+  });
+});
+
+describe('obc-keyboard-numeric focus', () => {
+  it('focuses its field when added with autofocus', async () => {
+    const {el} = await setup({autofocus: true});
+    await new Promise(requestAnimationFrame);
+    expect(deepActiveElement()).toBe(input(el));
+  });
+
+  it('does not take focus without autofocus', async () => {
+    const {el} = await setup();
+    await new Promise(requestAnimationFrame);
+    expect(deepActiveElement()).not.toBe(input(el));
+  });
+
+  it('focus() focuses the field', async () => {
+    const {el} = await setup();
+    el.focus();
+    expect(deepActiveElement()).toBe(input(el));
+  });
+
+  it('asks for no OS keyboard', async () => {
+    const {el} = await setup();
+    expect(input(el).getAttribute('inputmode')).toBe('none');
+  });
+
+  it('keeps focus in the field when a key is tapped', async () => {
+    const {el} = await setup({hasCalculation: true, has2Symbols: true});
+    input(el).focus();
+    await tap(el, '7');
+    expect(deepActiveElement()).toBe(input(el));
+    expect(input(el).value).toBe('7');
+
+    for (const label of ['+', 'DEL', 'CLEAR', '#+=', '123', 'DONE']) {
+      await tap(el, label);
+      expect(deepActiveElement(), label).toBe(input(el));
+    }
   });
 });
