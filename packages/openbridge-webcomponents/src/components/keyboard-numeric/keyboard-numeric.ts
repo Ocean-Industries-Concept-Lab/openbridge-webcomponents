@@ -121,8 +121,7 @@ const ALLOWED_CHARS_PATTERN = `^[${ALLOWED_CHARS.map((c) =>
  *
  * @property hasTitleBar - Shows the top bar with label and close button (only applicable for floating type)
  * @availableWhen hasTitleBar type==Floating
- * @property label - Label displayed in the top bar
- * @availableWhen label hasTitleBar==true && type==Floating
+ * @property label - Label displayed in the top bar, and the field's accessible name
  * @property value - Current input value
  * @property hasCalculation - Shows the calculation row with +, -, ×, ÷, = buttons
  * @property has2Symbols - Shows the #+= / 123 toggle button to switch between numbers and symbols
@@ -451,6 +450,7 @@ export class ObcKeyboardNumeric extends LitElement {
       <obc-number-input-field
         class="input-field"
         inputmode="none"
+        .ariaLabel=${this.label || null}
         .value=${parseNumberInput(this.value)}
         .displayOverride=${this.value}
         .unit=${this.unit}

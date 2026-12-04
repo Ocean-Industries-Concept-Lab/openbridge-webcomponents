@@ -705,6 +705,12 @@ describe('obc-number-input-field', () => {
   });
 
   describe('focus and input mode', () => {
+    it('takes its accessible name from aria-label', async () => {
+      el.setAttribute('aria-label', 'Speed');
+      await el.updateComplete;
+      expect(input.getAttribute('aria-label')).toBe('Speed');
+    });
+
     it('focus() focuses the inner control', () => {
       el.focus();
       expect(deepActiveElement()).toBe(input);

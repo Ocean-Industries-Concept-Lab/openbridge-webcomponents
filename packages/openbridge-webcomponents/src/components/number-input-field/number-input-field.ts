@@ -62,6 +62,7 @@ export enum ObcNumberInputFieldPlacement {
  *   When unset, a permissive numeric filter (digits, sign, active separators,
  *   whitespace) is applied instead.
  * @property inputMode - Virtual keyboard the field asks for; "none" when the page draws its own. Unset keeps `decimal`.
+ * @property ariaLabel - Accessible name of the input, mapped to the `aria-label` attribute, for a field without a visible label. `aria-labelledby` is not supported: ID references cannot cross the shadow boundary.
  * @slot leading-icon - Icon displayed before the input value (when `hasLeadingIcon` is true)
  * @slot label-icon - Icon displayed before the label text (when `hasLabelIcon` is true)
  * @slot helper-icon - Icon displayed before helper or error text (when `hasHelperIcon` is true)
@@ -120,6 +121,9 @@ export class ObcNumberInputField extends LitElement {
   @property({type: String}) validationPattern = '';
 
   @property({type: String, attribute: 'inputmode'}) override inputMode = '';
+
+  @property({type: String, attribute: 'aria-label'})
+  override ariaLabel: string | null = null;
 
   @state() private hasFocus = false;
   @state() private displayText = '';
@@ -493,6 +497,7 @@ export class ObcNumberInputField extends LitElement {
                 aria-describedby=${ifDefined(
                   hasHelperOrError ? 'helper-text' : undefined
                 )}
+                aria-label=${ifDefined(this.ariaLabel ?? undefined)}
                 autocomplete="off"
                 @beforeinput=${this.onBeforeInput}
                 @input=${this.onInput}

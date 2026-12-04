@@ -257,6 +257,13 @@ describe('obc-keyboard-numeric focus', () => {
 });
 
 describe('obc-keyboard-numeric labels', () => {
+  it('names the field after its label', async () => {
+    const {el} = await setup();
+    el.label = 'Option code';
+    await settle(el);
+    expect(input(el).getAttribute('aria-label')).toBe('Option code');
+  });
+
   it('names the close button Close unless closeLabel is set', async () => {
     const {el} = await setup({hasTitleBar: true});
     const close = () =>

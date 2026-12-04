@@ -178,7 +178,7 @@ export enum ObcKeyboardFullMode {
  * </obc-keyboard-full>
  * ```
  *
- * @availableWhen parameterName showTopBar==true
+ * @property parameterName - Name of the value being entered: shown in the top bar, and the field's accessible name.
  * @property inputType - Input type forwarded to the embedded input field. Set to `password` to mask
  *   the entered value (a show/hide toggle is then shown inside the field).
  * @property closeLabel - Accessible name of the close button, which shows only an icon; "Close" when left empty.
@@ -744,6 +744,7 @@ export class ObcKeyboardFull extends LitElement {
             <obc-text-input-field
               class="input-field"
               inputmode="none"
+              .ariaLabel=${this.parameterName || null}
               .value=${this.value}
               .placeholder=${this.placeholder}
               .size=${this.inputSize}

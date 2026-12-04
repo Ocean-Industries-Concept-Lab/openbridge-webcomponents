@@ -167,6 +167,15 @@ describe('obc-keyboard-full', () => {
   });
 
   describe('labels', () => {
+    it('names the field after its parameter name', async () => {
+      const el = await createKeyboard();
+      el.parameterName = 'Station name';
+      await el.updateComplete;
+      const field = el.shadowRoot!.querySelector('obc-text-input-field')!;
+      const input = field.shadowRoot!.querySelector('input')!;
+      expect(input.getAttribute('aria-label')).toBe('Station name');
+    });
+
     it('names the close button Close unless closeLabel is set', async () => {
       const el = await createKeyboard({showTopBar: true});
       const close = () =>
