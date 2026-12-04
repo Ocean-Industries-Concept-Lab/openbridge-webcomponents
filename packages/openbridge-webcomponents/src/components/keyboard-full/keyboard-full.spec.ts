@@ -52,6 +52,11 @@ describe('obc-keyboard-full', () => {
     await el.updateComplete;
   }
 
+  function fieldInput(el: ObcKeyboardFull): HTMLInputElement {
+    const field = el.shadowRoot!.querySelector('obc-text-input-field')!;
+    return field.shadowRoot!.querySelector('input')!;
+  }
+
   describe('CAPS', () => {
     it('inserts lowercase while CAPS is off', async () => {
       const el = await createKeyboard();
@@ -136,12 +141,36 @@ describe('obc-keyboard-full', () => {
     });
   });
 
-  describe('focus', () => {
-    function fieldInput(el: ObcKeyboardFull): HTMLInputElement {
-      const field = el.shadowRoot!.querySelector('obc-text-input-field')!;
-      return field.shadowRoot!.querySelector('input')!;
+  describe('caret', () => {
+    async function select(el: ObcKeyboardFull, start: number, end: number) {
+      fieldInput(el).focus();
+      fieldInput(el).setSelectionRange(start, end);
     }
 
+    it('types over the selected text', async () => {
+      const el = await createKeyboard({value: 'abcd'});
+      await select(el, 1, 3);
+      await pressKey(el, letterKeys(el)[0]);
+
+      expect(el.value).toBe('aqd');
+      expect(fieldInput(el).selectionStart).toBe(2);
+      expect(fieldInput(el).selectionEnd).toBe(2);
+    });
+
+    it('removes the selected text on backspace', async () => {
+      const el = await createKeyboard({value: 'abcd'});
+      await select(el, 1, 3);
+      const backspace = el.shadowRoot!.querySelector(
+        '.delete-button'
+      ) as HTMLElement;
+      await pressKey(el, backspace);
+
+      expect(el.value).toBe('ad');
+      expect(fieldInput(el).selectionStart).toBe(1);
+    });
+  });
+
+  describe('focus', () => {
     it('focuses its field when added with autofocus', async () => {
       const el = await createKeyboard({autofocus: true});
       await new Promise(requestAnimationFrame);

@@ -26,6 +26,13 @@ import {
 } from '../number-input-field/number-input-format.js';
 import {AutofocusController} from '../../internal/autofocus-controller.js';
 import {preventFocusLoss} from '../../internal/events.js';
+import {
+  backspaceAt,
+  caretRange,
+  typeAt,
+  type CaretEdit,
+  type CaretRange,
+} from '../../internal/caret.js';
 
 export enum ObcKeyboardNumericType {
   Floating = 'floating',
@@ -51,19 +58,22 @@ export type ObcKeyboardNumericValueEvent = CustomEvent<{
 // Stands in for the decimal key, which types the active separator.
 const DECIMAL_KEY = 'decimal';
 
+// The minus key is drawn as a dash and types the `-` that Number() reads.
+const MINUS_KEY = '–';
+
 // Key layouts
 const NUMBER_KEYS = [
   ['1', '2', '3'],
   ['4', '5', '6'],
   ['7', '8', '9'],
-  ['–', '0', DECIMAL_KEY],
+  [MINUS_KEY, '0', DECIMAL_KEY],
 ];
 
 const SYMBOL_KEYS = [
   ['!', '@', '#'],
   ['$', '%', '&'],
   ['(', ')', '/'],
-  ['–', '0', DECIMAL_KEY],
+  [MINUS_KEY, '0', DECIMAL_KEY],
 ];
 
 // All allowed characters for validation
@@ -98,6 +108,8 @@ const ALLOWED_CHARS = [
 ];
 
 const OPERATORS = ['+', '-', '–', '×', '÷', '*', '/'];
+const OPERATOR_PATTERN = /[+\-–×÷*/]/;
+const SIGNS = ['-', '–', '+'];
 
 const ALLOWED_CHARS_PATTERN = `^[${ALLOWED_CHARS.map((c) =>
   c.replace(/[-.*+?^${}()|[\]\\]/g, '\\$&')
@@ -110,7 +122,10 @@ const ALLOWED_CHARS_PATTERN = `^[${ALLOWED_CHARS.map((c) =>
  * separator and no digit grouping. `value-change` and `done-click` carry the
  * text and the number it reads as. A key press leaves focus in the field, and
  * the field asks the device for no on-screen keyboard of its own
- * (`inputmode="none"`); a physical keyboard still types into it.
+ * (`inputmode="none"`); a physical keyboard still types into it. While the
+ * field has focus a key types at its caret or over its selection, and DEL
+ * removes the selection or the character before the caret; without focus
+ * both work at the end.
  *
  * ## Usage Guidelines
  *
@@ -139,7 +154,7 @@ const ALLOWED_CHARS_PATTERN = `^[${ALLOWED_CHARS.map((c) =>
  * @slot leading-icon - Custom leading icon shown inside the input field (rendered when `hasLeadingIcon` is true).
  * @fires {CustomEvent<void>} close-click - Fired when the close button (or Escape) dismisses the keyboard.
  * @fires {ObcKeyboardNumericValueEvent} value-change - Fired whenever the value changes, with the text as typed and `numericValue`, the number it reads as (`NaN` when empty or an expression not yet calculated).
- * @fires {ObcKeyboardNumericValueEvent} done-click - Fired when the DONE button (or Enter) is pressed, after an expression is calculated. A plain number stays as typed, the minus key's en dash included: read `numericValue` for the number.
+ * @fires {ObcKeyboardNumericValueEvent} done-click - Fired when the DONE button (or Enter) is pressed, after an expression is calculated. A plain number stays as typed: read `numericValue` for the number.
  * @beta
  */
 @customElement('obc-keyboard-numeric')
@@ -209,36 +224,59 @@ export class ObcKeyboardNumeric extends LitElement {
     return `^(?=${ALLOWED_CHARS_PATTERN})(?=${this.validationPattern}).*$`;
   }
 
-  /** Validates if a character can be added to the current value */
-  private canAddCharacter(char: string): boolean {
-    const potentialValue = this.value + char;
+  /** The field's native input while it has focus: only then is its caret the user's. */
+  private get focusedInput(): HTMLInputElement | null {
+    if (this.shadowRoot?.activeElement !== this.inputField) return null;
+    return this.inputField?.shadowRoot?.querySelector('input') ?? null;
+  }
 
+  /** Where a key types: the field's caret or selection, else the end. */
+  private get caret(): CaretRange {
+    return caretRange(this.focusedInput, this.value.length);
+  }
+
+  /** Whether a key may type `char` over `range`. */
+  private canType(char: string, range: CaretRange): boolean {
     if (this.validationPattern) {
       const regex = new RegExp(this.validationPattern);
-      return regex.test(potentialValue);
+      return regex.test(typeAt(this.value, range, char).value);
     }
 
     if (!ALLOWED_CHARS.includes(char)) {
       return false;
     }
 
-    const lastChar = this.value.slice(-1);
+    const before = this.value.slice(0, range.start);
+    const after = this.value.slice(range.end);
 
     // Only one decimal separator per number segment
     if (char === ',' || char === '.') {
-      const segments = this.value.split(/[+\-–×÷*/]/);
-      const currentSegment = segments[segments.length - 1] || '';
-      return !currentSegment.includes(',') && !currentSegment.includes('.');
+      const number =
+        (before.split(OPERATOR_PATTERN).pop() ?? '') +
+        after.split(OPERATOR_PATTERN)[0];
+      return !number.includes(',') && !number.includes('.');
     }
 
-    // Minus/plus allowed at beginning or after an operator
-    if (char === '–' || char === '-' || char === '+') {
+    // A sign starts a number: at the beginning or after an operator.
+    if (SIGNS.includes(char)) {
       return (
-        this.value === '' || this.value === '0' || OPERATORS.includes(lastChar)
+        this.value === '0' ||
+        ((before === '' || OPERATORS.includes(before.slice(-1))) &&
+          !SIGNS.includes(after.charAt(0)))
       );
     }
 
     return true;
+  }
+
+  /** Applies a key's edit and leaves the caret where typing would. */
+  private async applyEdit(edit: CaretEdit) {
+    const input = this.focusedInput;
+    this.value = edit.value;
+    this.dispatchValueChange();
+    if (!input) return;
+    await this.updateComplete;
+    input.setSelectionRange(edit.caret, edit.caret);
   }
 
   private handleCloseClick() {
@@ -248,25 +286,21 @@ export class ObcKeyboardNumeric extends LitElement {
   }
 
   private handleKeyPress(key: string) {
-    if (this.canAddCharacter(key)) {
-      if (
-        (key === '–' || key === '-' || key === '+') &&
-        (this.value === '' || this.value === '0')
-      ) {
-        this.value = key;
-      } else {
-        this.value += key;
-      }
-      this.dispatchValueChange();
-    }
+    const range = this.caret;
+    if (!this.canType(key, range)) return;
+    // A sign typed on a lone 0 replaces it.
+    const edit =
+      SIGNS.includes(key) && this.value === '0'
+        ? {value: key, caret: key.length}
+        : typeAt(this.value, range, key);
+    void this.applyEdit(edit);
   }
 
   private handleCalculationKey(key: string) {
     if (key === '=') {
       this.evaluateExpression();
     } else {
-      this.value += key;
-      this.dispatchValueChange();
+      void this.applyEdit(typeAt(this.value, this.caret, key));
     }
   }
 
@@ -300,10 +334,8 @@ export class ObcKeyboardNumeric extends LitElement {
   }
 
   private handleBackspace() {
-    if (this.value.length > 0) {
-      this.value = this.value.slice(0, -1);
-      this.dispatchValueChange();
-    }
+    const edit = backspaceAt(this.value, this.caret);
+    if (edit.value !== this.value) void this.applyEdit(edit);
   }
 
   private handleClear() {
@@ -429,12 +461,13 @@ export class ObcKeyboardNumeric extends LitElement {
             <div class="row">
               ${row.map((key) => {
                 const label = key === DECIMAL_KEY ? decimalSeparator : key;
+                const typed = key === MINUS_KEY ? '-' : label;
                 return html`
                   <obc-button
                     class="key-button"
                     variant="normal"
                     @mousedown=${preventFocusLoss}
-                    @click=${() => this.handleKeyPress(label)}
+                    @click=${() => this.handleKeyPress(typed)}
                   >
                     ${label}
                   </obc-button>

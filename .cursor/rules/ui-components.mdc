@@ -255,6 +255,12 @@ displayOverride).
 
 - Every key cancels `mousedown` with `preventFocusLoss`
   (`internal/events.ts`), so a press leaves focus and the caret in the field.
+- A key edits where the caret is, or over the selection (`internal/caret.ts`).
+  The numeric keyboard does so only while its field has focus and appends
+  otherwise; its key rules and `validationPattern` are checked against the
+  text the key would leave.
+- The numeric minus key is drawn as a dash and types `-`, so `value` holds
+  the minus `Number()` reads. A value given with a dash is still read.
 - The field renders `inputmode="none"`: the device opens no on-screen
   keyboard over ours, and a physical keyboard still types. Turning the OS
   keyboard off in the system settings works too, but for every app and field.

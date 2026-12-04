@@ -158,7 +158,7 @@ describe('obc-keyboard-numeric', () => {
     await tap(el, 'CLEAR');
     expect(last(changes)).toEqual({value: '', numericValue: NaN});
     await tap(el, '–', '3');
-    expect(last(changes)).toEqual({value: '–3', numericValue: -3});
+    expect(last(changes)).toEqual({value: '-3', numericValue: -3});
 
     await tap(el, 'CLEAR');
     el.hasCalculation = true;
@@ -176,11 +176,12 @@ describe('obc-keyboard-numeric', () => {
     expect(input(el).value).toBe('0042');
   });
 
-  it("keeps the minus key's dash on DONE", async () => {
-    const {el, dones} = await setup();
-    await tap(el, '–', '3', ',', '5', 'DONE');
-    expect(last(dones)).toEqual({value: '–3,5', numericValue: -3.5});
-    expect(input(el).value).toBe('–3,5');
+  it('types a minus that Number() reads', async () => {
+    const {el, dones} = await setup({decimalSeparator: '.'});
+    await tap(el, '–', '3', '.', '5', 'DONE');
+    expect(last(dones)).toEqual({value: '-3.5', numericValue: -3.5});
+    expect(Number(last(dones)!.value)).toBe(-3.5);
+    expect(input(el).value).toBe('-3.5');
   });
 
   it('reads leading zeros in an expression as decimal', async () => {
@@ -264,6 +265,113 @@ describe('obc-keyboard-numeric', () => {
     el.placeholder = '';
     await settle(el);
     expect(input(el).placeholder).toBe('');
+  });
+});
+
+describe('obc-keyboard-numeric caret', () => {
+  function select(el: ObcKeyboardNumeric, start: number, end = start) {
+    input(el).focus();
+    input(el).setSelectionRange(start, end);
+  }
+
+  function selection(el: ObcKeyboardNumeric): [number | null, number | null] {
+    return [input(el).selectionStart, input(el).selectionEnd];
+  }
+
+  it('types a key at the caret', async () => {
+    const {el, changes} = await setup({value: '1234'});
+    select(el, 2);
+    await tap(el, '9');
+    expect(last(changes)?.value).toBe('12934');
+    expect(input(el).value).toBe('12934');
+    expect(selection(el)).toEqual([3, 3]);
+  });
+
+  it('types over the selection', async () => {
+    const {el, changes} = await setup({value: '1234'});
+    select(el, 1, 3);
+    await tap(el, '9');
+    expect(last(changes)?.value).toBe('194');
+    expect(selection(el)).toEqual([2, 2]);
+  });
+
+  it('types a calculation key at the caret', async () => {
+    const {el, changes} = await setup({value: '1234', hasCalculation: true});
+    select(el, 2);
+    await tap(el, '+');
+    expect(last(changes)?.value).toBe('12+34');
+    expect(selection(el)).toEqual([3, 3]);
+  });
+
+  it('removes the character before the caret on DEL', async () => {
+    const {el, changes} = await setup({value: '1234'});
+    select(el, 2);
+    await tap(el, 'DEL');
+    expect(last(changes)?.value).toBe('134');
+    expect(selection(el)).toEqual([1, 1]);
+  });
+
+  it('removes the selection on DEL', async () => {
+    const {el, changes} = await setup({value: '1234'});
+    select(el, 1, 3);
+    await tap(el, 'DEL');
+    expect(last(changes)?.value).toBe('14');
+    expect(selection(el)).toEqual([1, 1]);
+  });
+
+  it('removes nothing on DEL at the start', async () => {
+    const {el, changes} = await setup({value: '1234'});
+    select(el, 0);
+    await tap(el, 'DEL');
+    expect(changes).toEqual([]);
+    expect(input(el).value).toBe('1234');
+  });
+
+  it('holds a number to one separator wherever the caret is', async () => {
+    const {el, changes} = await setup({value: '15,5+25'});
+    select(el, 1);
+    await tap(el, ',');
+    expect(changes).toEqual([]);
+
+    select(el, 6);
+    await tap(el, ',');
+    expect(last(changes)?.value).toBe('15,5+2,5');
+  });
+
+  it('types the minus sign only where a number starts', async () => {
+    const {el, changes} = await setup({value: '15'});
+    select(el, 1);
+    await tap(el, '–');
+    expect(changes).toEqual([]);
+
+    select(el, 0);
+    await tap(el, '–');
+    expect(last(changes)?.value).toBe('-15');
+
+    select(el, 0);
+    await tap(el, '–');
+    expect(input(el).value).toBe('-15');
+  });
+
+  it('checks validationPattern against the text the key would leave', async () => {
+    const {el, changes} = await setup({value: '12'});
+    el.validationPattern = '^[0-9]{0,3}$';
+    await settle(el);
+    select(el, 1);
+    await tap(el, '9');
+    expect(last(changes)?.value).toBe('192');
+
+    select(el, 1);
+    await tap(el, '9');
+    expect(input(el).value).toBe('192');
+  });
+
+  it('appends when the field does not have focus', async () => {
+    const {el, changes} = await setup({value: '1234'});
+    select(el, 2);
+    input(el).blur();
+    await tap(el, '9');
+    expect(last(changes)?.value).toBe('12349');
   });
 });
 

@@ -20,6 +20,12 @@ import '../button/button.js';
 import '../check-button/check-button.js';
 import {preventFocusLoss, stopPropagation} from '../../internal/events.js';
 import {AutofocusController} from '../../internal/autofocus-controller.js';
+import {
+  backspaceAt,
+  caretRange,
+  typeAt,
+  type CaretEdit,
+} from '../../internal/caret.js';
 
 export enum ObcKeyboardFullType {
   Floating = 'floating',
@@ -125,8 +131,8 @@ export enum ObcKeyboardFullMode {
  *
  * The component maintains proper cursor position during editing:
  * - Clicking within the input field positions the cursor at that location
- * - Key presses insert characters at the current cursor position (not just at the end)
- * - Backspace removes the character immediately before the cursor
+ * - Key presses insert characters at the current cursor position (not just at the end), over the selected text when there is any
+ * - Backspace removes the selected text, or the character immediately before the cursor
  * - Space bar inserts a space at the cursor position
  * - Arrow buttons move the cursor left/right one character at a time
  *
@@ -288,71 +294,34 @@ export class ObcKeyboardFull extends LitElement {
     );
   };
 
-  private onKeyPress = async (char: string) => {
-    const inputElement = this.inputField?.shadowRoot?.querySelector(
-      'input'
-    ) as HTMLInputElement | null;
-    if (inputElement && inputElement.selectionStart !== null) {
-      const cursorPos = inputElement.selectionStart;
-      this.value =
-        this.value.slice(0, cursorPos) + char + this.value.slice(cursorPos);
-      this.dispatchValueChange();
+  private get nativeInput(): HTMLInputElement | null {
+    return this.inputField?.shadowRoot?.querySelector('input') ?? null;
+  }
 
-      // Move cursor forward after insertion
-      await this.updateComplete;
-      inputElement.focus();
-      inputElement.setSelectionRange(cursorPos + 1, cursorPos + 1);
-    } else {
-      this.value += char;
-      this.dispatchValueChange();
-    }
+  /** Applies a key's edit, then focuses the field with the caret after it. */
+  private async applyEdit(edit: CaretEdit) {
+    const input = this.nativeInput;
+    this.value = edit.value;
+    this.dispatchValueChange();
+    // An input type without a selection reports null and has no caret to set.
+    if (!input || input.selectionStart === null) return;
+    await this.updateComplete;
+    input.focus();
+    input.setSelectionRange(edit.caret, edit.caret);
+  }
+
+  private onKeyPress = (char: string) => {
+    const range = caretRange(this.nativeInput, this.value.length);
+    void this.applyEdit(typeAt(this.value, range, char));
   };
 
-  private onBackspace = async () => {
-    const inputElement = this.inputField?.shadowRoot?.querySelector(
-      'input'
-    ) as HTMLInputElement | null;
-    if (
-      inputElement &&
-      inputElement.selectionStart !== null &&
-      inputElement.selectionStart > 0
-    ) {
-      const cursorPos = inputElement.selectionStart;
-      this.value =
-        this.value.slice(0, cursorPos - 1) + this.value.slice(cursorPos);
-      this.dispatchValueChange();
-
-      // Move cursor back after deletion
-      await this.updateComplete;
-      inputElement.focus();
-      inputElement.setSelectionRange(cursorPos - 1, cursorPos - 1);
-    } else if (this.value.length > 0 && !inputElement) {
-      // Fallback: remove from end
-      this.value = this.value.slice(0, -1);
-      this.dispatchValueChange();
-    }
+  private onBackspace = () => {
+    const range = caretRange(this.nativeInput, this.value.length);
+    const edit = backspaceAt(this.value, range);
+    if (edit.value !== this.value) void this.applyEdit(edit);
   };
 
-  private onSpace = async () => {
-    const inputElement = this.inputField?.shadowRoot?.querySelector(
-      'input'
-    ) as HTMLInputElement | null;
-    if (inputElement && inputElement.selectionStart !== null) {
-      const cursorPos = inputElement.selectionStart;
-      this.value =
-        this.value.slice(0, cursorPos) + ' ' + this.value.slice(cursorPos);
-      this.dispatchValueChange();
-
-      // Move cursor forward after insertion
-      await this.updateComplete;
-      inputElement.focus();
-      inputElement.setSelectionRange(cursorPos + 1, cursorPos + 1);
-    } else {
-      // Fallback: append to end
-      this.value += ' ';
-      this.dispatchValueChange();
-    }
-  };
+  private onSpace = () => this.onKeyPress(' ');
 
   private onToggleCaps = () => {
     this.capsLock = !this.capsLock;
