@@ -263,9 +263,10 @@ displayOverride).
   A keyboard that stays on the page and is shown again needs `focus()`.
   `getUpdateComplete()` waits for the field, so both see it rendered.
 - The numeric decimal key types `decimalSeparator` (`,` or `.`, the browser
-  locale's when unset), and the default placeholder and calculated results
-  follow it. DONE and `=` calculate only an expression; a plain number stays
-  as typed, because evaluating `0042` reads it as an octal number.
+  locale's when unset or empty), and the default placeholder and calculated
+  results follow it. DONE and `=` calculate only an expression; a plain
+  number stays as typed, because evaluating `0042` reads it as an octal
+  number.
 
 `keyboard-numeric.spec.ts` and `keyboard-full.spec.ts` pin all of this; the
 `*-keyboard.spec.ts` files pin Escape.

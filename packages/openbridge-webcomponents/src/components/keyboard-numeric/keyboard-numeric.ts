@@ -39,7 +39,8 @@ export enum ObcKeyboardNumericContent {
 
 /**
  * Event fired when the value changes or DONE is pressed: the text as typed,
- * and the number it reads as (`NaN` when empty or an unfinished expression).
+ * and the number it reads as (`NaN` when empty or an expression not yet
+ * calculated).
  * @event
  */
 export type ObcKeyboardNumericValueEvent = CustomEvent<{
@@ -113,9 +114,10 @@ const ALLOWED_CHARS_PATTERN = `^[${ALLOWED_CHARS.map((c) =>
  *
  * ## Usage Guidelines
  *
- * - For a code such as a PIN or an option code, set `placeholder=""`,
+ * - For a code such as an option code, set `placeholder=""`,
  *   `inputFieldTextAlign="center"` and an anchored `validationPattern`
- *   such as `^[0-9]*$`.
+ *   such as `^[0-9]*$`. The field shows every digit, so it does not suit
+ *   a PIN.
  * - For whole numbers, set `placeholder="0"`.
  * - DONE and `=` calculate an expression; a plain number stays as typed.
  *
@@ -132,12 +134,12 @@ const ALLOWED_CHARS_PATTERN = `^[${ALLOWED_CHARS.map((c) =>
  * @property validationPattern - Optional regex pattern for validation (applies to both keyboard and direct input)
  * @property closeLabel - Accessible name of the close button, which shows only an icon; "Close" when left empty.
  * @property placeholder - Text shown while the field is empty. Unset shows `00,0` or `00.0`, after the decimal separator; `""` shows none.
- * @property decimalSeparator - Character the decimal key types, `,` or `.`. Unset follows the browser locale; any other value types `.`.
+ * @property decimalSeparator - Character the decimal key types, `,` or `.`. Unset or empty follows the browser locale; any other value types `.`. Pin it when `validationPattern` accepts only one of the two.
  * @property autofocus - Focuses the field each time the keyboard is added to the page, without scrolling. A keyboard that stays on the page and is only shown again needs a call to `focus()` instead.
  * @slot leading-icon - Custom leading icon shown inside the input field (rendered when `hasLeadingIcon` is true).
  * @fires {CustomEvent<void>} close-click - Fired when the close button (or Escape) dismisses the keyboard.
- * @fires {ObcKeyboardNumericValueEvent} value-change - Fired whenever the value changes, with the text as typed and `numericValue`, the number it reads as (`NaN` when empty or an unfinished expression).
- * @fires {ObcKeyboardNumericValueEvent} done-click - Fired when the DONE button (or Enter) is pressed, after an expression is calculated.
+ * @fires {ObcKeyboardNumericValueEvent} value-change - Fired whenever the value changes, with the text as typed and `numericValue`, the number it reads as (`NaN` when empty or an expression not yet calculated).
+ * @fires {ObcKeyboardNumericValueEvent} done-click - Fired when the DONE button (or Enter) is pressed, after an expression is calculated. A plain number stays as typed, the minus key's en dash included: read `numericValue` for the number.
  * @beta
  */
 @customElement('obc-keyboard-numeric')
@@ -196,7 +198,7 @@ export class ObcKeyboardNumeric extends LitElement {
 
   private get activeDecimalSeparator(): string {
     const separator =
-      this.decimalSeparator ?? getLocaleNumberSeparators().decimalSeparator;
+      this.decimalSeparator || getLocaleNumberSeparators().decimalSeparator;
     return separator === ',' ? ',' : '.';
   }
 

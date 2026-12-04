@@ -1,4 +1,4 @@
-import {describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import {render} from 'vitest-browser-lit';
 import {userEvent} from '@vitest/browser/context';
 import {html} from 'lit';
@@ -9,7 +9,6 @@ import type {
   ObcKeyboardNumericValueEvent,
 } from './keyboard-numeric.js';
 import type {ObcNumberInputField} from '../number-input-field/number-input-field.js';
-import {getLocaleNumberSeparators} from '../number-input-field/number-input-format.js';
 import {deepActiveElement} from '../../internal/_test-utils.js';
 
 type Detail = ObcKeyboardNumericValueEvent['detail'];
@@ -177,6 +176,13 @@ describe('obc-keyboard-numeric', () => {
     expect(input(el).value).toBe('0042');
   });
 
+  it("keeps the minus key's dash on DONE", async () => {
+    const {el, dones} = await setup();
+    await tap(el, '–', '3', ',', '5', 'DONE');
+    expect(last(dones)).toEqual({value: '–3,5', numericValue: -3.5});
+    expect(input(el).value).toBe('–3,5');
+  });
+
   it('reads leading zeros in an expression as decimal', async () => {
     const {el, dones} = await setup({hasCalculation: true});
     await tap(el, '0', '1', '0', '+', '1', 'DONE');
@@ -202,10 +208,41 @@ describe('obc-keyboard-numeric', () => {
     expect(decimalKey(el)).toBe('.');
   });
 
-  it('follows the browser locale when unset', async () => {
-    const {el} = await setup({decimalSeparator: undefined});
-    const locale = getLocaleNumberSeparators().decimalSeparator;
-    expect(decimalKey(el)).toBe(locale === ',' ? ',' : '.');
+  describe('browser locale', () => {
+    /** Gives the browser a locale with these separators. */
+    function stubLocale(decimal: string, group: string) {
+      vi.spyOn(Intl.NumberFormat.prototype, 'formatToParts').mockReturnValue([
+        {type: 'integer', value: '12'},
+        {type: 'group', value: group},
+        {type: 'integer', value: '345'},
+        {type: 'decimal', value: decimal},
+        {type: 'fraction', value: '6'},
+      ]);
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('follows the browser locale when unset', async () => {
+      stubLocale(',', '.');
+      const {el} = await setup({decimalSeparator: undefined});
+      expect(decimalKey(el)).toBe(',');
+      expect(input(el).placeholder).toBe('00,0');
+    });
+
+    it('types a point when the locale uses neither', async () => {
+      stubLocale('\u066b', '\u066c');
+      const {el} = await setup({decimalSeparator: undefined});
+      expect(decimalKey(el)).toBe('.');
+      expect(input(el).placeholder).toBe('00.0');
+    });
+
+    it('treats an empty decimalSeparator as unset', async () => {
+      stubLocale(',', '.');
+      const {el} = await setup({decimalSeparator: ''});
+      expect(decimalKey(el)).toBe(',');
+    });
   });
 
   it('shows the placeholder it is given', async () => {
