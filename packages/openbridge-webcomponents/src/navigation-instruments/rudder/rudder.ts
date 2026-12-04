@@ -84,6 +84,9 @@ export enum ObcRudderVariant {
  *
  * @element obc-rudder
  *
+ * @base-width: 384px
+ * @base-height: 230px
+ *
  * @property tickmarksInside - Whether to render tickmarks inside the ring.
  * @property faceDiameter - Outer-ring diameter in CSS pixels. When set, the instrument renders at a
  *   fixed intrinsic size derived from the ring, arc shape and label reserve —

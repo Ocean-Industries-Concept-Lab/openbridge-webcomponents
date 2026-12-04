@@ -3,6 +3,7 @@ import {property, query, state} from 'lit/decorators.js';
 import compentStyle from './indicator-graph.css?inline';
 import uPlot from 'uplot';
 import {customElement} from '../../decorator.js';
+import {paddedRange} from '../graph-mini/graph-shared.js';
 
 export enum ObcIndicatorGraphSize {
   small = 'small',
@@ -116,12 +117,16 @@ export class ObcIndicatorGraph extends LitElement {
     _scaleKey: string
   ): [number, number] {
     const {min: minY, max: maxY} = this.layout.y ?? {};
-    const range = maxY ?? initMax - (minY ?? initMin);
-    let min = minY ?? initMin - range * 0.1;
+    const [bottom, top] = paddedRange(initMin, initMax, minY, maxY);
     if (minY === undefined && this.layout.y?.showZeroLine !== false) {
-      min = Math.min(0, min);
+      return [Math.min(0, bottom), top];
     }
-    return [min, maxY ?? initMax + range * 0.1] as [number, number];
+    return [bottom, top];
+  }
+
+  /** An empty or flat series has no ratio; its mark rests on the baseline. */
+  private toPixels(ratio: number): number {
+    return Number.isFinite(ratio) ? ratio * this.chart.clientHeight : 0;
   }
 
   private get _effectiveSize() {
@@ -183,7 +188,7 @@ export class ObcIndicatorGraph extends LitElement {
     if (yRatio < 0 || yRatio > 1) {
       this.y = undefined;
     } else {
-      this.y = yRatio * this.chart.clientHeight;
+      this.y = this.toPixels(yRatio);
     }
     this.updateZeroLine();
   }
@@ -198,7 +203,7 @@ export class ObcIndicatorGraph extends LitElement {
       this.zeroLineY = undefined;
       return;
     }
-    this.zeroLineY = yRatio * this.chart.clientHeight;
+    this.zeroLineY = this.toPixels(yRatio);
   }
 
   override updated(changedProperties: PropertyValues) {

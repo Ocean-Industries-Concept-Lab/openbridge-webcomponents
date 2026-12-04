@@ -105,7 +105,7 @@ export class ObcAdviceMenuItem extends LitElement {
       >
         <obi-notification-advice-active
           slot="primary-icon"
-          style="color: var(--instrument-starboard-primary-color)"
+          style="color: var(--instrument-starboard-secondary-color)"
         ></obi-notification-advice-active>
         ${
           this.hasIcon

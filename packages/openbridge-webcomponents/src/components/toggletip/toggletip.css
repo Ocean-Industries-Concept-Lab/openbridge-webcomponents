@@ -222,11 +222,11 @@
 
 /* Eco-feedback variant */
 .eco-feedback .container {
-  background: var(--instrument-starboard-primary-color, #00805f);
+  background: var(--instrument-starboard-secondary-color, #00805f);
 }
 
 .eco-feedback .container-header {
-  background: var(--instrument-starboard-primary-color, #00805f);
+  background: var(--instrument-starboard-secondary-color, #00805f);
 }
 
 .eco-feedback .title {
@@ -239,12 +239,12 @@
 }
 
 .eco-feedback .content-container {
-  border: 2px solid var(--instrument-starboard-primary-color, #00805f);
+  border: 2px solid var(--instrument-starboard-secondary-color, #00805f);
   background-color: var(--container-background-color);
 }
 
 .eco-feedback .bottom-arrow {
-  border-color: var(--instrument-starboard-primary-color, #00805f) transparent
+  border-color: var(--instrument-starboard-secondary-color, #00805f) transparent
     transparent transparent;
 }
 

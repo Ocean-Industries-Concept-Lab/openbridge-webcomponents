@@ -7,6 +7,7 @@ import {
   ObcCheckboxItemState,
 } from './checkbox-item.js';
 import './checkbox-item.js';
+import type {AlertBadgeCounts} from '../../types.js';
 
 const statusVariants = [
   CheckboxStatus.unchecked,
@@ -18,6 +19,8 @@ type RowOptions = {
   hoverStyle: ObcCheckboxItemHoverStyle;
   label: string;
   description: string;
+  counter: string;
+  alerts?: AlertBadgeCounts;
   level: number;
   expandable: boolean;
   expanded: boolean;
@@ -37,6 +40,8 @@ const renderStatusGroup = (
             .disabled=${opts.disabled}
             .label=${opts.label}
             .description=${opts.description}
+            .counter=${opts.counter}
+            .alerts=${opts.alerts}
             .level=${opts.level}
             .expandable=${opts.expandable}
             .expanded=${opts.expanded}
@@ -90,6 +95,8 @@ const meta = {
       .hoverStyle=${args.hoverStyle}
       .label=${args.label}
       .description=${args.description}
+      .counter=${args.counter}
+      .alerts=${args.alerts}
       .level=${args.level}
       .expandable=${args.expandable}
       .expanded=${args.expanded}
@@ -114,6 +121,8 @@ const meta = {
         .hoverStyle=${args.hoverStyle}
         .label=${args.label}
         .description=${args.description}
+        .counter=${args.counter}
+        .alerts=${args.alerts}
         .level=${args.level}
         .expandable=${args.expandable}
         .expanded=${args.expanded}
@@ -148,6 +157,14 @@ const meta = {
       name: 'Description',
       control: {type: 'text'},
     },
+    counter: {
+      name: 'Counter',
+      control: {type: 'text'},
+    },
+    alerts: {
+      name: 'Alerts',
+      control: {type: 'object'},
+    },
     level: {
       name: 'Level',
       control: {type: 'number', min: 0, max: 4, step: 1},
@@ -173,6 +190,8 @@ const defaultArgs = {
   hoverStyle: ObcCheckboxItemHoverStyle.touchTarget,
   label: 'Label',
   description: '',
+  counter: '',
+  alerts: undefined,
   disabled: false,
   level: 0,
   expandable: false,
@@ -216,4 +235,67 @@ export const Level2: Story = {
 export const WithDescription: Story = {
   args: {...defaultArgs, description: 'Description'},
   render: (args) => renderVariantRows(args),
+};
+
+/** Figma's `has Alert badge` and `has Counter` together: the badge first, then the counter. */
+export const WithCounterAndAlertBadge: Story = {
+  args: {...defaultArgs, counter: '123', alerts: {countAlarm: 9}},
+  render: (args) => renderVariantRows(args),
+};
+
+const alertRows: {title: string; options: Partial<RowOptions>}[] = [
+  {title: 'Counter only', options: {counter: '123'}},
+  {
+    title: 'One badge per severity, most severe first',
+    options: {alerts: {countCaution: 3, countAlarm: 2, countWarning: 1}},
+  },
+  {
+    title: 'Combined: the total, in the most severe colour',
+    options: {
+      alerts: {combine: true, countCaution: 3, countAlarm: 2, countWarning: 1},
+    },
+  },
+  {
+    title: 'Collapsed parent: the total of the rows beneath it',
+    options: {
+      level: 1,
+      expandable: true,
+      expanded: false,
+      counter: '123',
+      alerts: {combine: true, countAlarm: 2},
+    },
+  },
+  {
+    title: 'Long label: it shortens, the badges and the counter stay whole',
+    options: {
+      label: 'A label too long for the width of its row',
+      counter: '1 234',
+      alerts: {countAlarm: 12, countWarning: 3},
+    },
+  },
+];
+
+export const AlertBadges: Story = {
+  args: defaultArgs,
+  render: (args) => html`
+    <div style="display:flex; flex-direction:column; gap:20px; width:100%;">
+      ${alertRows.map(
+        ({title, options}) => html`
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="font-weight:600;">${title}</div>
+            <obc-checkbox-item
+              style="width:320px;"
+              .label=${options.label ?? args.label}
+              .hoverStyle=${args.hoverStyle}
+              .counter=${options.counter ?? ''}
+              .alerts=${options.alerts}
+              .level=${options.level ?? 0}
+              .expandable=${options.expandable ?? false}
+              .expanded=${options.expanded ?? false}
+            ></obc-checkbox-item>
+          </div>
+        `
+      )}
+    </div>
+  `,
 };

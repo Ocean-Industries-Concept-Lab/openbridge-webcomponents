@@ -100,8 +100,8 @@ export enum HeadingPriorityElement {
  * ></obc-heading>
  * ```
  *
- * @ignition-base-height: 512px
- * @ignition-base-width: 512px
+ * @base-width: 384px
+ * @base-height: 384px
  *
  * @availableWhen newHeadingSetpoint headingSetpoint!=null
  * @availableWhen atHeadingSetpoint headingSetpoint!=null && autoAtHeadingSetpoint==false

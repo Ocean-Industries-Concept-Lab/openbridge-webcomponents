@@ -71,6 +71,9 @@ export enum HydraulicValve43Type {
  * Left out: `Home` and `End`; and the arrow keys request a position rather
  * than move the checked state, which the host confirms.
  *
+ * @base-width: 240px
+ * @base-height: 48px
+ *
  * @property type - Center-position symbol variant.
  * @property ariaLabel - Accessible name for the control.
  * @fires {CustomEvent<PositionSelectedDetail>} position-selected - Fired when the user requests a position (click or arrow key).
