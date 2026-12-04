@@ -1,6 +1,9 @@
 import type {Meta, StoryObj} from '@storybook/web-components-vite';
 import {html} from 'lit';
-import {ObcKeyboardNumericType} from './keyboard-numeric.js';
+import {
+  ObcKeyboardNumericType,
+  type ObcKeyboardNumericValueEvent,
+} from './keyboard-numeric.js';
 import {ObcNumberInputFieldTextAlign} from '../number-input-field/number-input-field.js';
 import './keyboard-numeric.js';
 import '../../icons/icon-placeholder.js';
@@ -17,6 +20,8 @@ type ObcKeyboardNumericArgs = {
   hasLeadingIcon: boolean;
   unit: string;
   inputFieldTextAlign: ObcNumberInputFieldTextAlign;
+  placeholder?: string;
+  decimalSeparator?: string;
 };
 
 const meta: Meta<ObcKeyboardNumericArgs> = {
@@ -46,6 +51,8 @@ A numeric keyboard for input fields with calculation capabilities.
 - \`unit\`: Unit text displayed after the value
 - \`helperText\`: Helper text displayed below the input
 - \`validationPattern\`: Regex pattern for input validation (applies to keyboard and direct input)
+- \`placeholder\`: Text shown while the field is empty; \`""\` shows none
+- \`decimalSeparator\`: "," or "." - the character the decimal key types; unset follows the browser locale
         `,
       },
     },
@@ -132,6 +139,17 @@ A numeric keyboard for input fields with calculation capabilities.
         defaultValue: {summary: 'Right'},
       },
     },
+    placeholder: {
+      control: 'text',
+      description:
+        'Text shown while the field is empty; unset shows 00,0 or 00.0, "" shows none',
+    },
+    decimalSeparator: {
+      control: 'select',
+      options: [',', '.'],
+      description:
+        'Character the decimal key types; unset follows the browser locale',
+    },
   },
   args: {
     type: ObcKeyboardNumericType.Floating,
@@ -145,6 +163,7 @@ A numeric keyboard for input fields with calculation capabilities.
     hasLeadingIcon: false,
     unit: '',
     inputFieldTextAlign: ObcNumberInputFieldTextAlign.Right,
+    decimalSeparator: ',',
   },
 } satisfies Meta<ObcKeyboardNumericArgs>;
 
@@ -164,10 +183,12 @@ const renderKeyboard = (args: ObcKeyboardNumericArgs) => html`
     .hasLeadingIcon=${args.hasLeadingIcon}
     .unit=${args.unit}
     .inputFieldTextAlign=${args.inputFieldTextAlign}
-    @value-change=${(e: CustomEvent) =>
-      console.log('value-change:', e.detail.value)}
-    @done-click=${(e: CustomEvent) => {
-      console.log('done-click:', e.detail.value);
+    .placeholder=${args.placeholder}
+    .decimalSeparator=${args.decimalSeparator}
+    @value-change=${(e: ObcKeyboardNumericValueEvent) =>
+      console.log('value-change:', e.detail.value, e.detail.numericValue)}
+    @done-click=${(e: ObcKeyboardNumericValueEvent) => {
+      console.log('done-click:', e.detail.value, e.detail.numericValue);
       const keyboard = e.target as HTMLElement & {value: string};
       keyboard.value = e.detail.value;
     }}
@@ -320,6 +341,41 @@ export const WithInitialValue: Story = {
     docs: {
       description: {
         story: 'Keyboard initialized with a value.',
+      },
+    },
+  },
+  render: renderKeyboard,
+};
+
+export const CustomPlaceholder: Story = {
+  args: {
+    label: 'Whole number',
+    hasCalculation: false,
+    placeholder: '0',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A placeholder that suits the value: `0` for a whole number. `placeholder=""` shows none.',
+      },
+    },
+  },
+  render: renderKeyboard,
+};
+
+export const DecimalPoint: Story = {
+  args: {
+    label: 'Engine Temperature',
+    value: '85.5',
+    unit: '°C',
+    decimalSeparator: '.',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The decimal key types a point. Left unset, `decimalSeparator` follows the browser locale, and the default placeholder follows the key.',
       },
     },
   },

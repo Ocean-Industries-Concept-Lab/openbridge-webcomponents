@@ -19,7 +19,10 @@ import {
   ObcNumberInputFieldSize,
   ObcNumberInputFieldInputEvent,
 } from '../number-input-field/number-input-field.js';
-import {parseNumberInput} from '../number-input-field/number-input-format.js';
+import {
+  getLocaleNumberSeparators,
+  parseNumberInput,
+} from '../number-input-field/number-input-format.js';
 
 export enum ObcKeyboardNumericType {
   Floating = 'floating',
@@ -31,19 +34,32 @@ export enum ObcKeyboardNumericContent {
   Symbols = 'symbols',
 }
 
+/**
+ * Event fired when the value changes or DONE is pressed: the text as typed,
+ * and the number it reads as (`NaN` when empty or an unfinished expression).
+ * @event
+ */
+export type ObcKeyboardNumericValueEvent = CustomEvent<{
+  value: string;
+  numericValue: number;
+}>;
+
+// Stands in for the decimal key, which types the active separator.
+const DECIMAL_KEY = 'decimal';
+
 // Key layouts
 const NUMBER_KEYS = [
   ['1', '2', '3'],
   ['4', '5', '6'],
   ['7', '8', '9'],
-  ['–', '0', ','],
+  ['–', '0', DECIMAL_KEY],
 ];
 
 const SYMBOL_KEYS = [
   ['!', '@', '#'],
   ['$', '%', '&'],
   ['(', ')', '/'],
-  ['–', '0', ','],
+  ['–', '0', DECIMAL_KEY],
 ];
 
 // All allowed characters for validation
@@ -86,6 +102,18 @@ const ALLOWED_CHARS_PATTERN = `^[${ALLOWED_CHARS.map((c) =>
 /**
  * `<obc-keyboard-numeric>` – An on-screen numeric keyboard with optional calculation and symbol modes.
  *
+ * The field shows the value exactly as typed: leading zeros, the decimal
+ * separator and no digit grouping. `value-change` and `done-click` carry the
+ * text and the number it reads as.
+ *
+ * ## Usage Guidelines
+ *
+ * - For a code such as a PIN or an option code, set `placeholder=""`,
+ *   `inputFieldTextAlign="center"` and an anchored `validationPattern`
+ *   such as `^[0-9]*$`.
+ * - For whole numbers, set `placeholder="0"`.
+ * - DONE and `=` calculate an expression; a plain number stays as typed.
+ *
  * @property hasTitleBar - Shows the top bar with label and close button (only applicable for floating type)
  * @availableWhen hasTitleBar type==Floating
  * @property label - Label displayed in the top bar
@@ -99,10 +127,12 @@ const ALLOWED_CHARS_PATTERN = `^[${ALLOWED_CHARS.map((c) =>
  * @property inputFieldTextAlign - Text alignment in input field
  * @property validationPattern - Optional regex pattern for validation (applies to both keyboard and direct input)
  * @property closeLabel - Accessible name of the close button; the icon carries none.
+ * @property placeholder - Text shown while the field is empty. Unset shows `00,0` or `00.0`, after the decimal separator; `""` shows none.
+ * @property decimalSeparator - Character the decimal key types, `,` or `.`. Unset follows the browser locale; any other value types `.`.
  * @slot leading-icon - Custom leading icon shown inside the input field (rendered when `hasLeadingIcon` is true).
  * @fires {CustomEvent<void>} close-click - Fired when the close button (or Escape) dismisses the keyboard.
- * @fires {CustomEvent<{value: string}>} value-change - Fired whenever the current value changes.
- * @fires {CustomEvent<{value: string}>} done-click - Fired when the DONE button (or Enter) is pressed.
+ * @fires {ObcKeyboardNumericValueEvent} value-change - Fired whenever the value changes, with the text as typed and `numericValue`, the number it reads as (`NaN` when empty or an unfinished expression).
+ * @fires {ObcKeyboardNumericValueEvent} done-click - Fired when the DONE button (or Enter) is pressed, after an expression is calculated.
  * @beta
  */
 @customElement('obc-keyboard-numeric')
@@ -133,8 +163,18 @@ export class ObcKeyboardNumeric extends LitElement {
 
   @property({type: String}) validationPattern = '';
 
+  @property({type: String}) placeholder?: string;
+
+  @property({type: String}) decimalSeparator?: string;
+
   @state() private content: ObcKeyboardNumericContent =
     ObcKeyboardNumericContent.Numbers;
+
+  private get activeDecimalSeparator(): string {
+    const separator =
+      this.decimalSeparator ?? getLocaleNumberSeparators().decimalSeparator;
+    return separator === ',' ? ',' : '.';
+  }
 
   private get effectiveValidationPattern(): string {
     if (!this.validationPattern) {
@@ -205,14 +245,17 @@ export class ObcKeyboardNumeric extends LitElement {
   }
 
   private evaluateExpression() {
-    if (!this.value) return;
+    // A plain number stays as typed; evaluating it would read 0042 as octal.
+    if (!/[+\-–×÷*/]/.test(this.value.slice(1))) return;
 
     try {
       const expression = this.value
         .replace(/×/g, '*')
         .replace(/÷/g, '/')
         .replace(/–/g, '-')
-        .replace(/,/g, '.');
+        .replace(/,/g, '.')
+        // Leading zeros would make 010 an octal 8.
+        .replace(/(^|[^\d.])0+(?=\d)/g, '$1');
 
       if (!/^[\d+\-*/().]+$/.test(expression)) {
         return;
@@ -222,7 +265,7 @@ export class ObcKeyboardNumeric extends LitElement {
 
       if (typeof result === 'number' && isFinite(result)) {
         const rounded = Math.round(result * 1000000) / 1000000;
-        this.value = String(rounded).replace('.', ',');
+        this.value = String(rounded).replace('.', this.activeDecimalSeparator);
         this.dispatchValueChange();
       }
     } catch {
@@ -253,7 +296,7 @@ export class ObcKeyboardNumeric extends LitElement {
     this.evaluateExpression();
     this.dispatchEvent(
       new CustomEvent('done-click', {
-        detail: {value: this.value},
+        detail: this.valueDetail(),
         bubbles: true,
         composed: true,
       })
@@ -263,11 +306,15 @@ export class ObcKeyboardNumeric extends LitElement {
   private dispatchValueChange() {
     this.dispatchEvent(
       new CustomEvent('value-change', {
-        detail: {value: this.value},
+        detail: this.valueDetail(),
         bubbles: true,
         composed: true,
       })
     );
+  }
+
+  private valueDetail(): ObcKeyboardNumericValueEvent['detail'] {
+    return {value: this.value, numericValue: parseNumberInput(this.value)};
   }
 
   private handleInput(e: ObcNumberInputFieldInputEvent) {
@@ -342,23 +389,25 @@ export class ObcKeyboardNumeric extends LitElement {
       this.content === ObcKeyboardNumericContent.Numbers
         ? NUMBER_KEYS
         : SYMBOL_KEYS;
+    const decimalSeparator = this.activeDecimalSeparator;
 
     return html`
       <div class="keys-container">
         ${keys.map(
           (row) => html`
             <div class="row">
-              ${row.map(
-                (key) => html`
+              ${row.map((key) => {
+                const label = key === DECIMAL_KEY ? decimalSeparator : key;
+                return html`
                   <obc-button
                     class="key-button"
                     variant="normal"
-                    @click=${() => this.handleKeyPress(key)}
+                    @click=${() => this.handleKeyPress(label)}
                   >
-                    ${key}
+                    ${label}
                   </obc-button>
-                `
-              )}
+                `;
+              })}
             </div>
           `
         )}
@@ -378,7 +427,7 @@ export class ObcKeyboardNumeric extends LitElement {
         .helperText=${this.helperText}
         .validationPattern=${this.effectiveValidationPattern}
         ?hasLeadingIcon=${this.hasLeadingIcon}
-        placeholder="00.0"
+        .placeholder=${this.placeholder ?? `00${this.activeDecimalSeparator}0`}
         @input=${this.handleInput}
         @keydown=${this.handleInputKeydown}
       >

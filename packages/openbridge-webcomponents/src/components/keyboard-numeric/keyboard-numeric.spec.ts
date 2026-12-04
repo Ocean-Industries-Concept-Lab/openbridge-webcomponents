@@ -1,0 +1,212 @@
+import {describe, expect, it} from 'vitest';
+import {render} from 'vitest-browser-lit';
+import {userEvent} from '@vitest/browser/context';
+import {html} from 'lit';
+import '../../main.css';
+import './keyboard-numeric.js';
+import type {
+  ObcKeyboardNumeric,
+  ObcKeyboardNumericValueEvent,
+} from './keyboard-numeric.js';
+import type {ObcNumberInputField} from '../number-input-field/number-input-field.js';
+import {getLocaleNumberSeparators} from '../number-input-field/number-input-format.js';
+
+type Detail = ObcKeyboardNumericValueEvent['detail'];
+
+interface SetupProps {
+  value?: string;
+  decimalSeparator?: string;
+  placeholder?: string;
+  hasCalculation?: boolean;
+}
+
+/** Renders a keyboard with the `,` key unless a separator is given. */
+async function setup(props: SetupProps = {}) {
+  const changes: Detail[] = [];
+  const dones: Detail[] = [];
+  const decimalSeparator =
+    'decimalSeparator' in props ? props.decimalSeparator : ',';
+  const screen = render(
+    html`<obc-keyboard-numeric
+      .value=${props.value ?? ''}
+      .decimalSeparator=${decimalSeparator}
+      .placeholder=${props.placeholder}
+      ?hasCalculation=${props.hasCalculation ?? false}
+      @value-change=${(e: ObcKeyboardNumericValueEvent) =>
+        changes.push(e.detail)}
+      @done-click=${(e: ObcKeyboardNumericValueEvent) => dones.push(e.detail)}
+    ></obc-keyboard-numeric>`
+  );
+  const el = screen.container.querySelector(
+    'obc-keyboard-numeric'
+  ) as ObcKeyboardNumeric;
+  await settle(el);
+  return {el, changes, dones};
+}
+
+function field(el: ObcKeyboardNumeric): ObcNumberInputField {
+  return el.shadowRoot!.querySelector('obc-number-input-field')!;
+}
+
+function input(el: ObcKeyboardNumeric): HTMLInputElement {
+  return field(el).shadowRoot!.querySelector('input')!;
+}
+
+async function settle(el: ObcKeyboardNumeric) {
+  await el.updateComplete;
+  await field(el).updateComplete;
+}
+
+const OPERATOR_NAMES: Record<string, string> = {
+  '+': 'Plus',
+  '=': 'Equals',
+};
+
+/** Clicks the keys whose labels are given, in order, as a pointer would. */
+async function tap(el: ObcKeyboardNumeric, ...labels: string[]) {
+  for (const label of labels) {
+    const target =
+      label in OPERATOR_NAMES
+        ? el.shadowRoot!.querySelector(
+            `obc-icon-button[aria-label="${OPERATOR_NAMES[label]}"]`
+          )
+        : Array.from(el.shadowRoot!.querySelectorAll('obc-button')).find(
+            (button) => button.textContent?.trim() === label
+          );
+    if (!target) throw new Error(`No key labelled ${label}`);
+    await userEvent.click(target as HTMLElement);
+    await settle(el);
+  }
+}
+
+function last<T>(items: T[]): T | undefined {
+  return items[items.length - 1];
+}
+
+function decimalKey(el: ObcKeyboardNumeric): string {
+  const keys = el.shadowRoot!.querySelectorAll('.key-button');
+  return keys[keys.length - 1].textContent!.trim();
+}
+
+describe('obc-keyboard-numeric', () => {
+  it('shows the keys as typed', async () => {
+    const {el} = await setup();
+    await tap(el, '0', '0', '4', '2');
+    expect(input(el).value).toBe('0042');
+
+    await tap(el, 'CLEAR');
+    const steps: string[] = [];
+    for (const label of ['1', ',', '5', '0']) {
+      await tap(el, label);
+      steps.push(input(el).value);
+    }
+    expect(steps).toEqual(['1', '1,', '1,5', '1,50']);
+
+    await tap(el, 'CLEAR', '1', '3', '2', '0', '3', '9', '3', '0');
+    expect(input(el).value).toBe('13203930');
+  });
+
+  it('keeps the typed text across focus and blur', async () => {
+    const {el} = await setup();
+    await tap(el, '1', ',', '5');
+    input(el).focus();
+    await settle(el);
+    expect(input(el).value).toBe('1,5');
+
+    input(el).blur();
+    await settle(el);
+    expect(input(el).value).toBe('1,5');
+  });
+
+  it('appends keys to typed text and empties on CLEAR', async () => {
+    const {el} = await setup();
+    input(el).focus();
+    await userEvent.keyboard('12');
+    await settle(el);
+    await tap(el, '3');
+    expect(input(el).value).toBe('123');
+
+    await tap(el, 'CLEAR');
+    expect(input(el).value).toBe('');
+  });
+
+  it('shows a value given with the other separator as is', async () => {
+    const {el, changes, dones} = await setup({value: '85.5'});
+    expect(input(el).value).toBe('85.5');
+
+    await tap(el, ',');
+    expect(input(el).value).toBe('85.5');
+    expect(changes).toEqual([]);
+
+    await tap(el, 'DONE');
+    expect(last(dones)).toEqual({value: '85.5', numericValue: 85.5});
+  });
+
+  it('reports numericValue', async () => {
+    const {el, changes, dones} = await setup();
+    await tap(el, '1', '2', ',', '5');
+    expect(last(changes)).toEqual({value: '12,5', numericValue: 12.5});
+    await tap(el, 'DONE');
+    expect(last(dones)).toEqual({value: '12,5', numericValue: 12.5});
+
+    await tap(el, 'CLEAR');
+    expect(last(changes)).toEqual({value: '', numericValue: NaN});
+    await tap(el, '–', '3');
+    expect(last(changes)).toEqual({value: '–3', numericValue: -3});
+
+    await tap(el, 'CLEAR');
+    el.hasCalculation = true;
+    await settle(el);
+    await tap(el, '1', '2', '+', '3');
+    expect(last(changes)).toEqual({value: '12+3', numericValue: NaN});
+    await tap(el, 'DONE');
+    expect(last(dones)).toEqual({value: '15', numericValue: 15});
+  });
+
+  it('keeps a plain number as typed on DONE', async () => {
+    const {el, dones} = await setup();
+    await tap(el, '0', '0', '4', '2', 'DONE');
+    expect(last(dones)).toEqual({value: '0042', numericValue: 42});
+    expect(input(el).value).toBe('0042');
+  });
+
+  it('reads leading zeros in an expression as decimal', async () => {
+    const {el, dones} = await setup({hasCalculation: true});
+    await tap(el, '0', '1', '0', '+', '1', 'DONE');
+    expect(last(dones)).toEqual({value: '11', numericValue: 11});
+  });
+
+  it('types the decimal separator it is given', async () => {
+    const {el} = await setup({decimalSeparator: '.', hasCalculation: true});
+    expect(decimalKey(el)).toBe('.');
+    expect(input(el).placeholder).toBe('00.0');
+    await tap(el, '1', '.', '5');
+    expect(input(el).value).toBe('1.5');
+    await tap(el, '+', '1', '=');
+    expect(input(el).value).toBe('2.5');
+
+    el.decimalSeparator = ',';
+    await settle(el);
+    expect(decimalKey(el)).toBe(',');
+    expect(input(el).placeholder).toBe('00,0');
+
+    el.decimalSeparator = 'x';
+    await settle(el);
+    expect(decimalKey(el)).toBe('.');
+  });
+
+  it('follows the browser locale when unset', async () => {
+    const {el} = await setup({decimalSeparator: undefined});
+    const locale = getLocaleNumberSeparators().decimalSeparator;
+    expect(decimalKey(el)).toBe(locale === ',' ? ',' : '.');
+  });
+
+  it('shows the placeholder it is given', async () => {
+    const {el} = await setup({placeholder: '0'});
+    expect(input(el).placeholder).toBe('0');
+
+    el.placeholder = '';
+    await settle(el);
+    expect(input(el).placeholder).toBe('');
+  });
+});
