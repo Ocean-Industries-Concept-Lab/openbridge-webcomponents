@@ -649,6 +649,61 @@ describe('obc-number-input-field', () => {
     });
   });
 
+  describe('displayOverride', () => {
+    beforeEach(async () => {
+      el.decimalSeparator = '.';
+      el.groupSeparator = ',';
+      await el.updateComplete;
+    });
+
+    it('shows the override through a value change, focus and blur', async () => {
+      el.value = 42;
+      el.displayOverride = '0042';
+      await el.updateComplete;
+      expect(input.value).toBe('0042');
+
+      el.value = 7;
+      await el.updateComplete;
+      expect(input.value).toBe('0042');
+
+      input.focus();
+      await el.updateComplete;
+      expect(input.value).toBe('0042');
+
+      input.blur();
+      await el.updateComplete;
+      expect(input.value).toBe('0042');
+    });
+
+    it('hands the display back to the value when cleared', async () => {
+      el.value = 1234.5;
+      el.displayOverride = '1234,50';
+      await el.updateComplete;
+      expect(input.value).toBe('1234,50');
+
+      el.displayOverride = '';
+      await el.updateComplete;
+      expect(input.value).toBe('1,234.5');
+    });
+
+    it('empties when value and override are cleared during an edit', async () => {
+      el.value = 4;
+      el.displayOverride = '4';
+      await el.updateComplete;
+      input.focus();
+      input.setSelectionRange(1, 1);
+      await userEvent.keyboard('5');
+      el.displayOverride = '45';
+      await el.updateComplete;
+      expect(input.value).toBe('45');
+
+      el.value = NaN;
+      el.displayOverride = '';
+      await el.updateComplete;
+      expect(input.value).toBe('');
+    });
+  });
+
   describe('focus and input mode', () => {
     it('focus() focuses the inner control', () => {
       el.focus();

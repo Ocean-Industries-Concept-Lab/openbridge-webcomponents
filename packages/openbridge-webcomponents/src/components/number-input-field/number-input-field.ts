@@ -56,8 +56,7 @@ export enum ObcNumberInputFieldPlacement {
  * @availableWhen hasHelperIcon helperText!='' || (error==true && errorText!='')
  * @availableWhen helperPlacement helperText!='' || (error==true && errorText!='')
  * @property squared - Internal property for squared corners, used when input is used in stepper-box
- * @property displayOverride - Optional display text override for controlled consumers (e.g. keyboard-numeric)
- *   that manage formatted strings while the committed value may be NaN.
+ * @property displayOverride - Text shown instead of the formatted value, for a consumer that owns the string (the numeric keyboard). The field never clears it; set '' to show the value again.
  * @property validationPattern - Optional regex pattern. When set, any keystroke or paste whose resulting
  *   value does not match this pattern is blocked at the `beforeinput` stage.
  *   When unset, a permissive numeric filter (digits, sign, active separators,
@@ -154,11 +153,18 @@ export class ObcNumberInputField extends LitElement {
     return formatNumberForDisplay(value, this.getFormatOptions());
   }
 
+  /** The value as the field shows it now: ungrouped while it is being edited. */
+  private formatForState(): string {
+    const formatted = this.formatValueForDisplay(this.value);
+    return this.hasFocus
+      ? removeGroupingFromDisplay(formatted, this.getFormatOptions())
+      : formatted;
+  }
+
   private onInput(e: Event) {
     e.stopPropagation();
     const raw = (e.target as HTMLInputElement).value;
     this.displayText = raw;
-    this.displayOverride = '';
     const parsed = parseNumberInput(raw);
     this.value = parsed;
     this.previousDisplayText = raw;
@@ -204,11 +210,12 @@ export class ObcNumberInputField extends LitElement {
 
   private onFocus() {
     this.hasFocus = true;
-    // A read-only field has nothing to edit, so it keeps its formatted display
-    // instead of switching to the ungrouped editing representation.
-    if (this.readonly) return;
-    if (this.focusFromValueClick) {
-      this.focusFromValueClick = false;
+    const fromValueClick = this.focusFromValueClick;
+    this.focusFromValueClick = false;
+    // A read-only field has nothing to edit and a consumer's override is the
+    // text to show, so neither switches to the ungrouped editing display.
+    if (this.readonly || this.displayOverride) return;
+    if (fromValueClick) {
       requestAnimationFrame(() => void this.ungroupKeepingSelection());
       return;
     }
@@ -222,7 +229,7 @@ export class ObcNumberInputField extends LitElement {
    */
   private async ungroupKeepingSelection() {
     const input = this.inputElement;
-    if (!input || !this.hasFocus) return;
+    if (!input || !this.hasFocus || this.displayOverride) return;
     const grouped = input.value;
     const offsetWithoutGrouping = (offset: number | null) =>
       removeGroupingFromDisplay(
@@ -238,17 +245,15 @@ export class ObcNumberInputField extends LitElement {
   }
 
   private ungroupDisplay() {
-    const source = this.displayOverride || this.displayText;
     this.displayText = removeGroupingFromDisplay(
-      source,
+      this.displayText,
       this.getFormatOptions()
     );
-    this.displayOverride = '';
   }
 
   private onBlur() {
     this.hasFocus = false;
-    if (this.readonly) return;
+    if (this.readonly || this.displayOverride) return;
     this.commitDisplay();
     if (!valuesEqual(this.value, this.lastCommittedValue)) {
       this.lastCommittedValue = this.value;
@@ -261,7 +266,6 @@ export class ObcNumberInputField extends LitElement {
     if (trimmed === '') {
       this.value = NaN;
       this.displayText = '';
-      this.displayOverride = '';
       return;
     }
 
@@ -274,7 +278,6 @@ export class ObcNumberInputField extends LitElement {
     } else {
       this.value = NaN;
     }
-    this.displayOverride = '';
   }
 
   private dispatchInput() {
@@ -339,12 +342,16 @@ export class ObcNumberInputField extends LitElement {
     if (changedProperties.has('value') && this.shouldUpdateValue) {
       if (!this.hasFocus) {
         this.displayText = this.formatValueForDisplay(this.value);
-        this.displayOverride = '';
         this.lastCommittedValue = this.value;
       }
     } else if (formatPropsChanged && !this.hasFocus && this.shouldUpdateValue) {
       this.displayText = this.formatValueForDisplay(this.value);
-      this.displayOverride = '';
+    }
+
+    // The text under the override follows it, so clearing the override while
+    // editing shows the value and not the text the edit started from.
+    if (changedProperties.has('displayOverride')) {
+      this.displayText = this.displayOverride || this.formatForState();
     }
 
     if (
