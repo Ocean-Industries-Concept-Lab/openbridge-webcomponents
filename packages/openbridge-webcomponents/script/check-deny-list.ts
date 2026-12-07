@@ -124,6 +124,22 @@ export function commitMessageText(file: string): string {
 }
 
 /**
+ * The blob id of each path in the index, from `git ls-files --stage -z`.
+ * Asking `cat-file` by id keeps a path out of its revision syntax, where a
+ * newline or a leading `0:` would read as something else.
+ */
+export function indexBlobs(lsFiles: string): Map<string, string> {
+  const blobs = new Map<string, string>();
+  for (const entry of lsFiles.split('\0')) {
+    const tab = entry.indexOf('\t');
+    if (tab < 0) continue;
+    const [mode, id, stage] = entry.slice(0, tab).split(' ');
+    if (stage === '0' && mode !== '160000') blobs.set(entry.slice(tab + 1), id);
+  }
+  return blobs;
+}
+
+/**
  * The texts in `git cat-file --batch` output, by the path each was asked
  * for. A missing object or a blob with a NUL byte is left out.
  */
@@ -190,14 +206,16 @@ function stagedText(
   root: string,
   files: string[]
 ): (file: string) => string | undefined {
-  const texts = files.length
+  const blobs = indexBlobs(git(root, 'ls-files', '--stage', '-z'));
+  const asked = files.filter((file) => blobs.has(file));
+  const texts = asked.length
     ? batchTexts(
         execFileSync('git', ['cat-file', '--batch'], {
           cwd: root,
-          input: files.map((file) => `:${file}\n`).join(''),
+          input: asked.map((file) => `${blobs.get(file)}\n`).join(''),
           maxBuffer: 1024 * 1024 * 1024,
         }),
-        files
+        asked
       )
     : new Map<string, string>();
   return (file) => texts.get(file);

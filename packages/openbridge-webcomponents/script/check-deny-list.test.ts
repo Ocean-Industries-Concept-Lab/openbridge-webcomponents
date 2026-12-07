@@ -6,6 +6,7 @@ import {
   denyList,
   denyListHits,
   digestEntry,
+  indexBlobs,
   redactPath,
   words,
 } from './check-deny-list';
@@ -100,6 +101,22 @@ describe('batchTexts', () => {
     ]).toEqual([
       ['a.md', 'forbidden'],
       ['c.md', 'ok'],
+    ]);
+  });
+});
+
+describe('indexBlobs', () => {
+  it('keys stage-0 blobs by the exact path, newlines and colons included', () => {
+    const lsFiles = [
+      '100644 a1 0\t0:notes.md',
+      '100644 b2 0\ttwo\nlines.md',
+      '100644 c3 2\tconflicted.md',
+      '160000 d4 0\tsubmodule',
+      '',
+    ].join('\0');
+    expect([...indexBlobs(lsFiles)]).toEqual([
+      ['0:notes.md', 'a1'],
+      ['two\nlines.md', 'b2'],
     ]);
   });
 });
