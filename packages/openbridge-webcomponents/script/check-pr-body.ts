@@ -35,6 +35,7 @@
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {DENY_LIST, denyListHits, type DenyList} from './check-deny-list.ts';
 
 /** Every `## ` heading of the PR template, without its parenthetical. */
@@ -356,8 +357,7 @@ function main() {
 
 if (
   process.argv[1] &&
-  path.resolve(process.argv[1]) ===
-    path.resolve(new URL(import.meta.url).pathname)
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   main();
 }

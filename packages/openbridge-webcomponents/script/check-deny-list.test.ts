@@ -1,10 +1,12 @@
 import {describe, expect, it} from 'vitest';
 import {
+  batchTexts,
   commitMessageText,
   DENY_LIST,
   denyList,
   denyListHits,
   digestEntry,
+  redactPath,
   words,
 } from './check-deny-list';
 
@@ -44,6 +46,10 @@ describe('denyListHits', () => {
     expect(denyListHits('one closed\nproduct', list)).toEqual([1]);
   });
 
+  it('finds a name in mixed case, which splits into many words', () => {
+    expect(denyListHits('cLoSeDpRoDuCt and fOrBiDdEn', list)).toEqual([1]);
+  });
+
   it('leaves a longer word that contains a name alone', () => {
     expect(denyListHits('unforbidden closedproducts', list)).toEqual([]);
   });
@@ -69,6 +75,31 @@ describe('commitMessageText', () => {
     expect(denyListHits(commitMessageText(file), list)).toEqual([]);
     expect(denyListHits(commitMessageText('fix: forbidden'), list)).toEqual([
       1,
+    ]);
+  });
+});
+
+describe('redactPath', () => {
+  it('hides the segment that carries a name', () => {
+    expect(redactPath('docs/forbidden-notes/a.md', list)).toBe('docs/…/a.md');
+    expect(redactPath('src/a.ts', list)).toBe('src/a.ts');
+  });
+
+  it('hides the whole path when a name runs across segments', () => {
+    expect(redactPath('src/closed/product.ts', list)).toBe('…');
+  });
+});
+
+describe('batchTexts', () => {
+  it('reads each blob by the path it was asked for', () => {
+    const out = Buffer.from(
+      'a1 blob 9\nforbidden\n:gone.txt missing\nb2 blob 3\nb\0c\nc3 blob 2\nok\n'
+    );
+    expect([
+      ...batchTexts(out, ['a.md', 'gone.txt', 'bin.dat', 'c.md']),
+    ]).toEqual([
+      ['a.md', 'forbidden'],
+      ['c.md', 'ok'],
     ]);
   });
 });

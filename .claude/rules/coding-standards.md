@@ -143,7 +143,7 @@ list does not spell out what it guards, and fails on any of them:
 | Where                                          | Checked by                                   |
 | ---------------------------------------------- | -------------------------------------------- |
 | every tracked file, its path and its text      | `npm run lint:deny-list`, `build.yml`'s lint |
-| the staged files and the branch name           | `.husky/pre-commit`                          |
+| the staged content and the branch name         | `.husky/pre-commit`                          |
 | a commit message                               | `.husky/commit-msg`                          |
 | the PR title, body, branch and commit messages | `check-pr-body.ts`, in `pr-body.yml`         |
 | the squash message auto-merge is armed with    | the same, on `auto_merge_enabled`            |
@@ -151,11 +151,12 @@ list does not spell out what it guards, and fails on any of them:
 A squash message typed into the merge button gets no check: run it through
 `node script/check-deny-list.ts --message <file>` before merging.
 
-It splits a text into words, camelCase included, and joins up to three
-neighbouring words lower-case without separators, so neither case, a hyphen,
-a space nor a line break gets a name past it. A hit is reworded, whatever the
-word means in that line: there is no allow-list and no suppression. The
-check prints where a name is, never the text, because a CI log is public.
+It splits a text into words, with and without the camelCase split, and joins
+up to three neighbouring words lower-case without separators, so neither
+case, a hyphen, a space nor a line break gets a name past it. A hit is
+reworded, whatever the word means in that line: there is no allow-list and no
+suppression. The check prints where a name is, never the text, and shows the
+part of a path that carries one as `…`, because a CI log is public.
 
 `node script/check-deny-list.ts --digest '<name>'` prints the entry for a new
 name. The name itself goes nowhere in the repository, the PR that adds the

@@ -6,25 +6,27 @@
  * The list keeps each name as a SHA-256 digest, so the check does not spell
  * out what it guards. A text is split into words, camelCase included, and up
  * to three neighbouring words are joined lower-case without separators before
- * they are compared: `Some-Name`, `someName` and `some name` all match the
- * entry for `somename`. A hit is reworded, never exempted: there is no
- * allow-list.
+ * they are compared: `Some-Name`, `someName`, `sOmEnAmE` and `some name` all
+ * match the entry for `somename`. A hit is reworded, never exempted: there is
+ * no allow-list.
  *
  * ```bash
  * node script/check-deny-list.ts                    # every tracked file, path and text
- * node script/check-deny-list.ts --staged           # the staged files and the branch name
+ * node script/check-deny-list.ts --staged           # the staged content and the branch name
  * node script/check-deny-list.ts --message <file>   # a commit message
  * node script/check-deny-list.ts --digest '<name>'  # the entry for a new name
  * ```
  *
  * It needs no dependencies, so the commit hooks and `check-pr-body.ts` run it
- * with plain Node. It prints where a name is, never the text around it: a CI
- * log is as public as the repository.
+ * with plain Node. It prints where a name is, never the text around it, and
+ * hides the part of a path that carries one: a CI log is as public as the
+ * repository.
  */
 import {execFileSync} from 'node:child_process';
 import {hash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 
 /**
  * Each name as `[length, sha256]` of its joined lower-case words. The length
@@ -57,14 +59,10 @@ export function denyList(
 
 export const DENY_LIST = denyList(ENTRIES);
 
-/** The words of a text, lower-case, with camelCase split. */
-export function words(text: string): string[] {
-  return (
-    text
-      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-      .toLowerCase()
-      .match(/[a-z0-9]+/g) ?? []
-  );
+/** The words of a text, lower-case; `camelCase` also splits `someName` in two. */
+export function words(text: string, camelCase = true): string[] {
+  const spaced = camelCase ? text.replace(/([a-z0-9])([A-Z])/g, '$1 $2') : text;
+  return spaced.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 }
 
 /** The list entry for a name. */
@@ -75,36 +73,77 @@ export function digestEntry(name: string): [number, string] {
 
 /**
  * The 1-based lines a listed name starts on. Words are joined across line
- * breaks, so a name wrapped onto the next line still matches.
+ * breaks, so a name wrapped onto the next line still matches. The text is
+ * read with and without the camelCase split: mixed case such as `sOmEnAmE`
+ * splits into more words than a join spans.
  */
 export function denyListHits(
   text: string,
   list: DenyList = DENY_LIST
 ): number[] {
-  const tokens: {word: string; line: number}[] = [];
-  text.split('\n').forEach((line, index) => {
-    for (const word of words(line)) tokens.push({word, line: index + 1});
-  });
   const hits = new Set<number>();
-  for (let i = 0; i < tokens.length; i++) {
-    let joined = '';
-    for (let k = i; k < Math.min(i + MAX_WORDS, tokens.length); k++) {
-      joined += tokens[k].word;
-      if (joined.length > list.longest) break;
-      if (
-        list.lengths.has(joined.length) &&
-        list.digests.has(hash('sha256', joined))
-      ) {
-        hits.add(tokens[i].line);
+  for (const camelCase of [true, false]) {
+    const tokens: {word: string; line: number}[] = [];
+    text.split('\n').forEach((line, index) => {
+      for (const word of words(line, camelCase)) {
+        tokens.push({word, line: index + 1});
+      }
+    });
+    for (let i = 0; i < tokens.length; i++) {
+      let joined = '';
+      for (let k = i; k < Math.min(i + MAX_WORDS, tokens.length); k++) {
+        joined += tokens[k].word;
+        if (joined.length > list.longest) break;
+        if (
+          list.lengths.has(joined.length) &&
+          list.digests.has(hash('sha256', joined))
+        ) {
+          hits.add(tokens[i].line);
+        }
       }
     }
   }
   return [...hits].sort((a, b) => a - b);
 }
 
+/**
+ * A path as the check prints it: a segment that carries a listed name becomes
+ * `…`, and so does the whole path when a name runs across segments.
+ */
+export function redactPath(file: string, list: DenyList = DENY_LIST): string {
+  const shown = file
+    .split('/')
+    .map((segment) => (denyListHits(segment, list).length ? '…' : segment))
+    .join('/');
+  return denyListHits(shown, list).length ? '…' : shown;
+}
+
 /** A commit message without the diff `git commit -v` adds below it. */
 export function commitMessageText(file: string): string {
   return file.split(/^# -+ >8 -+$/m)[0];
+}
+
+/**
+ * The texts in `git cat-file --batch` output, by the path each was asked
+ * for. A missing object or a blob with a NUL byte is left out.
+ */
+export function batchTexts(out: Buffer, files: string[]): Map<string, string> {
+  const texts = new Map<string, string>();
+  let at = 0;
+  for (const file of files) {
+    const end = out.indexOf(0x0a, at);
+    if (end < 0) break;
+    const header = out.toString('utf8', at, end);
+    at = end + 1;
+    if (/ (missing|ambiguous)$/.test(header)) continue;
+    const [, type, size] = header.split(' ');
+    const blob = out.subarray(at, at + Number(size));
+    at += Number(size) + 1;
+    if (type === 'blob' && !blob.includes(0)) {
+      texts.set(file, blob.toString('utf8'));
+    }
+  }
+  return texts;
 }
 
 const BINARY =
@@ -118,23 +157,50 @@ function git(cwd: string, ...args: string[]): string {
   });
 }
 
-/** `path` for a file named with a listed name, `path:line` for a hit inside. */
-function scanFiles(root: string, files: string[]): string[] {
+/** `path (in the path)` for a name in a path, `path:line` for one in a text. */
+function scanFiles(
+  files: string[],
+  read: (file: string) => string | undefined
+): string[] {
   const found: string[] = [];
   for (const file of files) {
-    if (denyListHits(file).length) found.push(file);
+    const shown = redactPath(file);
+    if (shown !== file) found.push(`${shown} (in the path)`);
     if (BINARY.test(file)) continue;
-    let text: string;
-    try {
-      text = fs.readFileSync(path.join(root, file), 'utf8');
-    } catch {
-      // deleted in the working tree but still tracked, or a directory
-      continue;
-    }
-    if (text.includes('\0')) continue;
-    for (const line of denyListHits(text)) found.push(`${file}:${line}`);
+    const text = read(file);
+    if (text === undefined || text.includes('\0')) continue;
+    for (const line of denyListHits(text)) found.push(`${shown}:${line}`);
   }
   return found;
+}
+
+function workingTreeText(root: string): (file: string) => string | undefined {
+  return (file) => {
+    try {
+      return fs.readFileSync(path.join(root, file), 'utf8');
+    } catch {
+      // deleted in the working tree but still tracked, or a directory
+      return undefined;
+    }
+  };
+}
+
+/** The staged content of each file: what the commit records, not the disk. */
+function stagedText(
+  root: string,
+  files: string[]
+): (file: string) => string | undefined {
+  const texts = files.length
+    ? batchTexts(
+        execFileSync('git', ['cat-file', '--batch'], {
+          cwd: root,
+          input: files.map((file) => `:${file}\n`).join(''),
+          maxBuffer: 1024 * 1024 * 1024,
+        }),
+        files
+      )
+    : new Map<string, string>();
+  return (file) => texts.get(file);
 }
 
 function currentBranch(root: string): string {
@@ -184,14 +250,20 @@ function main() {
       )
         .split('\0')
         .filter(Boolean);
-      found = scanFiles(root, staged);
+      found = scanFiles(
+        staged,
+        stagedText(
+          root,
+          staged.filter((file) => !BINARY.test(file))
+        )
+      );
       if (denyListHits(currentBranch(root)).length) {
         found.unshift('the branch name');
       }
     } else {
       found = scanFiles(
-        root,
-        git(root, 'ls-files', '-z').split('\0').filter(Boolean)
+        git(root, 'ls-files', '-z').split('\0').filter(Boolean),
+        workingTreeText(root)
       );
     }
   }
@@ -210,8 +282,7 @@ function main() {
 
 if (
   process.argv[1] &&
-  path.resolve(process.argv[1]) ===
-    path.resolve(new URL(import.meta.url).pathname)
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   main();
 }
