@@ -568,7 +568,7 @@ Co-authored-by: Copilot <copilot@github.com>
 - **automation-button:** correct colors ([#967](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/issues/967)) ([944ebdf](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/commit/944ebdf3b28ea356a66349ce1c941485fe9cb612))
 - **automation-button:** remove activated icon-holder background override ([#1029](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/issues/1029)) ([1a92a08](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/commit/1a92a082898198a99d3a44a0140635842b138750))
 - **automation-tank:** add documentation of multiple custom slots ([#941](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/issues/941)) ([07ad2e3](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/commit/07ad2e31fd810d5e92be58db46488350ab882d0b))
-- **automation-tank:** remove [@ignition](https://github.com/ignition) JSDoc tags, default positioning to button ([#962](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/issues/962)) ([430e06d](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/commit/430e06d241bf007558b31503c6b405edc20bb7f3))
+- **automation-tank:** remove the base size JSDoc tags, default positioning to button ([#962](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/issues/962)) ([430e06d](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/commit/430e06d241bf007558b31503c6b405edc20bb7f3))
 - **automation-tank:** stabilize layout in flex and grid containers ([#1125](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/issues/1125)) ([1e53660](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/commit/1e53660383f24e8c52e46ce18fd6df1360b1d134))
 - **badge:** fix wrong css names ([#915](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/issues/915)) ([f517fc4](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/commit/f517fc4279328f55381e7cfaac1413c36239cc64))
 - block non-numeric typing in obc-number-input-field ([#966](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/issues/966)) ([8ecfed0](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/commit/8ecfed02cf34ebad35da7a9fd6cbc10438682bc0))
@@ -1548,7 +1548,7 @@ Co-authored-by: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
 
 ### Bug Fixes
 
-- **automation-tank:** remove [@ignition](https://github.com/ignition) JSDoc tags, default positioning to button ([#962](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/issues/962)) ([430e06d](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/commit/430e06d241bf007558b31503c6b405edc20bb7f3))
+- **automation-tank:** remove the base size JSDoc tags, default positioning to button ([#962](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/issues/962)) ([430e06d](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/commit/430e06d241bf007558b31503c6b405edc20bb7f3))
 
 ## [2.0.0-next.62](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/compare/v2.0.0-next.61...v2.0.0-next.62) (2026-06-11)
 
