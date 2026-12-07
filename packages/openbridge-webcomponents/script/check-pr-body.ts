@@ -15,21 +15,26 @@
  * - every story an entry was added for in `__a11y__/baseline.json`;
  * - every stories file that gains a `skip-test`, `skip-a11y` or `!snapshot`
  *   tag;
- * - and no hand edit to `CHANGELOG.md`, which the release writes.
+ * - no name on the deny-list (`check-deny-list.ts`) in the title, the body,
+ *   the branch name or the commit messages, which the squash commit, the
+ *   changelog and the release notes are made of;
+ * - and no hand edit to `CHANGELOG.md`, which the release writes, other than
+ *   one that rewrites lines carrying a name on the deny-list.
  *
  * It needs no dependencies, so the workflow runs it with plain Node:
  *
  * ```bash
  * node packages/openbridge-webcomponents/script/check-pr-body.ts \
- *   --body-file body.md --base origin/develop
+ *   --body-file body.md --title 'fix: …' --base origin/develop
  * ```
  *
- * In CI it reads the body and the base branch from the pull_request event,
- * and skips bots.
+ * In CI it reads the title, the body, the branch and the base branch from
+ * the pull_request event, and skips bots.
  */
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import {DENY_LIST, denyListHits, type DenyList} from './check-deny-list.ts';
 
 /** Every `## ` heading of the PR template, without its parenthetical. */
 export function templateHeadings(template: string): string[] {
@@ -115,17 +120,82 @@ export function unmentioned(body: string, names: string[]): string[] {
   return names.filter((name) => !body.includes(name));
 }
 
+/** The parts of the PR text that carry a name on the deny-list. */
+export function denyListedParts(
+  parts: Record<string, string>,
+  list: DenyList = DENY_LIST
+): string[] {
+  return Object.entries(parts)
+    .filter(([, text]) => denyListHits(text, list).length)
+    .map(([part]) => part);
+}
+
+/**
+ * Whether a CHANGELOG diff only rewrites lines that carry a name on the
+ * deny-list: each line it removes carries one, and no hunk adds more lines
+ * than it removes.
+ */
+export function onlyRewritesDenyListed(
+  diff: string,
+  list: DenyList = DENY_LIST
+): boolean {
+  let header = false;
+  let removed = 0;
+  let added = 0;
+  let any = false;
+  let rewrites = true;
+  const endHunk = () => {
+    if (added > removed) rewrites = false;
+    removed = added = 0;
+  };
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('diff --git') || line.startsWith('@@')) {
+      endHunk();
+      header = line.startsWith('diff --git');
+    } else if (!header && line.startsWith('-')) {
+      removed++;
+      any = true;
+      if (!denyListHits(line.slice(1), list).length) rewrites = false;
+    } else if (!header && line.startsWith('+')) {
+      added++;
+    }
+  }
+  endHunk();
+  return any && rewrites;
+}
+
 export interface PrFacts {
+  title: string;
   body: string;
+  branch: string;
+  commitMessages: string;
   template: string;
   changedFiles: string[];
+  changelogDiff: string;
   a11yBase: Record<string, string[]>;
   a11yHead: Record<string, string[]>;
   storiesDiff: string;
 }
 
-export function checkPrBody(facts: PrFacts): string[] {
+export function checkPrBody(
+  facts: PrFacts,
+  list: DenyList = DENY_LIST
+): string[] {
   const problems: string[] = [];
+  const named = denyListedParts(
+    {
+      title: facts.title,
+      body: facts.body,
+      'branch name': facts.branch,
+      'commit messages': facts.commitMessages,
+    },
+    list
+  );
+  if (named.length) {
+    problems.push(
+      `A name on the deny-list, in the ${named.join(', ')}: reword it; the squash commit, the changelog and the release notes are made from this text (docs/agents/coding-standards.md § Deny-list).`
+    );
+  }
   const headings = missingHeadings(
     facts.body,
     templateHeadings(facts.template)
@@ -168,9 +238,12 @@ export function checkPrBody(facts: PrFacts): string[] {
       `Stories files that gain a skip-test, skip-a11y or !snapshot tag, not named in the body: ${optOuts.join(', ')}. Name each one with the reason.`
     );
   }
-  if (facts.changedFiles.some((f) => /(^|\/)CHANGELOG\.md$/.test(f))) {
+  if (
+    facts.changedFiles.some((f) => /(^|\/)CHANGELOG\.md$/.test(f)) &&
+    !onlyRewritesDenyListed(facts.changelogDiff, list)
+  ) {
     problems.push(
-      'CHANGELOG.md is written by the release (docs/agents/generated-code.md); drop the edit.'
+      'CHANGELOG.md is written by the release (docs/agents/ci-and-release.md); drop the edit. The one hand edit it takes rewrites lines that carry a name on the deny-list.'
     );
   }
   return problems;
@@ -195,6 +268,8 @@ function main() {
     return at > 0 ? process.argv[at + 1] : undefined;
   };
   let body = '';
+  let title = arg('--title') ?? '';
+  let branch = '';
   let base = arg('--base');
   const bodyFile = arg('--body-file');
   if (bodyFile) {
@@ -208,6 +283,8 @@ function main() {
       return;
     }
     body = event.pull_request?.body ?? '';
+    title = event.pull_request?.title ?? '';
+    branch = event.pull_request?.head?.ref ?? '';
     base ??= `origin/${event.pull_request?.base?.ref}`;
   } else {
     console.error(
@@ -216,6 +293,13 @@ function main() {
     process.exit(2);
   }
   base ??= 'origin/develop';
+  if (!branch) {
+    try {
+      branch = git(root, 'symbolic-ref', '--short', '-q', 'HEAD').trim();
+    } catch {
+      branch = '';
+    }
+  }
   const range = `${base}...HEAD`;
   const a11yPath = 'packages/openbridge-webcomponents/__a11y__/baseline.json';
   const show = (ref: string) => {
@@ -226,7 +310,10 @@ function main() {
     }
   };
   const problems = checkPrBody({
+    title,
     body,
+    branch,
+    commitMessages: git(root, 'log', '--format=%B', `${base}..HEAD`),
     template: fs.readFileSync(
       path.join(root, '.github/pull_request_template.md'),
       'utf8'
@@ -234,6 +321,14 @@ function main() {
     changedFiles: git(root, 'diff', '--name-only', range)
       .split('\n')
       .filter(Boolean),
+    changelogDiff: git(
+      root,
+      'diff',
+      '--unified=0',
+      range,
+      '--',
+      '*CHANGELOG.md'
+    ),
     a11yBase: readJson(show(git(root, 'merge-base', base, 'HEAD').trim())),
     a11yHead: readJson(show('HEAD')),
     storiesDiff: git(root, 'diff', '--unified=0', range, '--', '*.stories.ts'),
