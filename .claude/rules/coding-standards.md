@@ -147,9 +147,10 @@ list does not spell out what it guards, and fails on any of them:
 | a commit message                               | `.husky/commit-msg`                          |
 | the PR title, body, branch and commit messages | `check-pr-body.ts`, in `pr-body.yml`         |
 | the squash message auto-merge is armed with    | the same, on `auto_merge_enabled`            |
+| issue and comment text, a merge-button message | nothing: run `--message <file>` by hand      |
 
-A squash message typed into the merge button gets no check: run it through
-`node script/check-deny-list.ts --message <file>` before merging.
+Run that text through `node script/check-deny-list.ts --message <file>`
+before posting it or pressing the merge button.
 
 It splits a text into words, with and without the camelCase split, and joins
 up to three neighbouring words lower-case without separators, so neither
