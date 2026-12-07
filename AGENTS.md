@@ -237,9 +237,9 @@ what it skips and where its baselines live —
 ### Pre-commit hook
 
 Husky runs `lint-staged` (ESLint with no warnings and Prettier on the staged
-TypeScript, Prettier on CSS, HTML, JSON and MD), then `lint:slots`,
-`lint:events` and `lint:apg` over the whole package when a component file is
-staged; it and `commit-msg` run the deny-list. It is not the gate; `npm run check` is.
+TypeScript, Prettier on CSS, HTML, JSON and MD) and the deny-list, then
+`lint:slots`, `lint:events` and `lint:apg` over the whole package when a
+component file is staged. It is not the gate; `npm run check` is.
 
 ### Component Creation Checklist
 
@@ -335,7 +335,7 @@ automatically when editing a `.css` file.
 21. **Comment pass is part of done** — the comments in the diff, and the PR body and issue comments you post, re-read against the writing-style list (§ 2; [`docs/agents/coding-standards.md`](docs/agents/coding-standards.md)).
 22. **Search before you write.** 283 elements share a few helper hubs and come in twin families: find the helper, sibling or pattern first, and fix the family, not the member ([`docs/agents/working-method.md`](docs/agents/working-method.md)).
 23. **Figma is the target, the code is the precedent.** Aim for 1:1; where deliberate code geometry or a property name disagrees with the file, keep the code and leave a `TODO(designer)`. Generated tokens and icons flow from Figma (rule 17).
-24. **No names.** Cite roles, issues and Figma nodes, never people, handles, a link a reader cannot open (`downstream#N`) or a name on the deny-list — in comments, docs, commits, PR and issue text ([`docs/agents/coding-standards.md`](docs/agents/coding-standards.md) § Writing style, § Deny-list).
+24. **No names.** Cite roles, issues and Figma nodes, never people, handles, private links (`downstream#N`) or deny-listed names — in comments, docs, commits, PR and issue text ([`docs/agents/coding-standards.md`](docs/agents/coding-standards.md) § Writing style, § Deny-list).
 25. **Use the most capable current model** your tool offers; a smaller tier is for mechanical steps only.
 26. **Stop and ask when something is missing.** An unauthenticated Figma MCP, no `FIGMA_TOKEN`, no `gh`, an undefined design state, an unsettled decision: say what is missing and wait — never brute-force around it or continue on a lesser path silently ([`docs/agents/working-method.md` § Missing](docs/agents/working-method.md)).
 27. **A vulnerability stays private.** No public issue, PR, branch or commit subject names it: fix it on a local branch and tell a maintainer, who opens the advisory's private fork ([`SECURITY.md`](SECURITY.md), [`docs/agents/ci-and-release.md` § Security releases](docs/agents/ci-and-release.md)).
