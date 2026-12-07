@@ -16,8 +16,9 @@
  * - every stories file that gains a `skip-test`, `skip-a11y` or `!snapshot`
  *   tag;
  * - no name on the deny-list (`check-deny-list.ts`) in the title, the body,
- *   the branch name or the commit messages, which the squash commit, the
- *   changelog and the release notes are made of;
+ *   the branch name, the commit messages or the squash message auto-merge is
+ *   armed with, which the squash commit, the changelog and the release notes
+ *   are made of;
  * - and no hand edit to `CHANGELOG.md`, which the release writes, other than
  *   one that rewrites lines carrying a name on the deny-list.
  *
@@ -28,8 +29,8 @@
  *   --body-file body.md --title 'fix: …' --base origin/develop
  * ```
  *
- * In CI it reads the title, the body, the branch and the base branch from
- * the pull_request event, and skips bots.
+ * In CI it reads the title, the body, the branch, the base branch and the
+ * armed squash message from the pull_request event, and skips bots.
  */
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
@@ -169,6 +170,7 @@ export interface PrFacts {
   body: string;
   branch: string;
   commitMessages: string;
+  squashMessage: string;
   template: string;
   changedFiles: string[];
   changelogDiff: string;
@@ -188,6 +190,7 @@ export function checkPrBody(
       body: facts.body,
       'branch name': facts.branch,
       'commit messages': facts.commitMessages,
+      'squash message': facts.squashMessage,
     },
     list
   );
@@ -270,6 +273,7 @@ function main() {
   let body = '';
   let title = arg('--title') ?? '';
   let branch = '';
+  let squashMessage = '';
   let base = arg('--base');
   const bodyFile = arg('--body-file');
   if (bodyFile) {
@@ -285,6 +289,10 @@ function main() {
     body = event.pull_request?.body ?? '';
     title = event.pull_request?.title ?? '';
     branch = event.pull_request?.head?.ref ?? '';
+    const autoMerge = event.pull_request?.auto_merge;
+    squashMessage = [autoMerge?.commit_title, autoMerge?.commit_message]
+      .filter(Boolean)
+      .join('\n');
     base ??= `origin/${event.pull_request?.base?.ref}`;
   } else {
     console.error(
@@ -314,6 +322,7 @@ function main() {
     body,
     branch,
     commitMessages: git(root, 'log', '--format=%B', `${base}..HEAD`),
+    squashMessage,
     template: fs.readFileSync(
       path.join(root, '.github/pull_request_template.md'),
       'utf8'

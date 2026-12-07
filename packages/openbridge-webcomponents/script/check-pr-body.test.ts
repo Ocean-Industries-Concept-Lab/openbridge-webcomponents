@@ -144,6 +144,7 @@ describe('checkPrBody', () => {
     title: 'fix: x',
     branch: 'fix/x',
     commitMessages: 'fix: x',
+    squashMessage: '',
     changelogDiff: '',
     template,
     changedFiles: [
@@ -183,6 +184,21 @@ describe('checkPrBody', () => {
       'Stories added to __a11y__/baseline.json, not named in the body',
       'CHANGELOG.md is written by the release (docs/agents/ci-and-release.md); drop the edit. The one hand edit it takes rewrites lines that carry a name on the deny-list.',
     ]);
+  });
+
+  it('checks the squash message auto-merge is armed with', () => {
+    expect(
+      checkPrBody(
+        {
+          ...facts,
+          body: body(
+            'vue-demo/icons moved with develop; ui-table--sorted stays.'
+          ),
+          squashMessage: 'chore: drop the forbidden tags (#1)',
+        },
+        list
+      ).map((p) => p.split(':')[0])
+    ).toEqual(['A name on the deny-list, in the squash message']);
   });
 
   it('takes a CHANGELOG edit that only rewrites lines carrying a listed name', () => {
