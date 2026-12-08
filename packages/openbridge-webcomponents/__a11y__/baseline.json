@@ -1240,5 +1240,8 @@
   "ui-components-tables-table--small-height-case": ["aria-allowed-role"],
   "ui-components-tables-table--striped": ["aria-allowed-role"],
   "ui-components-tables-table--tag-multi-tag-cells": ["aria-allowed-role"],
-  "ui-components-tables-table--vertical-data": ["aria-allowed-role"]
+  "ui-components-tables-table--vertical-data": ["aria-allowed-role"],
+  "ui-components-tables-table--vertical-right-aligned-label": [
+    "aria-allowed-role"
+  ]
 }
