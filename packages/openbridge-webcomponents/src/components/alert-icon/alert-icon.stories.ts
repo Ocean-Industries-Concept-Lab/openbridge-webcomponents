@@ -209,6 +209,7 @@ function renderRow(
     ${Object.values(AlertType).map(
       (type) => html`
         <obc-alert-icon
+          style="height:24px"
           .type=${type}
           .acknowledged=${options.acknowledged}
           .active=${options.active}

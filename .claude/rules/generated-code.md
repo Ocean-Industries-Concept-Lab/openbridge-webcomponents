@@ -173,15 +173,18 @@ exception to "an icon is never hand-drawn" ([`working-method.md` § Stop](../../
 
 | Placeholder                   | Draws                                 |
 | ----------------------------- | ------------------------------------- |
+| `warningAcknowledgedOutline`  | circle with `!`                       |
+| `lowAcknowledgedOutline`      | rounded square with `!`               |
+| `cautionOutline`              | caution square with `!`, every state  |
 | `criticalAcknowledgedOutline` | hexagon with `!`                      |
 | `diagnosticOutline`           | stroked asterisk, every state         |
 | `alarmEmptyOutline`           | triangle, no symbol (blink-off layer) |
 | `warningEmptyOutline`         | circle, no symbol (blink-off layer)   |
 | `lowEmptyOutline`             | rounded square, no symbol (blink-off) |
 
-Before adding a placeholder, search `src/icons/` for the shape under another
-name: the acknowledged warning, the acknowledged level-low and caution are
-`obi-warning-google` and `obi-caution-google`.
+A replacement must match the 1 px line of the generated `*-outlined` alert
+icons. `obi-warning-google` and `obi-caution-google` draw the same shapes with
+a 2 px line, so they are not used here.
 
 When the design team publishes any of them in Figma, it replaces the
 placeholder: run `npm run download:icons` ([`figma-refresh.md`](../../docs/agents/figma-refresh.md)),

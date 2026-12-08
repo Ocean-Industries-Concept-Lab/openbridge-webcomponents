@@ -18,8 +18,6 @@ import '../../icons/icon-warning-badge-outline.js';
 import '../../icons/icon-caution-badge-outline.js';
 import '../../icons/icon-alarm-acknowledged-iec.js';
 import '../../icons/icon-alarm-acknowledged-outlined.js';
-import '../../icons/icon-caution-google.js';
-import '../../icons/icon-warning-google.js';
 import '../../icons/icon-warning-acknowledged-iec.js';
 import '../../icons/icon-alarm-rectified-iec.js';
 import '../../icons/icon-warning-rectified-iec.js';
@@ -59,9 +57,12 @@ import {lowRectifiedA, lowRectifiedB} from './icons/icon-low-rectified.js';
 import {lowAcknowledged} from './icons/icon-low-acknowledged.js';
 import {
   alarmEmptyOutline,
+  cautionOutline,
   criticalAcknowledgedOutline,
   diagnosticOutline,
+  lowAcknowledgedOutline,
   lowEmptyOutline,
+  warningAcknowledgedOutline,
   warningEmptyOutline,
 } from './icons/outline-placeholders.js';
 import {FlashingController} from '../../palettes/flashing-controller.js';
@@ -392,7 +393,7 @@ export class ObcAlertIcon extends LitElement {
   /** Outline glyphs with no outlined counterpart among the filled ones. */
   private renderOutlineStaticIcon(): TemplateResult | null {
     if (this._effectiveType === AlertType.Caution) {
-      return html`<obi-caution-google usecsscolor></obi-caution-google>`;
+      return html`${cautionOutline}`;
     }
     if (this._effectiveType === AlertType.LevelDiagnostic) {
       return html`${diagnosticOutline}`;
@@ -404,7 +405,7 @@ export class ObcAlertIcon extends LitElement {
       return html`${criticalAcknowledgedOutline}`;
     }
     if (this._effectiveType === AlertType.LevelLow) {
-      return html`<obi-caution-google usecsscolor></obi-caution-google>`;
+      return html`${lowAcknowledgedOutline}`;
     }
     switch (this.bamType) {
       case AlertType.Alarm:
@@ -412,7 +413,7 @@ export class ObcAlertIcon extends LitElement {
           usecsscolor
         ></obi-alarm-acknowledged-outlined>`;
       case AlertType.Warning:
-        return html`<obi-warning-google usecsscolor></obi-warning-google>`;
+        return html`${warningAcknowledgedOutline}`;
       default:
         return null;
     }
