@@ -22,7 +22,7 @@ import {
   ReadoutValueType,
 } from './readout-list-item.js';
 import {ObcTextboxSize} from '../../components/textbox/textbox.js';
-import '../../icons/icon-input-right.js';
+import '../../icons/icon-setpoint-right.js';
 import type {AlertFrameConfig} from '../../components/alert-frame/alert-frame.js';
 import {
   ObcAlertFrameMode,
@@ -2342,7 +2342,7 @@ export const SetpointPopUpWithValueArrow: Story = {
       <p
         style="margin: 0; font: 12px/1.5 var(--global-typography-ui-label-font-family, inherit); color: var(--element-neutral-color, #777);"
       >
-        Pop-up at setpoint, with an <code>obi-input-right</code> slotted into
+        Pop-up at setpoint, with an <code>obi-setpoint-right</code> slotted into
         <code>value-icon</code> so the collapsed reading keeps the in-control
         marker.
       </p>
@@ -2359,7 +2359,7 @@ export const SetpointPopUpWithValueArrow: Story = {
         }}
         .valueOptions=${{hasIcon: true}}
       >
-        <obi-input-right slot="value-icon"></obi-input-right>
+        <obi-setpoint-right slot="value-icon"></obi-setpoint-right>
       </obc-readout-list-item>
     </div>
   `,

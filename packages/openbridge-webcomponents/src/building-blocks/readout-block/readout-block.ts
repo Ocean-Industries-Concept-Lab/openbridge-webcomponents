@@ -9,11 +9,11 @@ import {
   ObcTextboxFontWeight,
   ObcTextboxAlignment,
 } from '../../components/textbox/textbox.js';
-import '../../icons/icon-input-right.js';
+import '../../icons/icon-setpoint-right.js';
 import '../../icons/icon-notification-advice.js';
 import '../../icons/icon-notification-advice-active.js';
-import '../../icons/icon-caution-google.js';
-import '../../icons/icon-caution-color-iec.js';
+import '../../icons/icon-caution.js';
+import '../../icons/icon-caution-acknowledged.js';
 import '../../icons/icon-warning-unacknowledged-outlined.js';
 import '../../icons/icon-warning-unacknowledged-iec.js';
 import '../../icons/icon-alarm.js';
@@ -50,7 +50,7 @@ export {ReadoutValueType} from '../../navigation-instruments/readout/readout-for
  * Semantic variant of the block. Drives the default marker icon and the
  * colour token; the layout is identical across variants.
  * - `value`: the primary reading (no default marker icon).
- * - `setpoint`: a setpoint reference (default `input-right` marker).
+ * - `setpoint`: a setpoint reference (default `setpoint-right` marker).
  * - `advice`: an advisory reference (default `notification-advice` marker).
  */
 export enum ReadoutBlockVariant {
@@ -374,7 +374,7 @@ export class ObcReadoutBlock extends LitElement {
     }
     let fallback: TemplateResult | typeof nothing = nothing;
     if (this.variant === ReadoutBlockVariant.setpoint) {
-      fallback = html`<obi-input-right></obi-input-right>`;
+      fallback = html`<obi-setpoint-right></obi-setpoint-right>`;
     } else if (this.variant === ReadoutBlockVariant.advice) {
       fallback = this.adviceFallbackIcon();
     }
@@ -402,8 +402,10 @@ export class ObcReadoutBlock extends LitElement {
     switch (this.category) {
       case ReadoutAdviceCategory.caution:
         return active
-          ? html`<obi-caution-color-iec useCssColor></obi-caution-color-iec>`
-          : html`<obi-caution-google></obi-caution-google>`;
+          ? html`<obi-caution-acknowledged
+              useCssColor
+            ></obi-caution-acknowledged>`
+          : html`<obi-caution></obi-caution>`;
       case ReadoutAdviceCategory.warning:
         return active
           ? html`<obi-warning-unacknowledged-iec

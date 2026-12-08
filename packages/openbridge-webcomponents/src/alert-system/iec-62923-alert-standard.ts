@@ -20,7 +20,7 @@ import '../icons/icon-alarm-emergency-iec.js';
 import '../icons/icon-alarm-emergency-outlined.js';
 import '../icons/icon-alarm-noack-iec.js';
 import '../icons/icon-warning-noack-iec.js';
-import '../icons/icon-caution-color-iec.js';
+import '../icons/icon-caution-acknowledged.js';
 import {FlashingSpeed} from '../types.js';
 import {
   ALERT_ACTION_ID_APPLIED_BY_ACK_VISIBLE_BUTTON,
@@ -76,7 +76,9 @@ const STEADY_EMERGENCY_ALARM_GLYPH: AlertGlyph = {
 };
 
 const CAUTION_GLYPH: AlertGlyph = {
-  frame: html`<obi-caution-color-iec usecsscolor></obi-caution-color-iec>`,
+  frame: html`<obi-caution-acknowledged
+    usecsscolor
+  ></obi-caution-acknowledged>`,
 };
 
 const ALARM_ACKNOWLEDGE_NOT_ALLOWED_GLYPH = html`<obi-alarm-noack-iec

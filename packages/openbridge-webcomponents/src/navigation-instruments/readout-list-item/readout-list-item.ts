@@ -188,7 +188,7 @@ export interface ReadoutValueOptions extends ReadoutBlockState {
  * setpoint arrow visible while the setpoint itself is hidden, so an
  * at-setpoint reading still reads as "a value you are in control of". Until
  * that is decided, the `value-icon` slot already covers it — slot an
- * `<obi-input-right>` into the value block (see the
+ * `<obi-setpoint-right>` into the value block (see the
  * `SetpointPopUpWithValueArrow` story).
  */
 export enum ReadoutListItemSetpointInteraction {
