@@ -39,7 +39,7 @@ export const OUTER_LABEL_CONFIG = {
   fontFamily: '--font-family-main',
   fontSizeVar: '--global-typography-ui-label-font-size',
   fontWeightVar: '--global-typography-ui-label-font-weight',
-  fontColorVar: '--instrument-tick-mark-label-secondary-color',
+  fontColorVar: '--instrument-label-secondary-color',
 } as const;
 
 /**
@@ -91,7 +91,7 @@ export const LINE_GRAPH_LABEL_CONFIG = {
   fontFamily: '--font-family-main',
   fontSizeVar: '--global-typography-ui-label-font-size',
   fontWeightVar: '--global-typography-ui-label-font-weight',
-  fontColorVar: '--instrument-tick-mark-label-secondary-color',
+  fontColorVar: '--instrument-label-secondary-color',
 } as const;
 
 /**

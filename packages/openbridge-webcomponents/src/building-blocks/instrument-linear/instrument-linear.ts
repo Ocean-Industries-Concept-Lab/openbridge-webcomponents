@@ -268,7 +268,7 @@ export function linearScaleLabel(
   y: number,
   text: string
 ): SVGTemplateResult {
-  return svg`<text class="linear-label" x=${x} y=${y} text-anchor="start" dominant-baseline="central" font-family="var(--font-family-main)" font-size="var(--global-typography-ui-label-font-size)" fill="var(--instrument-tick-mark-label-secondary-color)">${text}</text>`;
+  return svg`<text class="linear-label" x=${x} y=${y} text-anchor="start" dominant-baseline="central" font-family="var(--font-family-main)" font-size="var(--global-typography-ui-label-font-size)" fill="var(--instrument-label-secondary-color)">${text}</text>`;
 }
 
 /**

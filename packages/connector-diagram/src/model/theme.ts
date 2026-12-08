@@ -89,8 +89,8 @@ export function mediumCssVars(
 ): {background: string; border: string} {
   if (color === 'Enhanced') {
     return {
-      background: '--automation-medium-enhanced-background',
-      border: '--automation-medium-enhanced-border',
+      background: '--automation-medium-enhanced-background-color',
+      border: '--automation-medium-enhanced-border-color',
     }
   }
   const family = MEDIUM_CSS_FAMILY[color]
@@ -147,10 +147,10 @@ const PIPE_CSS_VAR: Record<
   // Symbol/Connector restructure dropped; no-flow is the nearest role.
   pipeOutlineInverted: '--automation-connector-no-flow-border-color',
   pipeFillInverted: '--automation-connector-no-flow-background-color',
-  enhancedBorder: '--automation-medium-enhanced-border',
-  enhancedBackground: '--automation-medium-enhanced-background',
-  runningBorder: '--automation-medium-running-border',
-  runningBackground: '--automation-medium-running-background',
+  enhancedBorder: '--automation-medium-enhanced-border-color',
+  enhancedBackground: '--automation-medium-enhanced-background-color',
+  runningBorder: '--automation-medium-running-border-color',
+  runningBackground: '--automation-medium-running-background-color',
   // The direction chevron's halo is a Border token, not an Automation one.
   pipeDirectionHalo: '--border-silhouette-color',
 }
