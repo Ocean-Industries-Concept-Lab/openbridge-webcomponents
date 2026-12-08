@@ -37,6 +37,7 @@ const meta: Meta<typeof ObcAlertIcon> = {
         .acknowledged=${args.acknowledged}
         .active=${args.active}
         .flashingSpeed=${args.flashingSpeed}
+        .outline=${args.outline}
       ></obc-alert-icon>
     </div>`,
 } satisfies Meta<ObcAlertIcon>;
@@ -142,51 +143,66 @@ export const AlarmRectifiedNoAck: Story = {
   },
 };
 
+function renderMatrix(outline: boolean) {
+  return html` <div
+    style="display:grid;grid-template-columns: auto repeat(8,32px);gap:16px"
+  >
+    <div></div>
+    ${Object.values(AlertType).map(
+      (type) =>
+        html`<div style="display:flex;flex-direction:column;align-items:center">
+          ${type}
+        </div>`
+    )}
+    ${renderRow('Active', {
+      acknowledged: false,
+      active: true,
+      silenced: false,
+      outline,
+    })}
+    ${renderRow('Acknowledged', {
+      acknowledged: true,
+      active: true,
+      silenced: false,
+      outline,
+    })}
+    ${renderRow('Silenced', {
+      acknowledged: false,
+      active: true,
+      silenced: true,
+      outline,
+    })}
+    ${renderRow('Rectified', {
+      acknowledged: true,
+      active: false,
+      silenced: false,
+      outline,
+    })}
+    ${renderRow('Rectified unacknowledged', {
+      acknowledged: false,
+      active: false,
+      silenced: false,
+      outline,
+    })}
+  </div>`;
+}
+
 export const ApiMatrix: Story = {
-  render: () =>
-    html` <div
-      style="display:grid;grid-template-columns: auto repeat(8,32px);gap:16px"
-    >
-      <div></div>
-      ${Object.values(AlertType).map(
-        (type) =>
-          html`<div
-            style="display:flex;flex-direction:column;align-items:center"
-          >
-            ${type}
-          </div>`
-      )}
-      ${renderRow('Active', {
-        acknowledged: false,
-        active: true,
-        silenced: false,
-      })}
-      ${renderRow('Acknowledged', {
-        acknowledged: true,
-        active: true,
-        silenced: false,
-      })}
-      ${renderRow('Silenced', {
-        acknowledged: false,
-        active: true,
-        silenced: true,
-      })}
-      ${renderRow('Rectified', {
-        acknowledged: true,
-        active: false,
-        silenced: false,
-      })}
-      ${renderRow('Rectified unacknowledged', {
-        acknowledged: false,
-        active: false,
-        silenced: false,
-      })}
-    </div>`,
+  render: () => renderMatrix(false),
+};
+
+export const ApiMatrixOutline: Story = {
+  render: () => renderMatrix(true),
 };
 
 function renderRow(
   label: string,
-  options: {acknowledged: boolean; active: boolean; silenced: boolean}
+  options: {
+    acknowledged: boolean;
+    active: boolean;
+    silenced: boolean;
+    outline: boolean;
+  }
 ) {
   return html`
     <div style="display:flex;flex-direction:column;align-items:center">${label}</div>
@@ -197,6 +213,7 @@ function renderRow(
           .acknowledged=${options.acknowledged}
           .active=${options.active}
           .silenced=${options.silenced}
+          .outline=${options.outline}
         ></obc-alert-icon>
       `
     )}

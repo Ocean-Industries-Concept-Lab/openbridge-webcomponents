@@ -168,3 +168,72 @@ describe('obc-alert-icon glyphs', () => {
     ]);
   });
 });
+
+describe('obc-alert-icon outline', () => {
+  const states = {
+    active: {acknowledged: false, active: true, silenced: false},
+    acknowledged: {acknowledged: true, active: true, silenced: false},
+    silenced: {acknowledged: false, active: true, silenced: true},
+    rectified: {acknowledged: true, active: false, silenced: false},
+    rectifiedUnacknowledged: {
+      acknowledged: false,
+      active: false,
+      silenced: false,
+    },
+  };
+
+  async function setup(
+    alertType: AlertType,
+    state: (typeof states)[keyof typeof states]
+  ) {
+    const screen = render(
+      html`<obc-alert-icon
+        outline
+        .alertType=${alertType}
+        .acknowledged=${state.acknowledged}
+        .active=${state.active}
+        .silenced=${state.silenced}
+      ></obc-alert-icon>`
+    );
+    const el = screen.container.querySelector('obc-alert-icon') as ObcAlertIcon;
+    await el.updateComplete;
+    return el;
+  }
+
+  /** Every fill and stroke in the icon, nested icon elements included. */
+  function paints(root: ShadowRoot): string[] {
+    const found: string[] = [];
+    for (const node of root.querySelectorAll('*')) {
+      for (const attr of ['fill', 'stroke', 'style']) {
+        const value = node.getAttribute(attr);
+        if (value) found.push(value);
+      }
+      if (node.shadowRoot) found.push(...paints(node.shadowRoot));
+    }
+    return found;
+  }
+
+  for (const alertType of Object.values(AlertType)) {
+    for (const [name, state] of Object.entries(states)) {
+      it(`draws ${alertType} ${name} without an alert colour`, async () => {
+        const el = await setup(alertType, state);
+        const used = paints(el.shadowRoot!);
+
+        expect(used.some((p) => p.includes('--element-active-color'))).toBe(
+          true
+        );
+        expect(used.filter((p) => /--(alert|on)-/.test(p))).toEqual([]);
+      });
+    }
+  }
+
+  it('blinks the symbol against the empty shape', async () => {
+    const el = await setup(AlertType.Alarm, states.active);
+
+    expect(durations(el)).toEqual([800]);
+    expect(el.shadowRoot!.querySelector('.a > *')!.localName).toBe(
+      'obi-alarm-unacknowledged-outlined'
+    );
+    expect(el.shadowRoot!.querySelectorAll('.b path')).toHaveLength(1);
+  });
+});

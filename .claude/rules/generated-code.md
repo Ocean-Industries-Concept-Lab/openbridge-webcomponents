@@ -164,6 +164,32 @@ Of `src/mixins/`'s seven files only `fonts.css` is generated, and of
 scoped file-by-file rather than by directory — a directory-wide rule here would
 forbid editing files the guidelines explicitly tell you to edit.
 
+## Placeholder alert-icon outlines
+
+`obc-alert-icon`'s `outline` mode needs glyphs the OpenBridge Icons file does
+not have yet. They are AI-made placeholders in
+`src/components/alert-icon/icons/outline-placeholders.ts`, the one sanctioned
+exception to "an icon is never hand-drawn" ([`working-method.md` § Stop](../../docs/agents/working-method.md)):
+
+| Placeholder                   | Draws                                 |
+| ----------------------------- | ------------------------------------- |
+| `criticalAcknowledgedOutline` | hexagon with `!`                      |
+| `diagnosticOutline`           | stroked asterisk, every state         |
+| `alarmEmptyOutline`           | triangle, no symbol (blink-off layer) |
+| `warningEmptyOutline`         | circle, no symbol (blink-off layer)   |
+| `lowEmptyOutline`             | rounded square, no symbol (blink-off) |
+
+Before adding a placeholder, search `src/icons/` for the shape under another
+name: the acknowledged warning, the acknowledged level-low and caution are
+`obi-warning-google` and `obi-caution-google`.
+
+When the design team publishes any of them in Figma, it replaces the
+placeholder: run `npm run download:icons` ([`figma-refresh.md`](../../docs/agents/figma-refresh.md)),
+render the generated `obi-*` element in `alert-icon.ts` instead, delete the
+placeholder, and update the `ApiMatrixOutline` baseline. Never add a
+placeholder for a glyph Figma already has, and delete this section with the
+last one.
+
 ## The wrapper packages
 
 `packages/openbridge-webcomponents-{react,vue,ng,svelte}/` are regenerated
