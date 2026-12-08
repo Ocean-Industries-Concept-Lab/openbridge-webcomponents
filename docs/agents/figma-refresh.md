@@ -52,6 +52,19 @@ Two prerequisites, and a missing one is a question, not a detour
   copy holds the variables as of the moment it was made, so duplicate again
   before every export and never reuse an old draft.
 
+What the person with the seat hands over, and when it is needed:
+
+| Output                                              | Needed                                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------------- |
+| `css variables export`, main file                   | every refresh                                                             |
+| the warning block that opens that output            | every refresh: it is not part of the CSS, so it travels separately        |
+| `Font exports`, main file                           | every refresh, though it usually matches the committed body               |
+| `variables map`, **icons** file                     | only when the download leaves ids in `unknown-variables.json`             |
+| a `variables map` of the main file, node selections | never: its keys (`VariableID:717:36297`) carry no library key, none match |
+
+The icons need no hand-over: the download reads the file through the API,
+so ask the design team whether the icons file is final before running it.
+
 Order when the design team added tokens: palette export first, variable map
 second, icons last. Icons generated against a stale palette reference
 tokens that do not resolve or fall back to hex, and the tripwires fire.
@@ -59,9 +72,11 @@ tokens that do not resolve or fall back to hex, and the tripwires fire.
 ## Palette: `variables.css` and `fonts.css`
 
 1. Branch off `develop`, `chore/refresh-figma-…`.
-2. Paste the `css variables export` output over `variables.css`, run
-   `npx prettier --write src/palettes/variables.css`, and commit that as the
-   first commit so the raw export is reviewable on its own.
+2. Read the warning block against § Open: a new collision something reads,
+   or a new mode fallback, waits for the design team. Paste the CSS below
+   the block over `variables.css`, run
+   `npx prettier --write src/palettes/variables.css`, and commit it first,
+   so the raw export is reviewable on its own.
 3. `npm run palette:strip`, the same prettier command, and commit that
    second. The script (`script/palette/export.ts`) removes what the plugin
    emits and the package does not ship, and `npm run lint:palette` fails CI
@@ -103,9 +118,11 @@ tokens that do not resolve or fall back to hex, and the tripwires fire.
 5. `npm run lint:variables` names every consumer of a removed token. Follow
    renames in the consuming CSS as a third commit; a rename with an
    identical value changes no rendering, so say so in the commit.
-6. `fonts.css`: paste the `Font exports` output wholesale under the file's
-   header comment, then `npm run lint:mixins`. A mixin the plugin no longer emits fails loudly
-   there instead of expanding to nothing. Hand-curated mixins live in
+6. `fonts.css`: compare the `Font exports` output, after
+   `npx prettier --parser css`, with the file's body; when they match there
+   is nothing to commit. Otherwise paste it wholesale under the header
+   comment, then `npm run lint:mixins`: a mixin the plugin no longer emits
+   fails loudly there instead of expanding to nothing. Hand-curated mixins live in
    `src/mixins/font-extras.css`, never in `fonts.css`. A style the export
    deprecates stays in use until its replacement has a value in every size
    class the consumers render in: `npm run lint:typography` fails on a
@@ -122,13 +139,17 @@ tokens that do not resolve or fall back to hex, and the tripwires fire.
 
 ## Variable map: `figmavariables.json`
 
-Regenerate only when the design team changed palette tokens or the icons
-file re-synced its palette library. On the **icons** file, switch the
+Needed only when the download lists ids it could not resolve in
+`script/.cache/unknown-variables.json`. On the **icons** file, switch the
 dropdown to `variables map` and select a page-level or multi-frame node; a
-single selected icon yields only its own five to ten bindings. If the
-output arrives in chunks, merge them — the same key always maps to the same
-token, so order does not matter. The key anatomy and the recovery when a
-re-sync changes every key are in
+single selected icon yields only its own five to ten bindings.
+
+Merge the missing keys and never replace the file: an export covers only
+the selection, and the codegen names some variables unlike the CSS export
+(`active-text` where the map has `element-active-color`,
+`alert-on-alarm-color` for `--on-alarm-color`), so check that each new name
+exists in `variables.css` or `manual.css`. The key anatomy and the recovery
+when a re-sync changes every key are in
 [`generated-code.md` § VariableID anatomy](generated-code.md#variableid-anatomy--why-a-refresh-can-lose-every-icon-colour).
 
 ## Icons
@@ -150,8 +171,11 @@ Steps:
 1. `cp -r src/icons /tmp/icons-backup-prev` — the diff target if the run
    drops a mapping.
 2. `npm run download:icons`. Expect 2000+ files and a trailing `done`.
-   `Duplicate icon name <name>` lines are Figma-side duplicates
-   deduplicated by overwrite; list them for the design team.
+   `Duplicate icon name <name>` means only one of two components is
+   written. A new icon among them, or a new name off the file's pattern
+   (`-outline` beside `-outlined`), means the file is not final: list them
+   for the design team and download after the fix, as a released name
+   stays until the next major.
 3. Tripwires, all three — the converter never emits `var(--undefined)`, so
    the grep alone proves nothing:
    ```bash
@@ -161,18 +185,23 @@ Steps:
    ```
 4. `npx prettier --write "src/icons/**/*.ts"` — raw output is unformatted
    and the diff otherwise touches every icon.
-5. `npx tsc --noEmit` and `npm run lint`. A new Figma icon can collide with
+5. `git status src/icons` lists the real changes. A deleted icon a release
+   shipped (`git cat-file -e origin/stable:<path>`) gets a `RENAMED_ICONS`
+   entry (`script/icon-aliases.ts`) naming its successor, which
+   `OBC_USE_CACHE=1 npm run download:icons` writes; a drawing that changed
+   under an old name is named in the PR body.
+6. `npx tsc --noEmit` and `npm run lint`. A new Figma icon can collide with
    a hand-written stopgap holding the same `obi-*` tag (duplicate
    `HTMLElementTagNameMap` entry): migrate the consumers to the generated
    import and delete the stopgap; `alert-frame`'s badge icons are the
    precedent.
-6. Snapshots as in the palette step; icon churn lands in the components
+7. Snapshots as in the palette step; icon churn lands in the components
    that render icons in their stories (`integration-bar`, the wind family,
    the automation symbols).
-7. Bundle cap: `npm run build --workspace=vue-demo` and check the largest
+8. Bundle cap: `npm run build --workspace=vue-demo` and check the largest
    chunk against the 7 MB Workbox limit
    (`workbox.maximumFileSizeToCacheInBytes`).
-8. One commit, `chore: refresh icons from Figma` (or `feat:` when consuming
+9. One commit, `chore: refresh icons from Figma` (or `feat:` when consuming
    components changed), with `figmavariables.json` and any
    `convert-icons.ts` change in it.
 
@@ -181,8 +210,8 @@ Unresolved ids, by cause:
 - **Every icon leaks hex, a few dozen ids unresolved** — the icons file
   re-synced its palette library; re-derive the keys mechanically
   ([`generated-code.md`](generated-code.md#variableid-anatomy--why-a-refresh-can-lose-every-icon-colour)).
-- **The token exists, the map lacks it** — re-run `variables map` on the
-  icons file, replace the JSON, re-run the download.
+- **The token exists, the map lacks it** — merge the missing keys
+  (§ Variable map) and re-run the download.
 - **The token is not in the palette yet** — file it with the design team
   and wait; the palette export comes first. Shipping the
   icon anyway means `OBC_ALLOW_UNRESOLVED_VARS=1` to let the run finish and
@@ -239,7 +268,7 @@ the semantic diff (renamed, removed, changed per block) belong there too.
   that is fixed at the source. The blink keyframes and the root animation are
   gone as of the published release, and the `Color-categorical` modes now
   arrive as classes, so `manual.css` no longer bridges them.
-- The export opens with a warning block; read it before pasting.
+- The warnings every export opens with today, which step 2 checks:
   - **Name collision**: two Figma variables export as one custom property,
     and CSS last-wins keeps only the later value. Search for the property the
     warning names, outside the palette that declares it; if anything reads
@@ -264,9 +293,7 @@ the semantic diff (renamed, removed, changed per block) belong there too.
   map and the valve handle (`valve-handle.ts`) point at the short name, so a
   second family adding `On-line-color` renames it and the icons that bind it
   fall back to hex.
-- The starboard frame pair exports without the `-color` suffix the port pair
-  has: `--instrument-starboard-frame-primary`, which the watch's starboard
-  arc reads (the port arc reads `--instrument-port-frame-primary-color`), and
-  `-frame-tertiary`. A rename in the design file moves both names;
-  `lint:variables` names the consumer when it does.
-- Token typos in Figma (#985).
+- The export carries a Critical style (`--critical-*` states,
+  `--on-critical-*`), but `manual.css` imports after it and keeps the
+  hand-made values `critical.md` maps; whether the Figma values replace
+  them is open with the design team.
