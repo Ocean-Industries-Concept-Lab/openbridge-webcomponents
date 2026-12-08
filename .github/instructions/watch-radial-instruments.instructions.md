@@ -500,10 +500,10 @@ Common instrument CSS variables used in `watch.ts` and helpers:
 --border-silhouette-color
 
 /* Port and starboard: the same three roles, and a frame pair */
---instrument-starboard-primary-color      --instrument-port-primary-color
---instrument-starboard-secondary-color    --instrument-port-secondary-color
---instrument-starboard-tertiary-color     --instrument-port-tertiary-color
---instrument-starboard-frame-primary      --instrument-port-frame-primary-color
+--instrument-starboard-primary-color          --instrument-port-primary-color
+--instrument-starboard-secondary-color        --instrument-port-secondary-color
+--instrument-starboard-tertiary-color         --instrument-port-tertiary-color
+--instrument-starboard-frame-primary-color    --instrument-port-frame-primary-color
 ```
 
 **Port and starboard keep the role, not the element name.** The port and
