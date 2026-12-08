@@ -172,7 +172,7 @@ function renderMatrix(outline: boolean) {
       silenced: true,
       outline,
     })}
-    ${renderRow('Rectified', {
+    ${renderRow('Rectified acknowledged', {
       acknowledged: true,
       active: false,
       silenced: false,

@@ -215,7 +215,7 @@ describe('obc-alert-icon outline', () => {
 
   for (const alertType of Object.values(AlertType)) {
     for (const [name, state] of Object.entries(states)) {
-      it(`draws ${alertType} ${name} without an alert colour`, async () => {
+      it(`draws ${alertType} ${name} without an alert color`, async () => {
         const el = await setup(alertType, state);
         const used = paints(el.shadowRoot!);
 
@@ -227,13 +227,36 @@ describe('obc-alert-icon outline', () => {
     }
   }
 
-  it('blinks the symbol against the empty shape', async () => {
+  it('never flashes, whatever the state or speed', async () => {
+    for (const state of Object.values(states)) {
+      for (const flashingSpeed of [FlashingSpeed.Default, FlashingSpeed.Fast]) {
+        const screen = render(
+          html`<obc-alert-icon
+            outline
+            .alertType=${AlertType.Alarm}
+            .acknowledged=${state.acknowledged}
+            .active=${state.active}
+            .silenced=${state.silenced}
+            .flashingSpeed=${flashingSpeed}
+          ></obc-alert-icon>`
+        );
+        const el = screen.container.querySelector(
+          'obc-alert-icon'
+        ) as ObcAlertIcon;
+        await el.updateComplete;
+
+        expect(el.resolvedFlashingSpeed).toBe(FlashingSpeed.Fixed);
+        expect(el.getAnimations()).toHaveLength(0);
+        expect(el.shadowRoot!.querySelector('.a')).toBeNull();
+      }
+    }
+  });
+
+  it('draws an active alarm with the outlined unacknowledged glyph', async () => {
     const el = await setup(AlertType.Alarm, states.active);
 
-    expect(durations(el)).toEqual([800]);
-    expect(el.shadowRoot!.querySelector('.a > *')!.localName).toBe(
+    expect(el.shadowRoot!.querySelector('.wrapper > *')!.localName).toBe(
       'obi-alarm-unacknowledged-outlined'
     );
-    expect(el.shadowRoot!.querySelectorAll('.b path')).toHaveLength(1);
   });
 });

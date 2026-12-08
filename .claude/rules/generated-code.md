@@ -171,16 +171,13 @@ not have yet. They are AI-made placeholders in
 `src/components/alert-icon/icons/outline-placeholders.ts`, the one sanctioned
 exception to "an icon is never hand-drawn" ([`working-method.md` § Stop](../../docs/agents/working-method.md)):
 
-| Placeholder                   | Draws                                 |
-| ----------------------------- | ------------------------------------- |
-| `warningAcknowledgedOutline`  | circle with `!`                       |
-| `lowAcknowledgedOutline`      | rounded square with `!`               |
-| `cautionOutline`              | caution square with `!`, every state  |
-| `criticalAcknowledgedOutline` | hexagon with `!`                      |
-| `diagnosticOutline`           | stroked asterisk, every state         |
-| `alarmEmptyOutline`           | triangle, no symbol (blink-off layer) |
-| `warningEmptyOutline`         | circle, no symbol (blink-off layer)   |
-| `lowEmptyOutline`             | rounded square, no symbol (blink-off) |
+| Placeholder                   | Draws                                |
+| ----------------------------- | ------------------------------------ |
+| `warningAcknowledgedOutline`  | circle with `!`                      |
+| `lowAcknowledgedOutline`      | rounded square with `!`              |
+| `cautionOutline`              | caution square with `!`, every state |
+| `criticalAcknowledgedOutline` | hexagon with `!`                     |
+| `diagnosticOutline`           | stroked asterisk, every state        |
 
 A replacement must match the 1 px line of the generated `*-outlined` alert
 icons. `obi-warning-google` and `obi-caution-google` draw the same shapes with
