@@ -30,7 +30,8 @@ function parseJsonc(text) {
       out += '\n';
     } else if (c === '/' && text[i + 1] === '*') {
       const end = text.indexOf('*/', i + 2);
-      i = end < 0 ? text.length : end + 1;
+      if (end < 0) throw new SyntaxError('unterminated block comment');
+      i = end + 1;
     } else if (c === '}' || c === ']') {
       out = out.replace(/,\s*$/, '') + c;
     } else {
