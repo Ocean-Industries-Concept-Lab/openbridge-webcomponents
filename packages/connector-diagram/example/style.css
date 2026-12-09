@@ -32,8 +32,8 @@ p {
 }
 
 /* The stage is the world coordinate space: canvas fills it, components are
-   absolutely positioned on top of it — exactly how the Ignition module
-   lays out Perspective components over the pipe canvas. */
+   absolutely positioned on top of it — the way a host application lays
+   out its components over the pipe canvas. */
 #stage {
   position: relative;
   width: 720px;
@@ -44,7 +44,7 @@ p {
   isolation: isolate;
 }
 
-/* Behind the components — the same z-index: -1 canvas the Ignition module
+/* Behind the components — the same z-index: -1 canvas a host application
    uses. Each pipe extends from its port to the box CENTRE; the component
    body covers that stub, so pipes appear to emerge from the component. */
 #pipes {

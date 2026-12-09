@@ -1,6 +1,6 @@
 {
   "name": "@oicl/openbridge-webcomponents",
-  "version": "2.2.0-next.30",
+  "version": "2.2.0-next.31",
   "type": "module",
   "repository": {
     "type": "git",
@@ -46,7 +46,7 @@
     "typecheck:tooling": "tsc -p tsconfig.tooling.json",
     "format": "prettier \"**/*.{cjs,mjs,html,js,json,md,ts,css}\" \"../../*.md\" \"../../docs/agents/*.md\" \"../../.github/**/*.md\" --write",
     "format:check": "prettier \"**/*.{cjs,mjs,html,js,json,md,ts,css}\" \"../../*.md\" \"../../docs/agents/*.md\" \"../../.github/**/*.md\" --check",
-    "lint": "npm run lint:mixins && npm run lint:variables && npm run lint:typography && npm run lint:palette && npm run lint:icons && npm run lint:slots && npm run lint:events && npm run lint:apg && npm run lint:agents && npm run lint:lit-analyzer && npm run lint:eslint && npm run lint:suppressions && npm run lint:comments",
+    "lint": "npm run lint:deny-list && npm run lint:mixins && npm run lint:variables && npm run lint:typography && npm run lint:palette && npm run lint:icons && npm run lint:slots && npm run lint:events && npm run lint:apg && npm run lint:agents && npm run lint:lit-analyzer && npm run lint:eslint && npm run lint:suppressions && npm run lint:comments",
     "agents:sync": "tsx ./script/sync-agent-docs.ts",
     "lint:agents": "tsx ./script/sync-agent-docs.ts --check",
     "lint:mixins": "tsx ./script/check-css-mixins.ts",
@@ -59,6 +59,7 @@
     "palette:strip": "tsx ./script/strip-palette-export.ts",
     "palette:diff": "tsx ./script/diff-palette-export.ts",
     "lint:icons": "tsx ./script/check-icon-hex-leaks.ts",
+    "lint:deny-list": "node ./script/check-deny-list.ts",
     "lint:eslint": "eslint 'src/**/*.ts' 'script/**/*.{ts,mts,mjs}' '.storybook/**/*.{ts,tsx}' '*.{ts,mts,mjs}' --max-warnings=0",
     "lint:suppressions": "eslint -c eslint.suppressions.config.mjs --no-inline-config 'src/**/*.ts' 'script/**/*.{ts,mts,mjs}' '.storybook/**/*.{ts,tsx}' '*.{ts,mts,mjs}' --max-warnings=0",
     "lint:comments": "eslint -c eslint.comments.config.mjs 'src/**/*.ts' --max-warnings=0",
@@ -102,7 +103,7 @@
     "@oicl-lit/cli": "0.6.7",
     "@oicl-lit/gen-wrapper-angular": "0.1.7",
     "@oicl-lit/gen-wrapper-react": "0.3.6",
-    "@oicl-lit/gen-wrapper-svelte": "0.2.0",
+    "@oicl-lit/gen-wrapper-svelte": "0.2.1",
     "@oicl-lit/gen-wrapper-vue": "0.4.6",
     "@open-wc/lit-helpers": "^0.7.0",
     "@playwright/test": "1.65.0",
