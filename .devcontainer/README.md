@@ -20,14 +20,24 @@ repository commits no settings file. Two layers take its place:
 The shared settings land in the container's **Remote** settings, which rank
 above your User settings and below workspace settings. To change one of them
 for yourself, set it in `.vscode/settings.json`; to change it for everyone,
-edit `devcontainer.json` and rebuild. Dev Containers applies the extensions
-and settings once per home directory and leaves a marker in
-`~/.vscode-server/data/Machine/`. The home persists (below), so
-`onCreateCommand` deletes the markers. Dev Containers reads them as the
-VS Code server starts, before that command runs, so a change to the lists
-reaches you on the rebuild after the one that brought it. Outside the container, VS Code offers the
-extensions in [`.vscode/extensions.json`](../.vscode/extensions.json) and
-nothing else.
+edit `devcontainer.json` and rebuild.
+
+Dev Containers applies both lists with run-once state in
+`~/.vscode-server/data/Machine/`, and the home persists (below), so
+`onCreateCommand` takes over:
+
+- **Extensions** install while `.installExtensionsMarker` is missing. The
+  command deletes it, but Dev Containers reads it as the VS Code server
+  starts, before any command runs: a new extension arrives on the rebuild
+  after the one that brought it.
+- **Settings** are written only into a missing `settings.json`, which an
+  existing volume never has. [`apply-settings.mjs`](apply-settings.mjs) merges
+  them into that file on every create, keeps every other key, and removes the
+  ones the list dropped. The file is rewritten each time, so keep nothing
+  personal or commented in it.
+
+Outside the container, VS Code offers the extensions in
+[`.vscode/extensions.json`](../.vscode/extensions.json) and nothing else.
 
 Formatting does not depend on the editor: the pre-commit hook runs Prettier on
 the staged files `npm run check` checks, and the check fails on any it missed.
