@@ -22,9 +22,10 @@ above your User settings and below workspace settings. To change one of them
 for yourself, set it in `.vscode/settings.json`; to change it for everyone,
 edit `devcontainer.json` and rebuild. Dev Containers applies the extensions
 and settings once per home directory and leaves a marker in
-`~/.vscode-server/data/Machine/`; the home persists (below), so
-`onCreateCommand` deletes the markers and every new container applies the
-current list. Outside the container, VS Code offers the
+`~/.vscode-server/data/Machine/`. The home persists (below), so
+`onCreateCommand` deletes the markers. Dev Containers reads them as the
+VS Code server starts, before that command runs, so a change to the lists
+reaches you on the rebuild after the one that brought it. Outside the container, VS Code offers the
 extensions in [`.vscode/extensions.json`](../.vscode/extensions.json) and
 nothing else.
 
