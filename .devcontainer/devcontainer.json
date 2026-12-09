@@ -1,21 +1,18 @@
-// For format details, see https://aka.ms/devcontainer.json. For config options, see the
-// README at: https://github.com/devcontainers/templates/tree/main/src/typescript-node
+// The recommended development environment: Node 24, the repository built and
+// Chromium installed for the specs and snapshots. Setup notes: README.md here.
 {
-	"name": "Node.js & TypeScript",
-	// Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
-	"image": "mcr.microsoft.com/vscode/devcontainers/base:ubuntu-24.04",
+	"name": "OpenBridge Web Components",
+	"image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
 	"features": {
 		"ghcr.io/devcontainers/features/node:1": {
 			"version": "24"
 		},
-		"ghcr.io/devcontainers/features/git:1": {}
+		"ghcr.io/devcontainers/features/git:1": {},
+		"ghcr.io/devcontainers/features/github-cli:1": {}
 	},
-	// Features to add to the dev container. More info: https://containers.dev/features.
-	// "features": {},
-	// Use 'forwardPorts' to make a list of ports inside the container available locally.
-	// "forwardPorts": [],
-	// Use 'postCreateCommand' to run commands after the container is created.
-	"postCreateCommand": "npm install && cd packages/openbridge-webcomponents && npm run build && npx playwright install --with-deps chromium",
+	// analyze writes custom-elements.json, which is gitignored: without it a
+	// story's args never reach the element.
+	"postCreateCommand": "npm install && cd packages/openbridge-webcomponents && npm run build && npm run analyze && npx playwright install --with-deps chromium",
 	// Persist the container user's home directory across rebuilds (named Docker
 	// volume). Tool-agnostic developer convenience: anything installed into
 	// $HOME survives "Rebuild Container" — per-developer AI/CLI tooling and its
@@ -27,16 +24,27 @@
 	"mounts": [
 		"source=openbridge-webcomponents-home,target=/home/vscode,type=volume"
 	],
-	// Configure tool-specific properties.
 	"customizations": {
 		"vscode": {
 			"extensions": [
+				"esbenp.prettier-vscode",
+				"dbaeumer.vscode-eslint",
 				"Vue.volar",
-				"GitHub.copilot",
-				"jackolope.lit-analyzer-plugin"
-			]
+				"ms-playwright.playwright"
+			],
+			// Shared settings: facts about the repository, not preferences. A
+			// personal .vscode/settings.json (gitignored) overrides any of them.
+			"settings": {
+				"editor.defaultFormatter": "esbenp.prettier-vscode",
+				// Every package compiles with this copy; the hoisted root one is
+				// an older TypeScript that some build tools pin.
+				"js/ts.tsdk.path": "packages/openbridge-webcomponents/node_modules/typescript/lib",
+				"files.watcherExclude": {
+					"**/node_modules/**": true,
+					"**/dist/**": true,
+					"**/.cache/**": true
+				}
+			}
 		}
 	}
-	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
-	// "remoteUser": "root"
 }
