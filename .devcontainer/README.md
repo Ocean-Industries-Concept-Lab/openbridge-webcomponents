@@ -56,7 +56,7 @@ once, and the volume keeps it.
 
 1. Command Palette (`Ctrl/Cmd+Shift+P`) → **Dev Containers: Rebuild Container**
    (VS Code also prompts automatically when the devcontainer config changes).
-2. Wait for `postCreateCommand` (npm install, build, analyze, Playwright).
+2. Wait for `postCreateCommand` (install, build, analyze, Playwright).
    Cached VS Code Server, extensions and Playwright browsers make this faster
    than a first-time build.
 3. Reinstall any apt packages you added yourself; their auth and config are

@@ -10,9 +10,10 @@
 		"ghcr.io/devcontainers/features/git:1": {},
 		"ghcr.io/devcontainers/features/github-cli:1": {}
 	},
-	// analyze writes custom-elements.json, which is gitignored: without it a
-	// story's args never reach the element.
-	"postCreateCommand": "npm install && cd packages/openbridge-webcomponents && npm run build && npm run analyze && npx playwright install --with-deps chromium",
+	// --no-save: the lockfile lists the generated wrappers, which a fresh clone
+	// lacks and a rebuild keeps, so a plain install would rewrite it. analyze
+	// writes the gitignored custom-elements.json; without it stories get no args.
+	"postCreateCommand": "npm install --no-save && cd packages/openbridge-webcomponents && npm run build && npm run analyze && npx playwright install --with-deps chromium",
 	// Persist the container user's home directory across rebuilds (named Docker
 	// volume). Tool-agnostic developer convenience: anything installed into
 	// $HOME survives "Rebuild Container" — per-developer AI/CLI tooling and its

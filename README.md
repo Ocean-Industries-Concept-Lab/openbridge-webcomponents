@@ -107,7 +107,7 @@ To get started with developing the components:
 
 1. Clone the repository.
 2. Install Node.js 24 (`.nvmrc`).
-3. Run `npm install` in the root folder.
+3. Run `npm install --no-save` in the root folder (`--no-save` leaves the committed lockfile alone).
 4. Run `npm run build -w packages/openbridge-webcomponents` to build the core library.
 
 For more detailed development instructions, see [IMPLEMENTATION_GUIDELINES.md](IMPLEMENTATION_GUIDELINES.md), [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).

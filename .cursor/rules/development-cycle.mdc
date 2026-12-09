@@ -19,7 +19,7 @@ sequence.
 ## 1. A fresh clone, or a rebuilt container
 
 ```bash
-npm install                                    # repo root: links the workspaces, installs husky, writes CLAUDE.md and the adapters
+npm install --no-save                          # repo root: links the workspaces, installs husky, writes CLAUDE.md and the adapters
 cd packages/openbridge-webcomponents
 npm run build                                  # translations, then vite → dist/
 npm run analyze                                # custom-elements.json is gitignored: every checkout regenerates it
@@ -27,7 +27,9 @@ npx playwright install --with-deps chromium    # the browser the specs and the s
 ```
 
 The devcontainer's `postCreateCommand` runs all of this; a clone outside it
-runs the four by hand. Without the manifest a story's args never reach the
+runs the four by hand. `--no-save` keeps the committed lockfile: it lists the
+generated wrapper packages, and a plain `npm install` in a tree without them
+rewrites it. Without the manifest a story's args never reach the
 element, so a snapshot run without `analyze` captures the defaults
 ([`testing-visual.md`](../../docs/agents/testing-visual.md)). The shared editor settings live in
 `devcontainer.json`, the personal ones in the gitignored
