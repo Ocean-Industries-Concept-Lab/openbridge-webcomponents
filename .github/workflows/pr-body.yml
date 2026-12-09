@@ -1,8 +1,9 @@
 name: PR body
 on:
   pull_request:
-    # `edited` re-runs the check when the body changes.
-    types: [opened, edited, synchronize, reopened]
+    # `edited` re-runs the check when the body changes, and
+    # `auto_merge_enabled` checks the squash message auto-merge is armed with.
+    types: [opened, edited, synchronize, reopened, auto_merge_enabled]
 jobs:
   pr-body:
     runs-on: ubuntu-latest

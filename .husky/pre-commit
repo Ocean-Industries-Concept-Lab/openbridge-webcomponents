@@ -1,5 +1,9 @@
 npx lint-staged
 
+# A name on the deny-list is public once pushed, so the staged files and the
+# branch name are checked here, before CI ever sees them.
+node packages/openbridge-webcomponents/script/check-deny-list.ts --staged
+
 # The staged-file hook cannot see across files. The three source checks that
 # do run whole, in under a second, when a component file is staged.
 if git diff --cached --name-only --diff-filter=ACMR | grep -q '^packages/openbridge-webcomponents/src/.*\.ts$'; then

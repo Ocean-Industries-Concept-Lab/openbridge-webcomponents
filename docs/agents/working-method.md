@@ -267,8 +267,8 @@ CI fails on what a check can see; the rest is the reviewer's, and yours.
 A Conventional Commits title that names what shipped; the template's sections
 in order; up to three screenshots at the top — before / after, the variant
 sweep, the story at 2× — so a reviewer sees the change before reading it. No
-names or handles anywhere
-([`coding-standards.md` § Writing style](coding-standards.md)). The
+names, handles or links a reader cannot open anywhere, and nothing on the
+deny-list ([`coding-standards.md` § Writing style, § Deny-list](coding-standards.md)). The
 Verification section names the snapshot filters that ran and the a11y § 8
 items checked. The commands of the whole cycle, in order, are in
 [`development-cycle.md`](development-cycle.md).

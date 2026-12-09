@@ -97,7 +97,7 @@ Key points:
    `--fix` hoists them; an inline `@deprecated` / `@default` is the exception and keeps
    its description in the class block — [`docs/agents/jsdoc.md`](docs/agents/jsdoc.md)).
    A tag naming a property that does not exist fails `npm run lint:slots`.
-7. **Tone:** Do NOT mention "maritime", "industrial", "bridge", or domain qualifiers; keep text domain-agnostic.
+7. **Tone:** Keep generic behaviour domain-neutral: no "maritime", "industrial" or "bridge" as decoration. Where the behaviour comes from a domain or a standard, name it, citing the standard by number (`IEC 62923`, `ISA-18.2`).
 8. If purpose is unclear, insert `**TODO(designer)**` instead of guessing.
 9. **`@availableWhen` for conditional properties** — see [`docs/agents/jsdoc.md`](docs/agents/jsdoc.md).
 10. **Exactly one lifecycle tag** on every `@customElement` class — see [`docs/agents/jsdoc.md`](docs/agents/jsdoc.md).
@@ -143,12 +143,13 @@ The table below is generated too. Edit `docs/agents/*.md`, never this block.
 | --- | --- | --- |
 | [a11y](docs/agents/a11y.md) | `packages/openbridge-webcomponents/src/{components,automation,internal}/**` | Accessibility (WCAG 2.1 AA + 2.2 § 2.5.8 target size) — keyboard nav, ARIA, focus |
 | [advice](docs/agents/advice.md) | `packages/openbridge-webcomponents/src/svghelpers/{advice.ts,advice-linear.ts,advice-patterns.ts,advice-mixin.ts,advice-bundle.ts}`<br>`packages/openbridge-webcomponents/src/charthelpers/advice-area-plugin.ts`<br>`packages/openbridge-webcomponents/src/building-blocks/advice/**` | Advice design layer, mixin/bundle, the four renderers and the area plugin |
+| [alerts](docs/agents/alerts.md) | `packages/openbridge-webcomponents/src/alert-system/**`<br>`packages/openbridge-webcomponents/src/**/alert-*-experimental/**` | Alert standards and the experimental alert components drawn from them |
 | [ar](docs/agents/ar.md) | `packages/openbridge-webcomponents/src/ar/**` | Augmented-reality POI overlay — controller, layer stack, overlap resolution, and the POI composition chain |
 | [automation-components](docs/agents/automation-components.md) | `packages/openbridge-webcomponents/src/automation/**` | Automation devices, valves, lines, tanks, badges |
 | [building-blocks](docs/agents/building-blocks.md) | `packages/openbridge-webcomponents/src/{building-blocks,svghelpers}/**` | SVG-based building block components and shared utilities |
 | [ci-and-release](docs/agents/ci-and-release.md) | `.github/workflows/**`<br>`{.releaserc.json,package.json}`<br>`scripts/**`<br>`packages/openbridge-webcomponents/package.json`<br>`packages/openbridge-webcomponents/script/**`<br>`!packages/openbridge-webcomponents/script/docgen/**` | CI workflows, the semantic-release model, which commit types ship a release, and the two script directories |
 | [circular-charts](docs/agents/circular-charts.md) | `packages/openbridge-webcomponents/src/bars-graphs/{donut-chart,pie-chart,polar-chart,radial-bar-chart}/**`<br>`packages/openbridge-webcomponents/src/charthelpers/**` | Circular chart components (donut, pie, polar, radial-bar) |
-| [coding-standards](docs/agents/coding-standards.md) | `packages/openbridge-webcomponents/src/**/{*.ts,*.css}`<br>`packages/openbridge-webcomponents/script/**/{*.ts,*.mjs}`<br>`packages/openbridge-webcomponents/.storybook/**/*.ts`<br>`!packages/openbridge-webcomponents/src/{icons,generated,manual-icon}/**` | Comment rules, CSS why-comments, the writing-style ban list, boolean naming and Storybook titles |
+| [coding-standards](docs/agents/coding-standards.md) | `packages/openbridge-webcomponents/src/**/{*.ts,*.css}`<br>`packages/openbridge-webcomponents/script/**/{*.ts,*.mjs}`<br>`packages/openbridge-webcomponents/.storybook/**/*.ts`<br>`!packages/openbridge-webcomponents/src/{icons,generated,manual-icon}/**` | Comment rules, CSS why-comments, the writing-style ban list, the deny-list, boolean naming and Storybook titles |
 | [connector-diagram](docs/agents/connector-diagram.md) | `packages/connector-diagram/**` | Canvas pipe-drawing package — tests, snapshot baselines and the workspace lockfile |
 | [css-postcss](docs/agents/css-postcss.md) | `packages/openbridge-webcomponents/src/**/*.css` | PostCSS mixins, the two-layer colour model, size variants and font mixins |
 | [development-cycle](docs/agents/development-cycle.md) | `packages/openbridge-webcomponents/src/**`<br>`!packages/openbridge-webcomponents/src/{icons,generated,manual-icon}/**`<br>`packages/vue-demo/{src,e2e}/**` | The commands of one change, in order — fresh clone, the inner loop, snapshots, the gates, wrappers and the demos, merging develop, reviews, CI and the preview links |
@@ -197,7 +198,7 @@ npm run build:full
 
 # The pieces
 npm run typecheck
-npm run lint              # css mixins/variables/palette/icons + slots + events + apg + agents + lit-analyzer + eslint + suppressions + comments
+npm run lint              # deny-list + css mixins/variables/palette/icons + slots + events + apg + agents + lit-analyzer + eslint + suppressions + comments
 npm run lint:fix:stories  # eslint --fix on stories only (rewrites meta.tags lifecycle entries)
 npm run format            # prettier write (format:check to check)
 npm run test:rules        # unit tests for the custom ESLint rules and the tooling
@@ -236,9 +237,9 @@ what it skips and where its baselines live —
 ### Pre-commit hook
 
 Husky runs `lint-staged` (ESLint with no warnings and Prettier on the staged
-TypeScript, Prettier on CSS, HTML, JSON and MD), then `lint:slots`,
-`lint:events` and `lint:apg` over the whole package when a component file is
-staged. It is not the gate; `npm run check` is.
+TypeScript, Prettier on CSS, HTML, JSON and MD) and the deny-list, then
+`lint:slots`, `lint:events` and `lint:apg` over the whole package when a
+component file is staged. It is not the gate; `npm run check` is.
 
 ### Component Creation Checklist
 
@@ -322,7 +323,7 @@ automatically when editing a `.css` file.
     ```
 14. **Keep the main context clean.** Delegate broad exploration to subagents; read a file in the main thread only to edit it or for a few lines.
 15. **Radial instrument geometry goes through `svghelpers/radial-frame.ts`.** One `computeRadialFrame()` result per render feeds both `<obc-watch .arcFrame=...>` and the overlay `viewBox`; never hand-mirror viewBox constants or paddings ([`docs/agents/watch-radial-instruments.md` § Shared frame computation](docs/agents/watch-radial-instruments.md)).
-16. **The readout family is four nested layers, not one component.** `obc-textbox` → `obc-readout-block` → `obc-readout-list-item` → `obc-readout-list`, plus `obc-readout` inside radial instruments; a lower-layer change reaches every layer above it, so re-run the instrument snapshots too ([`docs/agents/readout-components.md`](docs/agents/readout-components.md)).
+16. **The readout family is four nested layers**: a change to a lower one reaches every layer above it, so re-run the instrument snapshots too ([`docs/agents/readout-components.md`](docs/agents/readout-components.md)).
 17. **Never hand-edit `src/palettes/variables.css`, `src/mixins/fonts.css`, `script/figmavariables.json` or `src/icons/**`.** Regenerate them from Figma the way [`docs/agents/figma-refresh.md`](docs/agents/figma-refresh.md) describes.
 18. **Do not commit planning documents or specs.** Design notes, plans and scratch specs stay out of the repository, whatever directory an agent writes them to — the design record belongs in the pull request body, where reviewers read it and where it stays attached to the change.
 19. **Read the tracker before you start.** The issue, then open and closed
@@ -334,7 +335,7 @@ automatically when editing a `.css` file.
 21. **Comment pass is part of done** — the comments in the diff, and the PR body and issue comments you post, re-read against the writing-style list (§ 2; [`docs/agents/coding-standards.md`](docs/agents/coding-standards.md)).
 22. **Search before you write.** 283 elements share a few helper hubs and come in twin families: find the helper, sibling or pattern first, and fix the family, not the member ([`docs/agents/working-method.md`](docs/agents/working-method.md)).
 23. **Figma is the target, the code is the precedent.** Aim for 1:1; where deliberate code geometry or a property name disagrees with the file, keep the code and leave a `TODO(designer)`. Generated tokens and icons flow from Figma (rule 17).
-24. **No names.** Cite roles, issues and Figma nodes, never people or handles — in comments, docs, commits, PR and issue text ([`docs/agents/coding-standards.md`](docs/agents/coding-standards.md) § Writing style).
+24. **No names.** Cite roles, issues and Figma nodes, never people, handles, private links (use `downstream#N`) or deny-listed names — in comments, docs, commits, PR and issue text ([`docs/agents/coding-standards.md`](docs/agents/coding-standards.md) § Writing style, § Deny-list).
 25. **Use the most capable current model** your tool offers; a smaller tier is for mechanical steps only.
 26. **Stop and ask when something is missing.** An unauthenticated Figma MCP, no `FIGMA_TOKEN`, no `gh`, an undefined design state, an unsettled decision: say what is missing and wait — never brute-force around it or continue on a lesser path silently ([`docs/agents/working-method.md` § Missing](docs/agents/working-method.md)).
 27. **A vulnerability stays private.** No public issue, PR, branch or commit subject names it: fix it on a local branch and tell a maintainer, who opens the advisory's private fork ([`SECURITY.md`](SECURITY.md), [`docs/agents/ci-and-release.md` § Security releases](docs/agents/ci-and-release.md)).

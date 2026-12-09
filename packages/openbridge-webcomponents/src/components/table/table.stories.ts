@@ -5,6 +5,7 @@ import {
   ObcTableExpandToggleEvent,
   ObcTableRow,
   ObcTableCellType,
+  ObcTableCellTypography,
 } from './table.js';
 import './table.js';
 import {html} from 'lit';
@@ -490,6 +491,41 @@ export const VerticalData: Story = {
         },
       };
     }),
+  },
+};
+
+const updatedAt = [
+  '02/11/2026 09:12:45',
+  '01/11/2026 17:40:02',
+  '31/10/2026 06:05:59',
+  '30/10/2026 23:59:00',
+  '29/10/2026 12:00:30',
+];
+
+/** Date over time, right-aligned, in the label text styles. */
+export const VerticalRightAlignedLabel: Story = {
+  args: {
+    data: meta.args!.data!.map((row, index) => {
+      const [date, time] = updatedAt[index].split(' ');
+      return {
+        ...row,
+        updated: {
+          type: ObcTableCellType.Regular,
+          vertical: true,
+          align: 'right',
+          neutral: true,
+          noWrap: true,
+          title: date,
+          titleTypography: ObcTableCellTypography.label,
+          text: time,
+          textTypography: ObcTableCellTypography.labelActive,
+        },
+      };
+    }),
+    columns: [
+      ...meta.args!.columns!.slice(0, 2),
+      {label: 'Updated', key: 'updated'},
+    ],
   },
 };
 
