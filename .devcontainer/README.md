@@ -20,7 +20,11 @@ repository commits no settings file. Two layers take its place:
 The shared settings land in the container's **Remote** settings, which rank
 above your User settings and below workspace settings. To change one of them
 for yourself, set it in `.vscode/settings.json`; to change it for everyone,
-edit `devcontainer.json` and rebuild. Outside the container, VS Code offers the
+edit `devcontainer.json` and rebuild. Dev Containers applies the extensions
+and settings once per home directory and leaves a marker in
+`~/.vscode-server/data/Machine/`; the home persists (below), so
+`onCreateCommand` deletes the markers and every new container applies the
+current list. Outside the container, VS Code offers the
 extensions in [`.vscode/extensions.json`](../.vscode/extensions.json) and
 nothing else.
 

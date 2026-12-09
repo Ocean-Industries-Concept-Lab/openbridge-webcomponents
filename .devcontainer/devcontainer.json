@@ -10,6 +10,10 @@
 		"ghcr.io/devcontainers/features/git:1": {},
 		"ghcr.io/devcontainers/features/github-cli:1": {}
 	},
+	// The persisted home keeps the markers Dev Containers leaves after applying
+	// customizations.vscode once, so later containers would skip the extensions
+	// and settings below. Runs before VS Code connects.
+	"onCreateCommand": "rm -f ~/.vscode-server/data/Machine/.installExtensionsMarker ~/.vscode-server/data/Machine/.writeMachineSettingsMarker",
 	// --no-save: the lockfile lists the generated wrappers, which a fresh clone
 	// lacks and a rebuild keeps, so a plain install would rewrite it. analyze
 	// writes the gitignored custom-elements.json; without it stories get no args.
