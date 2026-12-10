@@ -32,8 +32,11 @@ function parseJsonc(text) {
       const end = text.indexOf('*/', i + 2);
       if (end < 0) throw new SyntaxError('unterminated block comment');
       i = end + 1;
+      // A space, so `1/**/4` stays two tokens and fails to parse.
+      out += ' ';
     } else if (c === '}' || c === ']') {
-      out = out.replace(/,\s*$/, '') + c;
+      // Only a comma after a value is a trailing comma: `{,}` must still fail.
+      out = out.replace(/([^\s{[,])\s*,\s*$/, '$1') + c;
     } else {
       out += c;
     }
@@ -50,6 +53,13 @@ function read(file, fallback) {
   }
 }
 
+/** Renamed into place, so a failed write leaves the previous file whole. */
+function write(file, text) {
+  const temporary = `${file}.tmp`;
+  fs.writeFileSync(temporary, text);
+  fs.renameSync(temporary, file);
+}
+
 try {
   const config = read(new URL('./devcontainer.json', import.meta.url), {});
   const shared = config.customizations?.vscode?.settings ?? {};
@@ -58,8 +68,8 @@ try {
   Object.assign(settings, shared);
 
   fs.mkdirSync(machineDir, {recursive: true});
-  fs.writeFileSync(target, JSON.stringify(settings, null, '\t') + '\n');
-  fs.writeFileSync(ledger, JSON.stringify(Object.keys(shared)) + '\n');
+  write(target, JSON.stringify(settings, null, '\t') + '\n');
+  write(ledger, JSON.stringify(Object.keys(shared)) + '\n');
   console.log(`Shared editor settings applied to ${target}: ${Object.keys(shared).join(', ')}`);
 } catch (error) {
   // A broken settings file must not stop the container from starting.
