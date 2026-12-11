@@ -515,6 +515,7 @@ export function wrapWithAlertFrame(
     .flashingSpeed=${options.flashingSpeed ?? FlashingSpeed.Default}
     .showIcon=${options.showIcon ?? false}
     .showAlertCategoryIcon=${options.showAlertCategoryIcon ?? true}
+    .textSize=${options.textSize ?? AlertFrameTextSize.Regular}
     .wrapContent=${true}
     .fullWidth=${fullWidth}
     >${content}</obc-alert-frame

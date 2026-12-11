@@ -64,9 +64,9 @@ export class ObcSpeedArrows extends LitElement {
         this.direction === Direction.forward ||
         this.direction === Direction.right
       ) {
-        activeFill = 'var(--instrument-starboard-primary-color)';
+        activeFill = 'var(--instrument-starboard-secondary-color)';
       } else {
-        activeFill = 'var(--instrument-port-primary-color)';
+        activeFill = 'var(--instrument-port-secondary-color)';
       }
       activeStroke = 'var(--border-outline-color)';
       inactiveFill = 'var(--instrument-frame-secondary-color)';

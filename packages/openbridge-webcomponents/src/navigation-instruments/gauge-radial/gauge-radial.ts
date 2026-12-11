@@ -121,6 +121,9 @@ const READOUT_META_Y_180 = -73.472;
  *
  * @element obc-gauge-radial
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property tertiaryTickmarkInterval - Interval for tertiary tickmarks in value units.
  *   When undefined or <= 0, no tertiary tickmarks are shown.
  * @property advices - Caution/alert arcs. Ignored on `sector: 90-left` / `90-right`.

@@ -1240,7 +1240,7 @@
   --infographic-components-grouped-bar-padding-horizontal: 2px;
   --infographic-components-histogram-bar-column-padding: 2px;
   --infographic-components-histogram-bar-min-width: 8px;
-  --infographic-components-trend-bar-width: 12px;
+  --infographic-components-trend-bar-width-small: 12px;
   --icon-size: 24px;
   --instrument-components-input-baseline-padding: 4px;
   --instrument-components-input-icon-container-size: 12px;
@@ -2827,8 +2827,13 @@
   --app-components-message-menu-item-gap-horizontal: 16px;
   --infographic-components-trend-bar-width-regular: 24px;
   --instrument-components-watchface-frame-main-track-size-indication: 12px;
-  --infographic-components-trend-actual-dot-size: 8px;
-  --infographic-components-trend-actual-dot-stroke-width: 2px;
+  --infographic-components-trend-point-mark-size: 8px;
+  --infographic-components-trend-poin-mark-stroke-width: 2px;
+  --infographic-components-trend-point-margin-min: 6px;
+  --instrument-components-watchface-scale-center: 6px;
+  --instrument-components-watchface-frame-main-track-size-point: 12px;
+  --infographic-components-trend-bar-width-point: 12px;
+  --instrument-components-watchface-frame-main-track-size-point-margin-min: 6px;
 }
 
 .obc-component-size-medium {
@@ -4078,7 +4083,7 @@
   --infographic-components-grouped-bar-padding-horizontal: 4px;
   --infographic-components-histogram-bar-column-padding: 4px;
   --infographic-components-histogram-bar-min-width: 16px;
-  --infographic-components-trend-bar-width: 24px;
+  --infographic-components-trend-bar-width-small: 24px;
   --icon-size: 12px;
   --instrument-components-input-baseline-padding: 8px;
   --instrument-components-input-icon-container-size: 24px;
@@ -5489,8 +5494,13 @@
   --app-components-message-menu-item-gap-horizontal: 8px;
   --infographic-components-trend-bar-width-regular: 48px;
   --instrument-components-watchface-frame-main-track-size-indication: 24px;
-  --infographic-components-trend-actual-dot-size: 16px;
-  --infographic-components-trend-actual-dot-stroke-width: 4px;
+  --infographic-components-trend-point-mark-size: 16px;
+  --infographic-components-trend-poin-mark-stroke-width: 4px;
+  --infographic-components-trend-point-margin-min: 12px;
+  --instrument-components-watchface-scale-center: 12px;
+  --instrument-components-watchface-frame-main-track-size-point: 24px;
+  --infographic-components-trend-bar-width-point: 24px;
+  --instrument-components-watchface-frame-main-track-size-point-margin-min: 12px;
 }
 
 .obc-component-size-large {
@@ -6734,7 +6744,7 @@
   --infographic-components-grouped-bar-padding-horizontal: 0px;
   --infographic-components-histogram-bar-column-padding: 0px;
   --infographic-components-histogram-bar-min-width: 0px;
-  --infographic-components-trend-bar-width: 32px;
+  --infographic-components-trend-bar-width-small: 32px;
   --icon-size: 24px;
   --instrument-components-input-baseline-padding: 8px;
   --instrument-components-input-icon-container-size: 32px;
@@ -8143,8 +8153,13 @@
   --instrument-components-watchface-frame-main-track-size-indication: var(
     --frame-track-size
   );
-  --infographic-components-trend-actual-dot-size: 32px;
-  --infographic-components-trend-actual-dot-stroke-width: 32px;
+  --infographic-components-trend-point-mark-size: 32px;
+  --infographic-components-trend-poin-mark-stroke-width: 32px;
+  --infographic-components-trend-point-margin-min: 32px;
+  --instrument-components-watchface-scale-center: 24px;
+  --instrument-components-watchface-frame-main-track-size-point: 32px;
+  --infographic-components-trend-bar-width-point: 32px;
+  --instrument-components-watchface-frame-main-track-size-point-margin-min: 32px;
 }
 
 .obc-component-size-xl {
@@ -9402,7 +9417,7 @@
   --infographic-components-grouped-bar-padding-horizontal: 2px;
   --infographic-components-histogram-bar-column-padding: 2px;
   --infographic-components-histogram-bar-min-width: 8px;
-  --infographic-components-trend-bar-width: 48px;
+  --infographic-components-trend-bar-width-small: 48px;
   --icon-size: 12px;
   --instrument-components-input-baseline-padding: 4px;
   --instrument-components-input-icon-container-size: 48px;
@@ -10815,8 +10830,17 @@
   --instrument-components-watchface-frame-main-track-size-indication: var(
     --frame-track-size
   );
-  --infographic-components-trend-actual-dot-size: 48px;
-  --infographic-components-trend-actual-dot-stroke-width: 48px;
+  --infographic-components-trend-point-mark-size: 48px;
+  --infographic-components-trend-poin-mark-stroke-width: 48px;
+  --infographic-components-trend-point-margin-min: 48px;
+  --instrument-components-watchface-scale-center: 48px;
+  --instrument-components-watchface-frame-main-track-size-point: var(
+    --frame-track-size
+  );
+  --infographic-components-trend-bar-width-point: 48px;
+  --instrument-components-watchface-frame-main-track-size-point-margin-min: var(
+    --frame-track-size
+  );
 }
 
 * {
@@ -11110,6 +11134,25 @@
   --advice-frame-internal-padding-trailing: var(
     --instrument-components-advice-indicator-padding-indicator-padding
   );
+  --number: 0px;
+  --date-range-border-radius-top-left: var(
+    --ui-components-button-border-radius
+  );
+  --date-range-border-radius-top-right: var(
+    --ui-components-button-border-radius
+  );
+  --date-range-border-radius-bottom-right: var(
+    --ui-components-button-border-radius
+  );
+  --date-range-border-radius-bottom-left: var(
+    --ui-components-button-border-radius
+  );
+  --date-range-stroke-weight-left: var(--ui-components-button-stroke-weight);
+  --date-range-stroke-weight-top: var(--ui-components-button-stroke-weight);
+  --date-range-stroke-weight-right: var(--ui-components-button-stroke-weight);
+  --date-range-stroke-weight-bottom: var(--ui-components-button-stroke-weight);
+  --date-range-padding-left: 0px;
+  --date-range-padding-right: 0px;
   --border-radius-br-round: 1000px;
   --selection-size-min: 24px;
   --border-radius-br-0: 0px;
@@ -11254,11 +11297,11 @@
   --primitive-blue-200: rgb(148, 190, 243);
   --primitive-surface-500: rgb(255, 255, 255);
   --primitive-neutral-250: rgb(163, 163, 163);
-  --primitive-neutral-300: rgb(142, 142, 142);
+  --primitive-neutral-600: rgb(57, 57, 57);
   --primitive-mint-400: rgb(0, 127, 88);
-  --primitive-mint-100: rgb(192, 229, 211);
+  --primitive-mint-200: rgb(129, 202, 168);
   --primitive-red-400: rgb(172, 84, 93);
-  --primitive-red-100: rgb(251, 211, 212);
+  --primitive-red-200: rgb(241, 168, 172);
   --primitive-alarm-400: rgb(224, 0, 18);
   --primitive-warning-base: rgb(245, 132, 2);
   --primitive-caution-100: rgb(255, 219, 66);
@@ -11285,8 +11328,6 @@
   --primitive-blue-100: rgb(201, 223, 251);
   --primitive-blue-150: rgb(174, 206, 248);
   --primitive-neutral-inverted-transparent-000: rgb(255, 255, 255, 0);
-  --primitive-mint-200: rgb(129, 202, 168);
-  --primitive-red-200: rgb(241, 168, 172);
   --primitive-yellow-200: rgb(194, 190, 123);
   --primitive-neutral-transparent-200: rgb(0, 0, 0, 0.23000000417232513);
   --primitive-alarm-500: rgb(169, 0, 0);
@@ -11300,8 +11341,8 @@
   --primitive-caution-200: rgb(232, 179, 0);
   --primitive-orange-400: rgb(160, 95, 27);
   --primitive-orange-100: rgb(244, 215, 191);
+  --primitive-neutral-300: rgb(142, 142, 142);
   --primitive-neutral-transparent-150: rgb(0, 0, 0, 0.17000000178813934);
-  --primitive-neutral-600: rgb(57, 57, 57);
   --primitive-caution-400: rgb(141, 105, 0);
   --primitive-neutral-1000: rgb(0, 0, 0);
   --primitive-warning-500: rgb(139, 57, 0);
@@ -11320,6 +11361,7 @@
   --primitive-cyan-500: rgb(0, 89, 117);
   --primitive-cyan-600: rgb(0, 62, 84);
   --primitive-red-050: rgb(253, 233, 234);
+  --primitive-red-100: rgb(251, 211, 212);
   --primitive-red-300: rgb(208, 114, 123);
   --primitive-red-500: rgb(132, 59, 67);
   --primitive-red-600: rgb(95, 39, 46);
@@ -11338,6 +11380,7 @@
   --primitive-running-200: rgb(144, 201, 135);
   --primitive-purple-400: rgb(148, 90, 151);
   --primitive-mint-050: rgb(224, 242, 233);
+  --primitive-mint-100: rgb(192, 229, 211);
   --primitive-mint-300: rgb(46, 160, 117);
   --primitive-mint-500: rgb(0, 94, 63);
   --primitive-mint-600: rgb(0, 66, 42);
@@ -11484,18 +11527,18 @@
   --border-silhouette-color: var(--primitive-surface-200);
   --instrument-enhanced-secondary-color: var(--primitive-blue-500);
   --instrument-enhanced-tertiary-color: var(--primitive-blue-200);
-  --instrument-regular-secondary-color: var(--primitive-neutral-500);
+  --instrument-regular-secondary-color: var(--primitive-neutral-400);
   --instrument-regular-tertiary-color: var(--primitive-neutral-200);
   --instrument-frame-primary-color: var(--primitive-surface-500);
   --instrument-frame-secondary-color: var(--primitive-surface-200);
   --instrument-frame-tertiary-color: var(--primitive-neutral-250);
-  --instrument-tick-mark-primary-color: var(--primitive-neutral-500);
-  --instrument-tick-mark-secondary-color: var(--primitive-neutral-300);
+  --instrument-tick-mark-primary-color: var(--primitive-neutral-600);
+  --instrument-tick-mark-secondary-color: var(--primitive-neutral-400);
   --instrument-tick-mark-tertiary-color: var(--primitive-neutral-250);
-  --instrument-starboard-primary-color: var(--primitive-mint-400);
-  --instrument-starboard-secondary-color: var(--primitive-mint-100);
-  --instrument-port-primary-color: var(--primitive-red-400);
-  --instrument-port-secondary-color: var(--primitive-red-100);
+  --instrument-starboard-secondary-color: var(--primitive-mint-400);
+  --instrument-starboard-tertiary-color: var(--primitive-mint-200);
+  --instrument-port-secondary-color: var(--primitive-red-400);
+  --instrument-port-tertiary-color: var(--primitive-red-200);
   --alert-alarm-color: var(--primitive-alarm-400);
   --alert-warning-color: var(--primitive-warning-base);
   --alert-caution-color: var(--primitive-caution-100);
@@ -12606,6 +12649,12 @@
   --on-emergency-neutral-inverted-color: var(--primitive-alarm-600);
   --on-safety-active-inverted-color: var(--primitive-running-700);
   --on-safety-neutral-inverted-color: var(--primitive-running-600);
+  --instrument-starboard-primary-color: var(--primitive-mint-600);
+  --instrument-port-primary-color: var(--primitive-red-600);
+  --instrument-starboard-frame-primary: var(--primitive-mint-100);
+  --instrument-starboard-frame-tertiary: var(--primitive-mint-300);
+  --instrument-port-frame-primary-color: var(--primitive-red-100);
+  --instrument-port-frame-tertiary-color: var(--primitive-red-300);
 }
 
 :root[data-obc-theme="dusk"] {
@@ -12628,9 +12677,9 @@
   --primitive-neutral-600: rgb(208, 208, 208);
   --primitive-neutral-350: rgb(124, 124, 124);
   --primitive-mint-400: rgb(77, 154, 123);
-  --primitive-mint-100: rgb(28, 53, 42);
+  --primitive-mint-200: rgb(43, 83, 66);
   --primitive-red-400: rgb(192, 120, 125);
-  --primitive-red-100: rgb(67, 42, 43);
+  --primitive-red-200: rgb(103, 65, 67);
   --primitive-alarm-300: rgb(222, 0, 4);
   --primitive-warning-base: rgb(250, 125, 0);
   --primitive-caution-500: rgb(214, 169, 21);
@@ -12684,9 +12733,7 @@
   --primitive-neutral-030: rgb(38, 38, 38);
   --primitive-purple-200: rgb(93, 67, 95);
   --primitive-alarm-100: rgb(96, 18, 19);
-  --primitive-red-200: rgb(103, 65, 67);
   --primitive-cyan-200: rgb(37, 81, 97);
-  --primitive-mint-200: rgb(43, 83, 66);
   --primitive-orange-200: rgb(98, 70, 46);
   --primitive-yellow-200: rgb(82, 76, 39);
   --primitive-brown-200: rgb(85, 74, 62);
@@ -12699,6 +12746,7 @@
   --primitive-cyan-500: rgb(94, 186, 221);
   --primitive-cyan-600: rgb(146, 218, 248);
   --primitive-red-050: rgb(50, 31, 32);
+  --primitive-red-100: rgb(67, 42, 43);
   --primitive-red-500: rgb(236, 152, 158);
   --primitive-red-600: rgb(255, 192, 197);
   --primitive-orange-050: rgb(48, 33, 22);
@@ -12715,6 +12763,7 @@
   --primitive-running-250: rgb(0, 108, 0);
   --primitive-purple-300: rgb(135, 97, 137);
   --primitive-mint-050: rgb(21, 40, 32);
+  --primitive-mint-100: rgb(28, 53, 42);
   --primitive-mint-500: rgb(105, 191, 156);
   --primitive-mint-600: rgb(153, 222, 191);
   --primitive-yellow-050: rgb(41, 37, 18);
@@ -12823,10 +12872,10 @@
   --instrument-tick-mark-primary-color: var(--primitive-neutral-600);
   --instrument-tick-mark-secondary-color: var(--primitive-neutral-400);
   --instrument-tick-mark-tertiary-color: var(--primitive-neutral-350);
-  --instrument-starboard-primary-color: var(--primitive-mint-400);
-  --instrument-starboard-secondary-color: var(--primitive-mint-100);
-  --instrument-port-primary-color: var(--primitive-red-400);
-  --instrument-port-secondary-color: var(--primitive-red-100);
+  --instrument-starboard-secondary-color: var(--primitive-mint-400);
+  --instrument-starboard-tertiary-color: var(--primitive-mint-200);
+  --instrument-port-secondary-color: var(--primitive-red-400);
+  --instrument-port-tertiary-color: var(--primitive-red-200);
   --alert-alarm-color: var(--primitive-alarm-300);
   --alert-warning-color: var(--primitive-warning-base);
   --alert-caution-color: var(--primitive-caution-500);
@@ -13877,6 +13926,12 @@
   --on-emergency-neutral-inverted-color: var(--primitive-alarm-100);
   --on-safety-active-inverted-color: var(--primitive-running-050);
   --on-safety-neutral-inverted-color: var(--primitive-running-100);
+  --instrument-starboard-primary-color: var(--primitive-mint-600);
+  --instrument-port-primary-color: var(--primitive-red-600);
+  --instrument-starboard-frame-primary: var(--primitive-mint-100);
+  --instrument-starboard-frame-tertiary: var(--primitive-mint-300);
+  --instrument-port-frame-primary-color: var(--primitive-red-100);
+  --instrument-port-frame-tertiary-color: var(--primitive-red-300);
 }
 
 :root[data-obc-theme="night"] {
@@ -14125,10 +14180,10 @@
   --instrument-tick-mark-primary-color: var(--primitive-neutral-600);
   --instrument-tick-mark-secondary-color: var(--primitive-neutral-400);
   --instrument-tick-mark-tertiary-color: var(--primitive-neutral-300);
-  --instrument-starboard-primary-color: var(--primitive-mint-300);
-  --instrument-starboard-secondary-color: var(--primitive-mint-100);
-  --instrument-port-primary-color: var(--primitive-red-300);
-  --instrument-port-secondary-color: var(--primitive-red-100);
+  --instrument-starboard-secondary-color: var(--primitive-mint-300);
+  --instrument-starboard-tertiary-color: var(--primitive-mint-100);
+  --instrument-port-secondary-color: var(--primitive-red-300);
+  --instrument-port-tertiary-color: var(--primitive-red-100);
   --alert-alarm-color: var(--primitive-alarm-300);
   --alert-warning-color: var(--primitive-warning-400);
   --alert-caution-color: var(--primitive-caution-300);
@@ -15187,6 +15242,12 @@
   --on-emergency-neutral-inverted-color: var(--primitive-alarm-100);
   --on-safety-active-inverted-color: var(--primitive-running-050);
   --on-safety-neutral-inverted-color: var(--primitive-running-100);
+  --instrument-starboard-primary-color: var(--primitive-mint-500);
+  --instrument-port-primary-color: var(--primitive-red-500);
+  --instrument-starboard-frame-primary: var(--primitive-mint-100);
+  --instrument-starboard-frame-tertiary: var(--primitive-mint-300);
+  --instrument-port-frame-primary-color: var(--primitive-red-100);
+  --instrument-port-frame-tertiary-color: var(--primitive-red-200);
 }
 
 :root[data-obc-theme="bright"] {
@@ -15206,7 +15267,7 @@
   --primitive-surface-500: rgb(255, 255, 255);
   --primitive-neutral-300: rgb(108, 108, 108);
   --primitive-mint-400: rgb(0, 91, 60);
-  --primitive-mint-100: rgb(146, 198, 173);
+  --primitive-mint-200: rgb(61, 152, 116);
   --primitive-red-400: rgb(133, 53, 63);
   --primitive-red-100: rgb(231, 171, 174);
   --primitive-alarm-300: rgb(216, 17, 28);
@@ -15229,6 +15290,7 @@
   --primitive-blue-050: rgb(192, 214, 242);
   --primitive-blue-200: rgb(89, 138, 203);
   --primitive-blue-300: rgb(57, 109, 176);
+  --primitive-mint-100: rgb(146, 198, 173);
   --primitive-neutral-transparent-100: rgb(0, 0, 0, 0.250980406999588);
   --primitive-neutral-transparent-050: rgb(0, 0, 0, 0.14901961386203766);
   --primitive-alarm-500: rgb(112, 0, 0);
@@ -15256,7 +15318,6 @@
   --primitive-purple-200: rgb(175, 116, 178);
   --primitive-red-200: rgb(199, 111, 118);
   --primitive-cyan-200: rgb(61, 146, 176);
-  --primitive-mint-200: rgb(61, 152, 116);
   --primitive-orange-200: rgb(187, 122, 62);
   --primitive-yellow-200: rgb(156, 135, 55);
   --primitive-brown-200: rgb(151, 134, 111);
@@ -15399,10 +15460,10 @@
   --instrument-tick-mark-primary-color: var(--primitive-neutral-1000);
   --instrument-tick-mark-secondary-color: var(--primitive-neutral-500);
   --instrument-tick-mark-tertiary-color: var(--primitive-neutral-300);
-  --instrument-starboard-primary-color: var(--primitive-mint-400);
-  --instrument-starboard-secondary-color: var(--primitive-mint-100);
-  --instrument-port-primary-color: var(--primitive-red-400);
-  --instrument-port-secondary-color: var(--primitive-red-100);
+  --instrument-starboard-secondary-color: var(--primitive-mint-400);
+  --instrument-starboard-tertiary-color: var(--primitive-mint-200);
+  --instrument-port-secondary-color: var(--primitive-red-400);
+  --instrument-port-tertiary-color: var(--primitive-red-100);
   --alert-alarm-color: var(--primitive-alarm-300);
   --alert-warning-color: var(--primitive-warning-150);
   --alert-caution-color: var(--primitive-caution-050);
@@ -16450,6 +16511,12 @@
   --on-emergency-neutral-inverted-color: var(--primitive-alarm-600);
   --on-safety-active-inverted-color: var(--primitive-running-700);
   --on-safety-neutral-inverted-color: var(--primitive-running-600);
+  --instrument-starboard-primary-color: var(--primitive-mint-600);
+  --instrument-port-primary-color: var(--primitive-red-600);
+  --instrument-starboard-frame-primary: var(--primitive-mint-100);
+  --instrument-starboard-frame-tertiary: var(--primitive-mint-300);
+  --instrument-port-frame-primary-color: var(--primitive-red-100);
+  --instrument-port-frame-tertiary-color: var(--primitive-red-300);
 }
 
 :root,
