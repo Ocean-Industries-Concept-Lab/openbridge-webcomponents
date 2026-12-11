@@ -225,6 +225,9 @@ const LABELED_ARROW_TPL = svg`
  * the convention used by `<obc-wind>`, `<obc-wind-propulsion>` and
  * `<obc-compass>`.
  *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @property rotationAngle - Rotation of the reference frame (course/heading) in degrees.
  *   This could be the heading or the course of the vessel.
  *   `0` means north-up.

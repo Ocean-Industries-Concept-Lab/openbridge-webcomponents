@@ -179,6 +179,9 @@ function isNumber(value: number | undefined | null): value is number {
  * **TODO(designer)**: The file shows no pitch values on the ladder and no
  * labels or units on the side bars.
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property type - Layout of the face: `regular`, or `speed-depth` with the two side bars.
  * @property pitch - Pitch in degrees, positive with the front up. The horizon drops below the
  *   symbol as it rises. Any angle is accepted and wraps over a full turn.
