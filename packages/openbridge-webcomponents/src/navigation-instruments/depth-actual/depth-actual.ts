@@ -56,6 +56,9 @@ const VESSEL_ART_HALF = 80;
  * side so the label column fits inside it, the way the external scale
  * reserves its label band; without labels the box is the bare frame margin.
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property depth - Depth below the surface.
  * @property draft - Draught, drawn as the vessel's keel line.
  * @property advice - Advice zones on the gauge, in depth units.

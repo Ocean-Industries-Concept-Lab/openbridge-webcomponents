@@ -11,6 +11,10 @@ export enum RotIndicatorType {
 }
 
 /**
+ *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @property rotDotAnimationFactor - Visual amplification applied to the spinning dot animation. Default `18`
  *   keeps the legacy visual feel (≈1 rpm at 20°/min). Has no effect when
  *   the legacy `rotationsPerMinute` API is used.
@@ -231,13 +235,13 @@ export class ObcRotIndicator extends LitElement {
             segmentX + segmentRadius
           } ${segmentY}
              Z"
-          fill="var(--instrument-port-secondary-color)"
+          fill="var(--instrument-port-tertiary-color)"
         />
         <circle
           cx=${dotCx}
           cy=${dotCy}
           r=${dotR}
-          fill="var(--instrument-port-primary-color)"
+          fill="var(--instrument-port-secondary-color)"
         />
       </svg>
     `;

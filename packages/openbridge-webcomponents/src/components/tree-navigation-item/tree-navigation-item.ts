@@ -8,7 +8,7 @@ import '../../icons/icon-chevron-right-google.js';
 import '../../icons/icon-alert-header-aggregated-iec.js';
 import '../../icons/icon-alert-header-group-iec.js';
 import '../badge/badge.js';
-import type {AlertCounts} from '../../types.js';
+import type {AlertBadgeCounts} from '../../types.js';
 import {rankAlertCounts, type RankedAlertCount} from '../../alert-severity.js';
 
 /**
@@ -51,10 +51,8 @@ export enum TreeTerminalType {
  * styled as the highest category present; otherwise one badge is rendered per
  * non-zero count.
  */
-export interface TreeNavigationItemAlerts extends AlertCounts {
-  /** Collapse all counts into one badge: total count, highest-severity style. */
-  combine?: boolean;
-}
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- the tree's public name for the shared shape; an alias would make the wrappers import src/types.ts
+export interface TreeNavigationItemAlerts extends AlertBadgeCounts {}
 
 /**
  * `<obc-tree-navigation-item>` – A single row in a tree- or file-explorer-style

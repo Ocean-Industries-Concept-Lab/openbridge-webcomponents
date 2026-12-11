@@ -69,6 +69,9 @@ function percentToAngle(value: number): number {
  * Use for a propulsion unit overview. For an azimuthing unit with a
  * direction bar, use `obc-azimuth-thruster` instead.
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property power - Signed power in percent: 0 at the top, positive clockwise, ±100% = ±180°.
  * @availableWhen power type==power
  * @availableWhen powerSetpoint type==power

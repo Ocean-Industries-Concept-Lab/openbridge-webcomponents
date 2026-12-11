@@ -54,6 +54,9 @@ export enum WindPropulsionPriorityElement {
  *   proportionally (default 100).
  * - For a full-circle compass, use `<obc-compass>` instead.
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property sailAngleAdvices - Sail angle advices: ranges and points in degrees, resolved against `sailAngle` and `sailAngleSetpoint`. The same list as `advices`, the name every instrument shares.
  * @availableWhen newSailAngleSetpoint sailAngleSetpoint!=undefined
  * @availableWhen atSailAngleSetpoint sailAngleSetpoint!=undefined && autoAtSailAngleSetpoint==false

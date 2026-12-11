@@ -34,6 +34,9 @@ export enum ObcPitchType {
  *
  * @element obc-pitch
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property label - Readout label. Default `Pitch`.
  * @availableWhen label hasReadout==true
  * @property unit - Readout unit. Default `DEG`.

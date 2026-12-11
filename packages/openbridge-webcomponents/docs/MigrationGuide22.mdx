@@ -1,5 +1,6 @@
 import {Meta, Markdown} from '@storybook/addon-docs/blocks';
 import adviceInput from './migration-guide-2-2/advice-input.md?raw';
+import portStarboardTokens from './migration-guide-2-2/port-starboard-tokens.md?raw';
 import renamedProperties from './migration-guide-2-2/renamed-properties.md?raw';
 import renamedSlots from './migration-guide-2-2/renamed-slots.md?raw';
 import renamedTypes from './migration-guide-2-2/renamed-types.md?raw';
@@ -18,8 +19,9 @@ Coming from 2.0? Read [Migrating from 2.0 to 2.1](?path=/docs/introduction-migra
 2. [Renamed Properties](#renamed-properties)
 3. [Renamed Types](#renamed-types)
 4. [Renamed Slots](#renamed-slots)
-5. [Behaviour Changes](#behaviour-changes)
-6. [What Moved on Screen](#what-moved-on-screen)
+5. [Renamed CSS Variables](#renamed-css-variables)
+6. [Behaviour Changes](#behaviour-changes)
+7. [What Moved on Screen](#what-moved-on-screen)
 
 ## Advice Input
 
@@ -59,6 +61,33 @@ Five slots of `obc-command-menu` were spelled `toogle-…`. The `toggle-…` nam
 
 <Markdown>{renamedSlots}</Markdown>
 
+## Renamed CSS Variables
+
+The palette variables are the library's own theming tokens rather than part of the stable component API, which is why a refresh of them lands in a minor release. The design file moved the port and starboard instrument colors one role down and put a darker primary above them ([#1438](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/pull/1438)), so two of the four names are still there and mean another shade:
+
+<Markdown>{portStarboardTokens}</Markdown>
+
+Nothing fails on the old names. An override or a custom element that names `--instrument-starboard-primary-color` or `--instrument-port-primary-color` now sets or draws the new primary, shade 600 where it was 400, and one that names a `-secondary-color` reaches the fills, needles and arrows instead of the light band. Search your stylesheets for the four names and move each one down the table. The library's own port and starboard elements, and the advice button, tooltip and toggletip that share the starboard green, read the new names.
+
+```css
+/* 2.1 */
+obc-rate-of-turn {
+  --instrument-starboard-primary-color: #0a7d5a;
+}
+
+/* 2.2 */
+obc-rate-of-turn {
+  --instrument-starboard-secondary-color: #0a7d5a;
+}
+```
+
+Two elements of the watch read a `-secondary-color` name in 2.1 and do not follow the table:
+
+- The port and starboard arcs on the scale ring (`starboardPortIndicator`) read the new frame colors. An override that recolored them moves to `--instrument-starboard-frame-primary` and `--instrument-port-frame-primary-color`, not to the tertiary names; the starboard name has no `-color` ending. With no override, the arcs draw the shade they had in 2.1; an override left on a `-secondary-color` name no longer reaches them.
+- The rate of turn dots colored by direction (`rotPortStarboard`) stay on `--instrument-starboard-secondary-color` and `--instrument-port-secondary-color`, the fill shade now, so they follow an override of the fills rather than one of the light band.
+
+New beside the frame colors the arcs read: `--instrument-starboard-frame-tertiary` and `--instrument-port-frame-tertiary-color`, which nothing reads yet. The three roles match the regular and enhanced ones: what is `--instrument-enhanced-secondary-color` in the enhanced priority is `--instrument-starboard-secondary-color` when it is colored by direction.
+
 ## Behaviour Changes
 
 These need no code change, but an instrument shows something different for the same input.
@@ -91,3 +120,9 @@ Every band is drawn by the shared layer, so screenshot tests show differences on
 - A hinted `warning` or `alarm` band is solid light grey rather than hatched; a hinted `caution` band keeps its grey hatch.
 - A `warning` or `alarm` band carries the alert colour with its outline while triggered, where 2.1 drew the caution yellow for every alert ([#1356](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/pull/1356)).
 - Pattern at every size: a caution band on a small bar or gauge is hatched rather than solid ([#1062](https://github.com/Ocean-Industries-Concept-Lab/openbridge-webcomponents/issues/1062)).
+
+The palette moved as well, so the instruments differ without an advice too:
+
+- In the day palette the tick marks are darker (primary neutral 500 to 600, secondary 300 to 400) and the regular bars, needles, arrows and POI pointers a shade lighter (`--instrument-regular-secondary-color`, neutral 500 to 400). Dusk, night and bright keep their values.
+- The light port and starboard bands of the rate of turn instruments and the watch are one shade darker in day and dusk, the starboard band in bright as well; see [Renamed CSS Variables](#renamed-css-variables).
+- The rate of turn dots colored by direction (`rotPortStarboard`) take the fill shade, as they do in the regular and enhanced priorities; 2.1 drew them in the light band's shade.

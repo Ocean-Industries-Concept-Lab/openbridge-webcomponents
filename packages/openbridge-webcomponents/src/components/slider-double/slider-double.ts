@@ -53,7 +53,6 @@ export type ObcSliderDoubleChangeEvent = CustomEvent<{
  *   - **Enhanced:** Larger track and thumb for increased prominence or touch accessibility.
  *   - **NoInput:** Read-only mode; disables all user interaction and presents the current range as static.
  * - **Configurable range:** Set minimum (`min`), maximum (`max`), and step size (`step`) for precise control.
- * - **Step click adjustment:** Use `stepClick` to define increment/decrement amount for keyboard or button-based changes.
  * - **Seeking mode:** Enable `allowSeeking` to let users jump to a value by clicking on the track, with smooth animated transitions controlled by `seekingSpeed`.
  * - **Custom labels:** Display formatted value labels with unit (`labelUnit`), decimal precision (`labelDecimals`), and adjustable label width (`labelWidth`).
  * - **Hug container option:** Remove spacing between slider and container edges with the `hugcontainer` attribute, so the slider sits flush.
@@ -82,7 +81,6 @@ export type ObcSliderDoubleChangeEvent = CustomEvent<{
  * - `min` (number): The minimum allowed value (default: 0).
  * - `max` (number): The maximum allowed value (default: 100).
  * - `step` (number): The increment for value changes (default: 1).
- * - `stepClick` (number): Step size for keyboard or button-based changes (default: 10).
  * - `variant` (`normal` | `enhanced` | `no-input`): Visual and interaction style (default: `normal`).
  * - `allowSeeking` (boolean): If true, clicking the track animates the thumb to the clicked position.
  * - `seekingSpeed` (number): Animation speed for seeking (default: 1/3, i.e., full range in 3 seconds).
@@ -135,7 +133,7 @@ export type ObcSliderDoubleChangeEvent = CustomEvent<{
  *   Default is 100.
  * @property step - The increment for value changes.
  *   If not set, defaults to 1.
- * @property stepClick - Step size for keyboard or button-based changes.
+ * @property stepClick - Has no effect: the double slider has no step buttons, and the arrow keys move a thumb by `step`.
  *   Default is 10.
  * @property allowSeeking - If true, clicking the slider track animates the thumb to the clicked position.
  *   Enables seeking mode for rapid value changes.
@@ -181,6 +179,7 @@ export class ObcSliderDouble extends LitElement {
 
   @property({type: Number}) step: number | undefined;
 
+  /** @deprecated Has no effect. */
   @property({type: Number}) stepClick = 10;
 
   @property({type: String}) variant: ObcSliderDoubleVariant =

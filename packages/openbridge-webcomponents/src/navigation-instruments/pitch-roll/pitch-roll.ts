@@ -68,6 +68,10 @@ const CORNER_GAP_PX = 32;
 const MIN_ARC_HALF_DEG = 2;
 
 /**
+ *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property type - `dual-scale` (default) shows pitch and roll arcs on both opposing sides;
  *   `single-scale` shows one pitch arc on the right and one roll arc at the
  *   bottom, completed by a thin ring.

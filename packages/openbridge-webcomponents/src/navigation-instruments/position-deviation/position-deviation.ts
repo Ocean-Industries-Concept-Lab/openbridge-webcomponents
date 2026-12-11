@@ -123,6 +123,9 @@ const PALETTES: Record<PositionDeviationPriority, DeviationPalette> = {
  *   (chart-style displays); choose `headingUp` when the operator monitors
  *   drift relative to the vessel's own heading (conning-style displays).
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property heading - Heading in degrees (0 = north, clockwise).
  * @property deviation - Distance from the current position to the setpoint, in the same unit as the limits.
  * @property setpointBearing - Bearing from the current position towards the setpoint in degrees (0 = north, clockwise).

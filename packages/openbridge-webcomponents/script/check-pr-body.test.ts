@@ -1,13 +1,30 @@
 import {describe, expect, it} from 'vitest';
+import {denyList, digestEntry} from './check-deny-list';
 import {
   addedA11yStories,
   baselineId,
   checkPrBody,
+  denyListedParts,
   filesAddingOptOuts,
   missingHeadings,
+  onlyRewritesDenyListed,
   templateHeadings,
   untickedDocsBoxes,
 } from './check-pr-body';
+
+// A stand-in for the real list, whose names no test may spell out.
+const list = denyList([digestEntry('forbidden')]);
+
+const changelogDiff = (removed: string, added: string) =>
+  [
+    'diff --git a/packages/x/CHANGELOG.md b/packages/x/CHANGELOG.md',
+    'index 1..2 100644',
+    '--- a/packages/x/CHANGELOG.md',
+    '+++ b/packages/x/CHANGELOG.md',
+    '@@ -5 +5 @@',
+    `-${removed}`,
+    `+${added}`,
+  ].join('\n');
 
 const template =
   '## Summary\n\n## Why\n\n## Alternatives considered (and why not)\n\n## Verification\n\n## Docs\n\n- [ ] docs/agents updated\n';
@@ -84,8 +101,51 @@ describe('filesAddingOptOuts', () => {
   });
 });
 
+describe('denyListedParts', () => {
+  it('names the parts of the PR text that carry a listed name', () => {
+    expect(
+      denyListedParts(
+        {title: 'fix: x', body: 'see Forbidden', 'commit messages': 'y'},
+        list
+      )
+    ).toEqual(['body']);
+  });
+});
+
+describe('onlyRewritesDenyListed', () => {
+  it('accepts a hunk that rewrites a line carrying a listed name', () => {
+    expect(
+      onlyRewritesDenyListed(
+        changelogDiff('- the forbidden tags (#1)', '- the tags (#1)'),
+        list
+      )
+    ).toBe(true);
+  });
+
+  it('rejects any other edit', () => {
+    expect(
+      onlyRewritesDenyListed(
+        changelogDiff('- a fix (#1)', '- the fix (#1)'),
+        list
+      )
+    ).toBe(false);
+    expect(
+      onlyRewritesDenyListed(
+        `${changelogDiff('- the forbidden tags', '- the tags')}\n+- a new entry`,
+        list
+      )
+    ).toBe(false);
+    expect(onlyRewritesDenyListed('', list)).toBe(false);
+  });
+});
+
 describe('checkPrBody', () => {
   const facts = {
+    title: 'fix: x',
+    branch: 'fix/x',
+    commitMessages: 'fix: x',
+    squashMessage: '',
+    changelogDiff: '',
     template,
     changedFiles: [
       'packages/vue-demo/e2e/visual/__screenshots__/linux/icons.png',
@@ -107,17 +167,53 @@ describe('checkPrBody', () => {
   });
 
   it('reports each gap', () => {
-    const problems = checkPrBody({
-      ...facts,
-      body: '## Summary\n\n## Docs\n- [ ] docs/agents updated\n',
-      changedFiles: [...facts.changedFiles, 'packages/x/CHANGELOG.md'],
-    });
+    const problems = checkPrBody(
+      {
+        ...facts,
+        body: '## Summary\n\n## Docs\n- [ ] docs/agents updated\n',
+        changedFiles: [...facts.changedFiles, 'packages/x/CHANGELOG.md'],
+        commitMessages: 'fix: drop the forbidden tags',
+      },
+      list
+    );
     expect(problems.map((p) => p.split(':')[0])).toEqual([
+      'A name on the deny-list, in the commit messages',
       'Missing template sections',
       'Unticked Docs boxes',
       'Baselines this PR adds, moves or removes, not named in the body',
       'Stories added to __a11y__/baseline.json, not named in the body',
-      'CHANGELOG.md is written by the release (docs/agents/generated-code.md); drop the edit.',
+      'CHANGELOG.md is written by the release (docs/agents/ci-and-release.md); drop the edit. The one hand edit it takes rewrites lines that carry a name on the deny-list.',
     ]);
+  });
+
+  it('checks the squash message auto-merge is armed with', () => {
+    expect(
+      checkPrBody(
+        {
+          ...facts,
+          body: body(
+            'vue-demo/icons moved with develop; ui-table--sorted stays.'
+          ),
+          squashMessage: 'chore: drop the forbidden tags (#1)',
+        },
+        list
+      ).map((p) => p.split(':')[0])
+    ).toEqual(['A name on the deny-list, in the squash message']);
+  });
+
+  it('takes a CHANGELOG edit that only rewrites lines carrying a listed name', () => {
+    expect(
+      checkPrBody(
+        {
+          ...facts,
+          body: body(
+            'vue-demo/icons moved with develop; ui-table--sorted stays.'
+          ),
+          changedFiles: [...facts.changedFiles, 'packages/x/CHANGELOG.md'],
+          changelogDiff: changelogDiff('- the forbidden tags', '- the tags'),
+        },
+        list
+      )
+    ).toEqual([]);
   });
 });

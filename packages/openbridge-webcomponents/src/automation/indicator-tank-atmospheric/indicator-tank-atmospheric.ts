@@ -62,6 +62,9 @@ const FRAME_PATH =
  * | ------ | ----------------------------- | ------------------------------ |
  * | `icon` | `hasIcon` and `variant='bar'` | Icon overlay (`obi-*` element) |
  *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @property level - Current level, 0-100 (%)
  * @property data - History samples, 0-100 (%) each, oldest first
  * @availableWhen data variant==trend

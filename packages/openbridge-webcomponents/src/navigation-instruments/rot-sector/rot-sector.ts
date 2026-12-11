@@ -80,6 +80,9 @@ import {AdviceMixin} from '../../svghelpers/advice-mixin.js';
  *
  * @element obc-rot-sector
  *
+ * @base-width: 384px
+ * @base-height: 192px
+ *
  * @property tickmarksInside - Whether to render tickmarks inside the ring.
  * @property primaryTickmarkInterval - Interval for primary tickmarks in value units.
  *   When undefined or <= 0, no primary tickmarks are shown.
@@ -157,10 +160,10 @@ export class ObcRotSector extends AdviceMixin(SetpointMixin(LitElement)) {
   private get _barColor(): string {
     if (this.portStarboard) {
       if (this.value > 0) {
-        return 'var(--instrument-starboard-secondary-color)';
+        return 'var(--instrument-starboard-tertiary-color)';
       }
       if (this.value < 0) {
-        return 'var(--instrument-port-secondary-color)';
+        return 'var(--instrument-port-tertiary-color)';
       }
     }
 
@@ -241,10 +244,10 @@ export class ObcRotSector extends AdviceMixin(SetpointMixin(LitElement)) {
   private get _needleColor(): string {
     if (this.portStarboard) {
       if (this.value > 0) {
-        return 'var(--instrument-starboard-primary-color)';
+        return 'var(--instrument-starboard-secondary-color)';
       }
       if (this.value < 0) {
-        return 'var(--instrument-port-primary-color)';
+        return 'var(--instrument-port-secondary-color)';
       }
       return 'var(--instrument-regular-secondary-color)';
     }

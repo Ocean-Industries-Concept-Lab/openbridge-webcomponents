@@ -152,13 +152,13 @@ export class ObcAdviceFloatingItem extends LitElement {
                 <slot name="primary-icon" slot="primary-icon"></slot>
                 <obi-notification-advice-active
                   slot="secondary-icon"
-                  style="color: var(--instrument-starboard-primary-color)"
+                  style="color: var(--instrument-starboard-secondary-color)"
                 ></obi-notification-advice-active>
               `
             : html`
                 <obi-notification-advice-active
                   slot="primary-icon"
-                  style="color: var(--instrument-starboard-primary-color)"
+                  style="color: var(--instrument-starboard-secondary-color)"
                 ></obi-notification-advice-active>
               `
         }

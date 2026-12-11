@@ -86,6 +86,10 @@ let nextFrameClipId = 0;
  * ## Usage Guidelines
  *
  * Use when the larger `obc-main-engine` is too dense and only a compact visual summary of speed and thrust is needed. Use `obc-main-engine` when setpoints or the larger scale treatment are required.
+ *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @availableWhen rpmValue state==active
  * @availableWhen pitchValue state==active
  * @availableWhen speed state==active

@@ -103,6 +103,9 @@ function isNumber(value: number | undefined | null): value is number {
  *
  * **TODO(designer)**: Figma 20108:142407 shows no pitch values on the ladder.
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property pitch - Pitch in degrees, positive with the front up. The horizon drops below the
  *   symbol as it rises. Any angle is accepted and wraps over a full turn.
  * @property roll - Roll in degrees, positive with the right side down. The horizon and the

@@ -48,6 +48,9 @@ export enum CompassIndicatorDirection {
  * - Set `northUp` to `false` to render a heading-up / course-up presentation
  *   where the arrow stays vertical and the compass face rotates instead.
  *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @property northUp - When `true` (default) the compass face stays north-up and the arrow
  *   rotates by `angle`; when `false` the arrow stays pointing up and the face
  *   rotates instead, the heading-up presentation.

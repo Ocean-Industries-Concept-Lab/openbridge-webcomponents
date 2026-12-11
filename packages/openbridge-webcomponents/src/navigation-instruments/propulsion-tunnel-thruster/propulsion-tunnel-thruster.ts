@@ -76,6 +76,10 @@ let nextClipId = 0;
  *
  * Use for a compact tunnel-thruster cue where the full tunnel-thruster watch
  * layout is not required.
+ *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @availableWhen value state!=Off
  * @availableWhen thrust state!=Off
  * @availableWhen hasSilhouette state!=Off

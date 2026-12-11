@@ -40,6 +40,9 @@ export enum HeadingIndicatorType {
  * - Use `type="HDG"` for the compass-style heading cue.
  * - Use `type="XTD"` for the split-frame cross-track cue.
  *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @property xtd - Cross-track deviation in the range [-1, 1].
  * @availableWhen xtd type==XTD
  * @stable

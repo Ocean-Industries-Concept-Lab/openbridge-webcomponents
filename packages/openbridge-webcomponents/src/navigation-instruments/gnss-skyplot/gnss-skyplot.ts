@@ -113,6 +113,9 @@ const CONSTELLATION_NAMES: Record<SatelliteConstellation, string> = {
  * </script>
  * ```
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property satellites - The satellites to plot; each carries its own azimuth, elevation,
  *   constellation and tracked state.
  * @property priority - Color priority of the markers that have no constellation hue.

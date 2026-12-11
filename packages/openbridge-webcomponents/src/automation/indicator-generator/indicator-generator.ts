@@ -63,6 +63,9 @@ const ICON_TILDE_PATH =
  * | ------ | --------- | ------------------------------------------------ |
  * | `icon` | always    | Center icon, defaults to the generator G~ glyph  |
  *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @property level - Outer progress ring sweep, 0-100 (%)
  * @availableWhen level variant!=button && value!=off
  * @property secondaryLevel - Inner progress ring sweep, 0-100 (%), double-bar only
