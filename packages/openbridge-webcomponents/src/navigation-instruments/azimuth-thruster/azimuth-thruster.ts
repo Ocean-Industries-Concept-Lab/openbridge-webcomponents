@@ -26,6 +26,10 @@ import {PropellerType} from '../thruster/propeller.js';
 import {customElement} from '../../decorator.js';
 
 /**
+ *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @availableWhen newAngleSetpoint angleSetpoint!=undefined
  * @availableWhen atAngleSetpoint angleSetpoint!=undefined && autoAtAngleSetpoint==false
  * @availableWhen angleSetpointAtZeroDeadband angleSetpoint!=undefined

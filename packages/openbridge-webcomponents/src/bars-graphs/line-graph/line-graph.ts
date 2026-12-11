@@ -74,6 +74,10 @@ import {ObcChartLineBase} from '../../building-blocks/chart-line/chart-line-base
  * ```html
  * <obc-line-graph lineMode="straight" .showPoints="${true}"></obc-line-graph>
  * ```
+ *
+ * @base-width: 480px
+ * @base-height: 320px
+ *
  * @beta
  */
 @customElement('obc-line-graph')

@@ -87,6 +87,9 @@ export enum AreaFillMode {
  * </script>
  * ```
  *
+ * @base-width: 480px
+ * @base-height: 320px
+ *
  * @property stacked - Stack multi-series datasets vertically on y-axis.
  *   Ignored for single-series and threshold fill mode.
  * @property fillMode - Fill rendering mode: `semitransparent` (default) fills at 50% alpha,

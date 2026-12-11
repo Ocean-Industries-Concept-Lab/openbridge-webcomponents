@@ -34,9 +34,9 @@ import {customElement} from '../../decorator.js';
  * use `obc-heat-pump` and for heat exchangers `obc-heat-exchanger`; the
  * three tiles differ only in footprint, icon and split geometry.
  *
- * @ignition-base-width: 56px
- * @ignition-base-height: 142px
- * @ignition-center-horizontal
+ * @base-width: 56px
+ * @base-height: 142px
+ * @base-center-horizontal
  *
  * @slot badges - Custom badges, overriding the enum-driven defaults.
  * @slot tag - Text or element replacing the `tag` property readout.

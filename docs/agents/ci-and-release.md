@@ -54,7 +54,11 @@ A release commits back as `chore(release): <version> [skip ci]`, updating
 `package-lock.json`.
 
 **CHANGELOG.md is generated** by `@semantic-release/changelog` — never hand-edit
-it. See [`generated-code.md`](generated-code.md).
+it, except to take out a name on the deny-list that a commit message brought in
+([`coding-standards.md` § Deny-list](coding-standards.md#deny-list)). The
+release notes print every issue reference in a commit body after "closes",
+closing keyword or not: keep follow-ups and `owner/repo#N` references in the
+PR body, out of the squash message.
 
 One release publishes **six** npm packages: the core, the vue / svelte / react
 wrappers, `openbridge-webcomponents-ng/dist`, and the full-bundle directory. The
@@ -85,17 +89,17 @@ A vulnerability is fixed in private and released on both lines at once.
 
 ## The nine workflows
 
-| Workflow                                   | Trigger                                     | Purpose                                                                                                                                    |
-| ------------------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `build.yml`                                | push + PR, all branches                     | typecheck, `analyze`, the `lint:*` suite including `lint:agents`, `format:check`, `fix-imports:check`, ESLint for the two demos            |
-| `visual-testing.yml`                       | push + PR on `develop` / `stable`           | Playwright snapshot suite, then the axe run against `__a11y__/baseline.json`; the vue demo's functional and visual Playwright tests        |
-| `pr-title-lint.yml`                        | PR opened / edited / synchronize / reopened | Conventional Commits check on the PR title                                                                                                 |
-| `pr-body.yml`                              | PR opened / edited / synchronize / reopened | the PR body against the template and the diff: sections, Docs boxes, named baselines, axe entries and opt-out tags, no `CHANGELOG.md` edit |
-| `windows-angular-build.yml`                | push + PR, all branches                     | the Angular wrapper built on `windows-latest` — CRLF and backslash path separators have leaked into generated imports before               |
-| `release.yml`                              | push to `develop` / `stable`, or manual     | `build:full` then `semantic-release`; on `stable`, merges `stable` back into `develop`                                                     |
-| `firebase-hosting-merge.yml`               | after `release.yml` on `develop` / `stable` | deploys Storybook and the vue demo from the branch tip: develop to `openbridge-next-*`, stable to `openbridge-*`                           |
-| `firebase-hosting-pull-request.yml`        | PR                                          | builds the demo preview                                                                                                                    |
-| `firebase-hosting-pull-request-deploy.yml` | after the build workflow completes          | publishes the preview                                                                                                                      |
+| Workflow                                   | Trigger                                                          | Purpose                                                                                                                                                                                                                          |
+| ------------------------------------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `build.yml`                                | push + PR, all branches                                          | typecheck, `analyze`, the `lint:*` suite including `lint:agents`, `format:check`, `fix-imports:check`, ESLint for the two demos                                                                                                  |
+| `visual-testing.yml`                       | push + PR on `develop` / `stable`                                | Playwright snapshot suite, then the axe run against `__a11y__/baseline.json`; the vue demo's functional and visual Playwright tests                                                                                              |
+| `pr-title-lint.yml`                        | PR opened / edited / synchronize / reopened                      | Conventional Commits check on the PR title                                                                                                                                                                                       |
+| `pr-body.yml`                              | PR opened / edited / synchronize / reopened / auto-merge enabled | the PR body against the template and the diff: sections, Docs boxes, named baselines, axe entries and opt-out tags, no `CHANGELOG.md` edit; no name on the deny-list in the title, body, branch, commits or armed squash message |
+| `windows-angular-build.yml`                | push + PR, all branches                                          | the Angular wrapper built on `windows-latest` — CRLF and backslash path separators have leaked into generated imports before                                                                                                     |
+| `release.yml`                              | push to `develop` / `stable`, or manual                          | `build:full` then `semantic-release`; on `stable`, merges `stable` back into `develop`                                                                                                                                           |
+| `firebase-hosting-merge.yml`               | after `release.yml` on `develop` / `stable`                      | deploys Storybook and the vue demo from the branch tip: develop to `openbridge-next-*`, stable to `openbridge-*`                                                                                                                 |
+| `firebase-hosting-pull-request.yml`        | PR                                                               | builds the demo preview                                                                                                                                                                                                          |
+| `firebase-hosting-pull-request-deploy.yml` | after the build workflow completes                               | publishes the preview                                                                                                                                                                                                            |
 
 The lint job of `build.yml` and the `connector-diagram` job of
 `visual-testing.yml` also cover `packages/connector-diagram`
@@ -148,13 +152,14 @@ other package in the monorepo uses this convention.
 The manifest is the single source for property docs, so several steps hang off
 `npm run analyze` (`cem analyze` + `script/sort-custom-element-manifest.ts`):
 
-| Piece                            | What it does                                                                                             |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `script/cem-plugins/`            | `available-when.mjs` resolves `@availableWhen` into `availableWhenIf`; `module-docs.mjs` lifts `@module` |
-| `script/inject-docs.ts`          | writes manifest descriptions into `dist/**/*.d.ts` (`--dts`) and the Svelte wrappers (`--svelte`)        |
-| `script/compare-manifests.ts`    | diffs two `custom-elements.json` files — the guard for "docs moved, manifest unchanged" refactors        |
-| `npm run lint:comments`          | the comment-style ESLint config (`eslint.comments.config.mjs`); every rule is an error                   |
-| `npm run lint:fix:property-docs` | the same config with `--fix`; hoists inline property JSDoc into the class header                         |
+| Piece                            | What it does                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `script/cem-plugins/`            | `available-when.mjs` resolves `@availableWhen` into `availableWhenIf`; `module-docs.mjs` lifts `@module`; `lifecycle.mjs` writes the class lifecycle tag as `lifecycle`                                                                                                                                                                                                                                                                 |
+| `script/generate-llms-txt.ts`    | the last step of `analyze`: writes the gitignored `llms/` (`llms.txt`, `llms-full.txt`, a markdown page per component and per guide) from the manifest, `docs/*.mdx`, the stories and `docs/agents` frontmatter; `postbuild-storybook` copies it into `storybook-static`, so the deployed Storybook serves `/llms.txt`, and `files` ships it in the package. `--channel next\|latest` (or `LLMS_CHANNEL`) picks the hosts the links use |
+| `script/inject-docs.ts`          | writes manifest descriptions into `dist/**/*.d.ts` (`--dts`) and the Svelte wrappers (`--svelte`)                                                                                                                                                                                                                                                                                                                                       |
+| `script/compare-manifests.ts`    | diffs two `custom-elements.json` files — the guard for "docs moved, manifest unchanged" refactors                                                                                                                                                                                                                                                                                                                                       |
+| `npm run lint:comments`          | the comment-style ESLint config (`eslint.comments.config.mjs`); every rule is an error                                                                                                                                                                                                                                                                                                                                                  |
+| `npm run lint:fix:property-docs` | the same config with `--fix`; hoists inline property JSDoc into the class header                                                                                                                                                                                                                                                                                                                                                        |
 
 Order matters: injection reads the manifest and writes into build output, so it
 runs **after** both. `build:full` ends `... build:ts && analyze && inject:dts &&

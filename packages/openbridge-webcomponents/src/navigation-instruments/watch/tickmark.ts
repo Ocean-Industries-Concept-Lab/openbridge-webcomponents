@@ -130,6 +130,18 @@ export function tickmark(
     innerRadius = 328 / 2 + rOff;
     outerRadius = 336 / 2 + rOff;
   } else {
+    if (text && rotation !== undefined) {
+      return [
+        turningLabelSvg(text, {
+          rad,
+          inside,
+          scale: safeScale,
+          textRadius,
+          rotation,
+          maxDigits,
+        }),
+      ];
+    }
     return [
       textSvg(text ?? '', {
         angle,
@@ -177,17 +189,49 @@ export function tickmark(
         }),
       ];
     } else {
-      const newRadius =
-        textRadius + ((4 / safeScale + 5) * (inside ? -1 : 1) * maxDigits) / 2;
-      const textX = Math.sin(rad) * newRadius;
-      const textY = -Math.cos(rad) * newRadius;
       return [
         tick,
-        svg`<text x=${textX} y=${textY} class="label rotate ${inside ? 'inside' : ''}" transform="rotate(${-rotation})" transform-origin="${textX} ${textY}">${text}</text>`,
+        turningLabelSvg(text, {
+          rad,
+          inside,
+          scale: safeScale,
+          textRadius,
+          rotation,
+          maxDigits,
+        }),
       ];
     }
   }
   return tick;
+}
+
+/**
+ * A label on a card that turns: centred on its mark, far enough out to clear
+ * the ring at any angle, and turned back so the text stays upright.
+ */
+function turningLabelSvg(
+  text: string,
+  {
+    rad,
+    inside,
+    scale,
+    textRadius,
+    rotation,
+    maxDigits,
+  }: {
+    rad: number;
+    inside: boolean;
+    scale: number;
+    textRadius: number;
+    rotation: number;
+    maxDigits: number;
+  }
+) {
+  const newRadius =
+    textRadius + ((4 / scale + 5) * (inside ? -1 : 1) * maxDigits) / 2;
+  const textX = Math.sin(rad) * newRadius;
+  const textY = -Math.cos(rad) * newRadius;
+  return svg`<text x=${textX} y=${textY} class="label rotate ${inside ? 'inside' : ''}" transform="rotate(${-rotation})" transform-origin="${textX} ${textY}">${text}</text>`;
 }
 
 function textSvg(
