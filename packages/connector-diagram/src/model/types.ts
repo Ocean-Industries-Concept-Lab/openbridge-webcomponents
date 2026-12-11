@@ -101,7 +101,7 @@ export interface Zone {
   w: number
   h: number
   label?: string
-  /** Perspective view path shown when the zone expands at runtime. Non-empty
+  /** View path shown when the zone expands at runtime. Non-empty
    *  makes the zone an expandable region card. */
   detailView?: string
   /** Extra params for the detail view; the host injects zoneId/zoneLabel. */

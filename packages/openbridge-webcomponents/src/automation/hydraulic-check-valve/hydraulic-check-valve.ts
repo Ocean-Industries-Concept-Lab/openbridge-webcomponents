@@ -18,6 +18,9 @@ import '../../icons/icon-hydraulic-13.js';
  * Use alongside `<obc-hydraulic-valve-4-3>` and `<obc-hydraulic-valve-x-2>`
  * for consistent styling of valves without switchable positions.
  *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @experimental
  *
  * @property ariaLabel - Accessible name for the symbol.

@@ -127,11 +127,15 @@ const RADIAL_BAR_WATCHED_PROP_NAMES = [
  * </script>
  * ```
  *
+ * @base-width: 320px
+ * @base-height: 320px
+ *
  * @property data - Array of values for each ring (set via JavaScript)
  * @property colors - Custom ring colors (set via JavaScript) with fallback to theme palette
  * @property max - Maximum value for calculating remaining empty area, default: 100
  * @property circumference - Arc span in degrees: 360 for full circle, 270 for 3/4 circle, default: 270
- * @property legend - Whether to display the legend below the chart, default: false
+ * @property legend - Whether to display the legend to the right of the chart, default: false.
+ *   The legend adds its own width to the element.
  * @property showDebugOverlay - Show debug overlay for development, default: false
  * @property fixedHeight - Fixed height of the chart in pixels (determines chart circumference), default: 320. The chart's circumference is always based on this fixed height to match other radial instruments.
  * @property minRingThickness - Minimum thickness of each ring in pixels, excluding borders, default: 16

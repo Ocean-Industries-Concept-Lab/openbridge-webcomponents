@@ -1,0 +1,54 @@
+* {
+  box-sizing: border-box;
+}
+
+.container {
+  position: relative; /* containing block for the three stacked layers */
+  width: 100%;
+  height: 100%;
+
+  --attitude-symbol-color: var(--element-neutral-color);
+  --attitude-accent-color: var(--instrument-regular-secondary-color);
+}
+
+.container.enhanced {
+  --attitude-symbol-color: var(--element-neutral-enhanced-color);
+  --attitude-accent-color: var(--instrument-enhanced-secondary-color);
+}
+
+/* The horizon sits under the watch so the roll scale band covers it. */
+.container > obc-watch,
+.container > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ground {
+  fill: var(--instrument-frame-secondary-color);
+}
+
+/* Regular colour in both priorities, as the design draws it. */
+.horizon-line {
+  stroke: var(--instrument-regular-secondary-color);
+  stroke-width: 2;
+}
+
+.rung {
+  stroke: var(--instrument-frame-tertiary-color);
+}
+
+.face-outline {
+  fill: none;
+  stroke: var(--instrument-frame-tertiary-color);
+}
+
+.vessel-symbol path {
+  fill: var(--attitude-symbol-color);
+}
+
+.vessel-symbol circle {
+  fill: var(--attitude-accent-color);
+}

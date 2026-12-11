@@ -76,8 +76,8 @@
 }
 
 .wrapper.enhanced .visible-wrapper {
-  border-color: var(--instrument-starboard-primary-color);
-  background: var(--instrument-starboard-primary-color);
+  border-color: var(--instrument-starboard-secondary-color);
+  background: var(--instrument-starboard-secondary-color);
 }
 
 .icon-container {
@@ -113,12 +113,12 @@ obi-notification-advice-active {
 }
 
 .wrapper.flat.is-active obi-notification-advice-active {
-  color: var(--instrument-starboard-primary-color);
+  color: var(--instrument-starboard-secondary-color);
 }
 
 .wrapper.normal obi-notification-advice,
 .wrapper.normal obi-notification-advice-active {
-  color: var(--instrument-starboard-primary-color);
+  color: var(--instrument-starboard-secondary-color);
 }
 
 .wrapper.normal .count-label {

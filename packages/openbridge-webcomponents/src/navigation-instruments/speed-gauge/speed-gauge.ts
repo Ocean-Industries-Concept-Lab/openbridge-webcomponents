@@ -87,6 +87,9 @@ export type SpeedAdvice = AdviceInput & {minSpeed: number; maxSpeed: number};
  *
  * @element obc-speed-gauge
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property tickmarksInside - Whether to render tickmarks inside the ring.
  * @property tickmarkInterval - Interval for tickmarks in speed units.
  *   When undefined or <= 0, no tickmarks are shown (only the zero mark).

@@ -154,7 +154,9 @@ of its invariants are invisible in the template.
   size everywhere. Because `xMidYMid meet` scales the viewBox uniformly,
   `barThickness` is expressed in viewBox units, and the cross-axis size is
   picked as `cellWidth * 384 / cellHeight` so width-fit and height-fit match
-  and no horizontal gutter appears.
+  and no horizontal gutter appears. The advice column beside the bar is
+  pixels, so its reserve is converted with the cell's own scale
+  (`fixedAspectRatioScale`) before it comes off that cross-axis size.
 - **Graph mode forwards the measured cell size** as gauge-trend's width and
   height, which it reads as an aspect-ratio reference; its own ResizeObserver
   then takes the wrapper's `clientWidth` and derives the height. Rendering
@@ -218,16 +220,24 @@ The abstract button base, `obc-automation-tank`, the specialty-tank base and `ob
 
 ## Badge Positioning
 
-The abstract base exposes four **enum-driven** badge properties (defined in `abstract-automation-button.ts`) that render an `<obc-automation-badge>` in a fixed corner slot. Each defaults to `None` (no badge); a non-`None` value resolves to a specific `ObcAutomationBadgeType`. The legacy `badge-top-*` / `badge-bottom-*` slots still work and override the enum default for backward compatibility.
+The abstract base exposes four **enum-driven** badge properties (defined in `abstract-automation-button.ts`) that render an `<obc-automation-badge>` in a corner slot. Each defaults to `None` (no badge); a non-`None` value resolves to a specific `ObcAutomationBadgeType`. The legacy `badge-top-*` / `badge-bottom-*` slots still work and override the enum default for backward compatibility.
 
-| Property             | Enum                                 | Values                                                         | Corner       |
-| -------------------- | ------------------------------------ | -------------------------------------------------------------- | ------------ |
-| `badgeControl`       | `AutomationButtonBadgeControl`       | `none`, `local`, `local-only`, `manual`, `manual-only`, `auto` | top-left     |
-| `badgeAlert`         | `AutomationButtonBadgeAlert`         | `none`, `silence`, `caution`, `warning`, `alarm`               | top-right    |
-| `badgeInterlock`     | `AutomationButtonBadgeInterlock`     | `none`, `interlock`, `interlock-inhibit`                       | bottom-left  |
-| `badgeCommandLocked` | `AutomationButtonBadgeCommandLocked` | `none`, `command-locked`                                       | bottom-right |
+| Property             | Enum                                 | Values                                                                                                                                       | Default corner |
+| -------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `badgeControl`       | `AutomationButtonBadgeControl`       | `none`, `local`, `local-only`, `manual`, `manual-only`, `auto`                                                                               | top-left       |
+| `badgeAlert`         | `AutomationButtonBadgeAlert`         | `none`, `silence`, `shelved`, `caution`, `warning`, `alarm`, `level-critical`, `level-high`, `level-medium`, `level-low`, `level-diagnostic` | top-right      |
+| `badgeInterlock`     | `AutomationButtonBadgeInterlock`     | `none`, `interlock`, `interlock-inhibit`, `simulation`                                                                                       | bottom-left    |
+| `badgeCommandLocked` | `AutomationButtonBadgeCommandLocked` | `none`, `command-locked`, `simulation`                                                                                                       | bottom-right   |
 
 Badge spacer logic is computed from readout position and which badges are present (enum-resolved or slotted). Do not hard-code spacer visibility.
+
+**The corners follow a badge layout** (`automation-button/badge-layout.ts`): a map from corner (`topLeft`, `topRight`, `bottomLeft`, `bottomRight`) to `AutomationButtonBadgeKind`. The app sets one for every device with `setAutomationBadgeLayout()`; a device's `badgeLayout` property changes single corners on top of it. A corner left out inherits, `null` empties it, and a kind moved to a new corner leaves the one it came from, so a badge never shows twice. The slots stay named by corner, so a slotted badge overrides whatever the layout puts there. A story that sets the global layout resets it in its `beforeEach` cleanup, or it leaks into the next snapshot.
+
+`obc-automation-badge` also draws one capital letter (`letter-a` to `letter-z`) as text in the body font, sized to the outlines of the design; no badge enum has a letter value; a device shows one in place of a symbol through the symbol override below.
+
+**A letter can replace a badge symbol** (`automation-button/badge-symbols.ts`): a map from badge property (`control`, `alert`, `interlock`, `commandLocked`) to a map from enum value to a letter, for example `{commandLocked: {simulation: 's'}}`. The app sets one for every device with `setAutomationBadgeSymbolOverride()`; a device's `badgeSymbolOverride` property adds or replaces letters value by value on top of it, and `null` brings the symbol back. The letter is drawn by the `letter-<x>` badge types, either case accepted; a `none` value never gets a badge. The buttons, `obc-automation-tank` and the specialty tanks all take the property and the global setter, and all map their enums through `automationBadgeType()` in the same module — add a new enum value there, not in a device. A story that sets the global override resets it in its `beforeEach` cleanup.
+
+**Both app-wide values are `GlobalSetting`s** (`internal/global-setting.ts`, shared with the alert standard), and `BadgeSettingsController` (`automation-button/badge-settings-controller.ts`) holds a controller for each, so a device re-renders when either changes and comes back current after a change made while it was detached.
 
 `obc-automation-tank` mirrors the same four properties and the same enum imports, but rendering happens inside its own `.badges` cell — the corner-slot model does not apply there. When adding a new button-based device, spread `argTypesAbstractAutomationButton` (or one of its variant-specific re-exports) into the story meta so the four select controls are exposed in Storybook (see `analog-valve.stories.ts` for the canonical pattern).
 
