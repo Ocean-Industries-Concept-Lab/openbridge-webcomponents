@@ -23,7 +23,7 @@ import {
   PORT_STARBOARD_DEFAULT_ELEMENTS,
   PortStarboardSides,
   PortStarboardElement,
-  PortStarboardShade,
+  PortStarboardRole,
   type PortStarboardSign,
   portStarboardSignOf,
   resolvePortStarboardColor,
@@ -233,7 +233,7 @@ export class ObcSpeedGauge extends AdviceMixin(SetpointMixin(LitElement)) {
         elements: this.portStarboardElements,
         element: PortStarboardElement.bar,
         sign: portStarboardSignOf(this.speed),
-        shade: PortStarboardShade.light,
+        role: PortStarboardRole.tertiary,
       }) ??
       (this.priority === Priority.enhanced
         ? 'var(--instrument-enhanced-tertiary-color)'
@@ -326,7 +326,7 @@ export class ObcSpeedGauge extends AdviceMixin(SetpointMixin(LitElement)) {
         elements: this.portStarboardElements,
         element: PortStarboardElement.needle,
         sign: portStarboardSignOf(this.speed),
-        shade: PortStarboardShade.dark,
+        role: PortStarboardRole.secondary,
         neutralDark: true,
       }) ??
       (this.priority === Priority.enhanced
@@ -432,15 +432,17 @@ export class ObcSpeedGauge extends AdviceMixin(SetpointMixin(LitElement)) {
     /* PORT/STBD mode: recolor the centred value through the readout's public
        theming hooks, so it follows the needle rather than the priority. */
     .speed-gauge-value-starboard {
-      --obc-readout-value-color: var(--instrument-starboard-primary-color);
+      --obc-readout-value-color: var(--instrument-starboard-secondary-color);
       --obc-readout-value-enhanced-color: var(
-        --instrument-starboard-primary-color
+        --instrument-starboard-secondary-color
       );
     }
 
     .speed-gauge-value-port {
-      --obc-readout-value-color: var(--instrument-port-primary-color);
-      --obc-readout-value-enhanced-color: var(--instrument-port-primary-color);
+      --obc-readout-value-color: var(--instrument-port-secondary-color);
+      --obc-readout-value-enhanced-color: var(
+        --instrument-port-secondary-color
+      );
     }
 
     .speed-gauge-value {

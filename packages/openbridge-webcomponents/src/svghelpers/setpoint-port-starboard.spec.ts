@@ -21,7 +21,7 @@ describe('getSetpointFillColor with a port/starboard sign', () => {
     ).toBe('var(--instrument-regular-primary-color)');
   });
 
-  it('uses the dark port/starboard token for calm states', () => {
+  it('uses the primary port/starboard token for calm states', () => {
     expect(
       getSetpointFillColor(
         SetpointVisualState.notEqual,

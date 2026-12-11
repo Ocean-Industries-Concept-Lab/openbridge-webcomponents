@@ -36,7 +36,7 @@ import {
   PORT_STARBOARD_DEFAULT_ELEMENTS,
   PortStarboardSides,
   PortStarboardElement,
-  PortStarboardShade,
+  PortStarboardRole,
   type PortStarboardSign,
   portStarboardSignOf,
   resolvePortStarboardColor,
@@ -268,14 +268,14 @@ export class ObcTopViewPropulsion extends LitElement {
    */
   private portStarboardColorFor(
     element: PortStarboardElement,
-    shade: PortStarboardShade,
+    role: PortStarboardRole,
     value: number
   ): string | undefined {
     return resolvePortStarboardColor({
       enabled: this.portStarboard,
       elements: this.portStarboardElements,
       element,
-      shade,
+      role,
       sign: portStarboardSignOf(value),
     });
   }
@@ -395,7 +395,7 @@ export class ObcTopViewPropulsion extends LitElement {
         fillColor:
           this.portStarboardColorFor(
             PortStarboardElement.bar,
-            PortStarboardShade.light,
+            PortStarboardRole.tertiary,
             this.primaryValue
           ) ??
           (this.isEnhanced
@@ -412,7 +412,7 @@ export class ObcTopViewPropulsion extends LitElement {
       ? 'var(--instrument-frame-tertiary-color)'
       : (this.portStarboardColorFor(
           PortStarboardElement.needle,
-          PortStarboardShade.dark,
+          PortStarboardRole.secondary,
           this.primaryValue
         ) ??
         (this.isEnhanced
@@ -422,7 +422,7 @@ export class ObcTopViewPropulsion extends LitElement {
       ? 'var(--border-silhouette-color)'
       : (this.portStarboardColorFor(
           PortStarboardElement.needle,
-          PortStarboardShade.light,
+          PortStarboardRole.tertiary,
           this.primaryValue
         ) ??
         (this.isEnhanced
@@ -444,7 +444,7 @@ export class ObcTopViewPropulsion extends LitElement {
     }
     const portStarboard = this.portStarboardColorFor(
       PortStarboardElement.bar,
-      PortStarboardShade.dark,
+      PortStarboardRole.secondary,
       this.pitch
     );
     if (portStarboard) return portStarboard;

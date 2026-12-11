@@ -9,7 +9,7 @@ import {
 } from '../../svghelpers/math.js';
 import {
   PortStarboardElement,
-  PortStarboardShade,
+  PortStarboardRole,
   PortStarboardSource,
   portStarboardSourceSign,
   resolvePortStarboardColor,
@@ -166,7 +166,7 @@ export class ObcPropulsionAzimuthIndicator extends LitElement {
         this.azimuth,
         this.value
       ),
-      shade: PortStarboardShade.dark,
+      role: PortStarboardRole.secondary,
     });
     if (portStarboard) return portStarboard;
     return this.type === PropulsionAzimuthIndicatorType.regular

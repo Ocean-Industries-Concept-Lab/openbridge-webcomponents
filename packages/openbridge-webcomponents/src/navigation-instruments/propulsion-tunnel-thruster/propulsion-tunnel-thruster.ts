@@ -4,7 +4,7 @@ import {customElement} from '../../decorator.js';
 import {clamp} from '../../svghelpers/math.js';
 import {
   PortStarboardElement,
-  PortStarboardShade,
+  PortStarboardRole,
   portStarboardSignOf,
   resolvePortStarboardColor,
 } from '../../svghelpers/port-starboard.js';
@@ -157,7 +157,7 @@ export class ObcTunnelThruster extends LitElement {
       elements: undefined,
       element: PortStarboardElement.bar,
       sign: portStarboardSignOf(this.value),
-      shade: PortStarboardShade.dark,
+      role: PortStarboardRole.secondary,
     });
     if (portStarboard) return portStarboard;
 

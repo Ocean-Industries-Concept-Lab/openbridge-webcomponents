@@ -6,7 +6,7 @@ import {degToRad, clamp} from '../../svghelpers/math.js';
 import {
   PORT_STARBOARD_DEFAULT_ELEMENTS,
   PortStarboardElement,
-  PortStarboardShade,
+  PortStarboardRole,
   portStarboardSignOf,
   resolvePortStarboardColor,
 } from '../../svghelpers/port-starboard.js';
@@ -297,13 +297,13 @@ export class ObcRudderIndicator extends LitElement {
   /**
    * PORT/STBD color for one part, or `undefined` to keep the state color. The
    * sector and zero line are `*-tertiary-color` elements and the needle and
-   * setpoint marker `*-secondary-color` ones, so the shade rule splits them
-   * into the light and dark sides of the palette. The `off` state never
-   * recolors.
+   * setpoint marker `*-secondary-color` ones, and each keeps its role in the
+   * port/starboard palette (`svghelpers/port-starboard.ts`). The `off` state
+   * never recolors.
    */
   private portStarboardPartColor(
     element: PortStarboardElement,
-    shade: PortStarboardShade
+    role: PortStarboardRole
   ): string | undefined {
     if (this.state === RudderIndicatorState.Off) {
       return undefined;
@@ -313,8 +313,8 @@ export class ObcRudderIndicator extends LitElement {
       elements: this.portStarboardElements,
       element,
       sign: portStarboardSignOf(clampAngle(this.angle)),
-      shade,
-      neutralDark: shade === PortStarboardShade.dark,
+      role,
+      neutralDark: role === PortStarboardRole.secondary,
     });
   }
 
@@ -395,7 +395,7 @@ export class ObcRudderIndicator extends LitElement {
         fill="${
           this.portStarboardPartColor(
             PortStarboardElement.zeroLine,
-            PortStarboardShade.light
+            PortStarboardRole.tertiary
           ) ?? this.activeTrackColor
         }"
       />
@@ -439,7 +439,7 @@ export class ObcRudderIndicator extends LitElement {
           fill="${
             this.portStarboardPartColor(
               PortStarboardElement.bar,
-              PortStarboardShade.light
+              PortStarboardRole.tertiary
             ) ?? this.activeTrackColor
           }"
         />
@@ -460,7 +460,7 @@ export class ObcRudderIndicator extends LitElement {
           fill="${
             this.portStarboardPartColor(
               PortStarboardElement.needle,
-              PortStarboardShade.dark
+              PortStarboardRole.secondary
             ) ?? this.activeColor
           }"
         />
@@ -495,7 +495,7 @@ export class ObcRudderIndicator extends LitElement {
         elements: this.portStarboardElements,
         element: PortStarboardElement.setpoint,
         sign: portStarboardSignOf(setpoint),
-        shade: PortStarboardShade.dark,
+        role: PortStarboardRole.secondary,
       }) ?? 'var(--instrument-regular-secondary-color)';
 
     return svg`

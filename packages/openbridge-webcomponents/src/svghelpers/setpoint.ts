@@ -81,7 +81,7 @@ import {SVGTemplateResult, svg} from 'lit';
 import {normalizeAngle} from './math.js';
 import {
   portStarboardColor,
-  PortStarboardShade,
+  PortStarboardRole,
   type PortStarboardSign,
 } from './port-starboard.js';
 
@@ -383,11 +383,11 @@ export function getSetpointFillColor(
     }
   }
 
-  // PORT/STBD mode: the marker is a normal-mode `*-primary-color` element, so
-  // the shade rule maps it to the dark port/starboard token.
+  // PORT/STBD mode: the marker is a `*-primary-color` element in the regular
+  // and enhanced palettes, so it keeps the primary role.
   const portStarboard = portStarboardColor(
     portStarboardSign,
-    PortStarboardShade.dark
+    PortStarboardRole.primary
   );
   if (portStarboard) {
     return portStarboard;

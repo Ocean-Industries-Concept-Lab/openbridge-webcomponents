@@ -30,7 +30,7 @@ import {
   hasPortStarboardElement,
   PORT_STARBOARD_DEFAULT_ELEMENTS,
   PortStarboardElement,
-  PortStarboardShade,
+  PortStarboardRole,
   type PortStarboardSign,
   portStarboardSignOf,
   resolvePortStarboardColor,
@@ -937,7 +937,7 @@ export function thrusterColors(
       enabled: true,
       elements: portStarboard.elements,
       sign: portStarboard.sign,
-      shade: PortStarboardShade.dark,
+      role: PortStarboardRole.secondary,
     };
     const bar = resolvePortStarboardColor({
       ...shared,

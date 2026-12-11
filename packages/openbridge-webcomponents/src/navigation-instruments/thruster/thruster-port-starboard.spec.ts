@@ -22,7 +22,7 @@ describe('thrusterColors with the PORT/STBD mode', () => {
     expect(colors.arrowColor).toBe('var(--instrument-regular-secondary-color)');
   });
 
-  it('maps bar, zero line and arrow to the dark token for positive thrust', () => {
+  it('maps bar, zero line and arrow to the secondary token for positive thrust', () => {
     const colors = thrusterColors(
       idle,
       InstrumentState.active,
@@ -33,11 +33,13 @@ describe('thrusterColors with the PORT/STBD mode', () => {
         sign: 1,
       }
     );
-    expect(colors.boxColor).toBe('var(--instrument-starboard-primary-color)');
+    expect(colors.boxColor).toBe('var(--instrument-starboard-secondary-color)');
     expect(colors.zeroLineColor).toBe(
-      'var(--instrument-starboard-primary-color)'
+      'var(--instrument-starboard-secondary-color)'
     );
-    expect(colors.arrowColor).toBe('var(--instrument-starboard-primary-color)');
+    expect(colors.arrowColor).toBe(
+      'var(--instrument-starboard-secondary-color)'
+    );
   });
 
   it('maps to the port token for negative thrust', () => {
@@ -51,7 +53,7 @@ describe('thrusterColors with the PORT/STBD mode', () => {
         sign: -1,
       }
     );
-    expect(colors.boxColor).toBe('var(--instrument-port-primary-color)');
+    expect(colors.boxColor).toBe('var(--instrument-port-secondary-color)');
   });
 
   it('honours the element opt-out list', () => {
@@ -65,7 +67,7 @@ describe('thrusterColors with the PORT/STBD mode', () => {
         sign: 1,
       }
     );
-    expect(colors.boxColor).toBe('var(--instrument-starboard-primary-color)');
+    expect(colors.boxColor).toBe('var(--instrument-starboard-secondary-color)');
     expect(colors.zeroLineColor).toBe(
       'var(--instrument-enhanced-secondary-color)'
     );
@@ -94,7 +96,7 @@ describe('thrusterColors with the PORT/STBD mode', () => {
       {enabled: true, elements: PORT_STARBOARD_DEFAULT_ELEMENTS, sign: 1}
     );
     expect(colors.setPointColor).toBe(
-      'var(--instrument-starboard-primary-color)'
+      'var(--instrument-starboard-secondary-color)'
     );
   });
 

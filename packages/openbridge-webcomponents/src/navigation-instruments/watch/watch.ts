@@ -27,7 +27,7 @@ import {
   PORT_STARBOARD_DEFAULT_ELEMENTS,
   portStarboardColor,
   PortStarboardElement,
-  PortStarboardShade,
+  PortStarboardRole,
   type PortStarboardSign,
   portStarboardSignOf,
   PortStarboardSides,
@@ -621,7 +621,7 @@ export class ObcWatch extends LitElement {
           roundOutsideCut: false,
           roundInsideCut: false,
         })}
-        fill=${portStarboardColor(sign, PortStarboardShade.light)}
+        fill=${portStarboardColor(sign, PortStarboardRole.tertiary)}
         stroke="none"
       />`;
     const halves: SVGTemplateResult[] = [];
@@ -1661,7 +1661,7 @@ export class ObcWatch extends LitElement {
         sides.starboard
           ? svg`<path
         d="M 0 ${-r} A ${r} ${r} 0 0 1 0 ${r} Z"
-        fill=${portStarboardColor(1, PortStarboardShade.light)}
+        fill=${portStarboardColor(1, PortStarboardRole.tertiary)}
         stroke="none"
       />`
           : nothing
@@ -1670,7 +1670,7 @@ export class ObcWatch extends LitElement {
         sides.port
           ? svg`<path
         d="M 0 ${r} A ${r} ${r} 0 0 1 0 ${-r} Z"
-        fill=${portStarboardColor(-1, PortStarboardShade.light)}
+        fill=${portStarboardColor(-1, PortStarboardRole.tertiary)}
         stroke="none"
       />`
           : nothing

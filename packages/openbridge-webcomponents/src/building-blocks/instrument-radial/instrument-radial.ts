@@ -16,7 +16,7 @@ import {
   PORT_STARBOARD_DEFAULT_ELEMENTS,
   PortStarboardSides,
   PortStarboardElement,
-  PortStarboardShade,
+  PortStarboardRole,
   type PortStarboardSign,
   portStarboardSignOf,
   resolvePortStarboardColor,
@@ -282,7 +282,7 @@ export class ObcInstrumentRadial extends AdviceMixin(
       elements: this.portStarboardElements,
       element: PortStarboardElement.needle,
       sign: portStarboardSignOf(this.clampedValue),
-      shade: PortStarboardShade.dark,
+      role: PortStarboardRole.secondary,
       neutralDark: true,
     });
     if (portStarboard) return portStarboard;
@@ -304,11 +304,11 @@ export class ObcInstrumentRadial extends AdviceMixin(
       element: PortStarboardElement.bar,
       sign: portStarboardSignOf(this.clampedValue),
       // The filled type paints a dark value fill; the bar type paints a light
-      // track, so the shade role differs (see the shade rule).
-      shade:
+      // track, so the port/starboard role differs.
+      role:
         this.type === ObcGaugeRadialType.filled
-          ? PortStarboardShade.dark
-          : PortStarboardShade.light,
+          ? PortStarboardRole.secondary
+          : PortStarboardRole.tertiary,
     });
     if (portStarboard) return portStarboard;
     if (this.type === ObcGaugeRadialType.filled) {

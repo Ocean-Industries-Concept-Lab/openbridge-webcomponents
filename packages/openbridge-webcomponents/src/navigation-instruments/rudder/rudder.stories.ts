@@ -113,9 +113,9 @@ export const PortStarboardWithSetpoint: Story = {
 
 /**
  * The band-only treatment: the band segment between zero and the angle takes
- * the light PORT/STBD color and the needle and setpoint the dark one, while the
- * face keeps its regular fill. Leaving `face` out of the list is all it takes —
- * the shade rule already gives the Needle variant's band the light shade.
+ * the tertiary PORT/STBD color, the needle the secondary and the setpoint the
+ * primary one, while the face keeps its regular fill. Leaving `face` out of the
+ * list is all it takes: the Needle variant's band is already a tertiary element.
  */
 export const PortStarboardTrackWithoutFace: Story = {
   args: {

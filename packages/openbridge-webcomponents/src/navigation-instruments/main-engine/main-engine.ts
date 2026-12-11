@@ -22,7 +22,7 @@ import {
   hasPortStarboardElement,
   PORT_STARBOARD_DEFAULT_ELEMENTS,
   PortStarboardElement,
-  PortStarboardShade,
+  PortStarboardRole,
   type PortStarboardSign,
   portStarboardSignOf,
   resolvePortStarboardColor,
@@ -211,7 +211,7 @@ export class ObcMainEngine extends LitElement {
         elements: this.portStarboardElements,
         element: PortStarboardElement.bar,
         sign: portStarboardSignOf(this.speed),
-        shade: PortStarboardShade.light,
+        role: PortStarboardRole.tertiary,
       }) ??
       (this.priority === Priority.enhanced
         ? 'var(--instrument-enhanced-tertiary-color)'

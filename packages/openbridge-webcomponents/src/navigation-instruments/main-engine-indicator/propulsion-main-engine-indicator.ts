@@ -3,7 +3,7 @@ import {property} from 'lit/decorators.js';
 import {customElement} from '../../decorator.js';
 import {
   PortStarboardElement,
-  PortStarboardShade,
+  PortStarboardRole,
   type PortStarboardSign,
   portStarboardSignOf,
   resolvePortStarboardColor,
@@ -270,7 +270,7 @@ export class ObcMainEngineIndicator extends LitElement {
         elements: undefined,
         element: PortStarboardElement.bar,
         sign: this.portStarboardSign,
-        shade: PortStarboardShade.light,
+        role: PortStarboardRole.tertiary,
       }) ??
       (this.priority === Priority.enhanced
         ? 'var(--instrument-enhanced-tertiary-color)'
@@ -285,7 +285,7 @@ export class ObcMainEngineIndicator extends LitElement {
         elements: undefined,
         element: PortStarboardElement.bar,
         sign: this.portStarboardSign,
-        shade: PortStarboardShade.dark,
+        role: PortStarboardRole.secondary,
       }) ??
       (this.priority === Priority.enhanced
         ? 'var(--instrument-enhanced-secondary-color)'

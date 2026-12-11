@@ -6,23 +6,20 @@
  * selected, the focus/touch interaction state, and every neutral-value
  * fallback keep their priority-derived colors.
  *
- * ## The shade rule
+ * ## The role rule
  *
- * Colors map by the element's **normal-mode role**, never by its name — the
- * word "bar" means the light track in the rate-of-turn family but the dark
- * value fill in the azimuth thruster:
+ * An element keeps the role it has in the regular and enhanced palettes, never
+ * a role picked by its name: the word "bar" means the light track in the
+ * rate-of-turn family but the dark value fill in the azimuth thruster. An
+ * element drawn in `--instrument-{enhanced,regular}-<role>-color` takes
+ * `--instrument-{starboard,port}-<role>-color`, for each of `primary`,
+ * `secondary` and `tertiary`.
  *
- * | Normal-mode color                                 | PORT/STBD replacement                           |
- * |---------------------------------------------------|-------------------------------------------------|
- * | `--instrument-{enhanced,regular}-tertiary-color`  | `--instrument-{starboard,port}-secondary-color` |
- * | `--instrument-{enhanced,regular}-secondary-color` | `--instrument-{starboard,port}-primary-color`   |
- * | `--instrument-{enhanced,regular}-primary-color`   | `--instrument-{starboard,port}-primary-color`   |
+ * `watch.getRotColors()`, `watch-flat.getRotColors()`, `rate-of-turn`,
+ * `rot-linear` and `rot-sector` follow the same rule
+ * (`docs/agents/watch-radial-instruments.md` § CSS Variables).
  *
- * This reproduces the rule already used by `watch.getRotColors()`,
- * `watch-flat.getRotColors()`, `rate-of-turn`, `rot-linear` and `rot-sector`,
- * so every port/starboard visual in the library stays consistent.
- *
- * Only the four `--instrument-{starboard,port}-{primary,secondary}-color`
+ * Only the six `--instrument-{starboard,port}-{primary,secondary,tertiary}-color`
  * tokens are emitted; raw `--base-*` primitives are deliberately never used.
  *
  * @experimental
@@ -177,12 +174,14 @@ export function portStarboardSourceSign(
   }
 }
 
-/** Which token pair applies, per the shade rule in the module docs. */
-export enum PortStarboardShade {
-  /** Light band/track fills — maps to the `-secondary-color` tokens. */
-  light = 'light',
-  /** Dark on-top fills, needles and markers — maps to the `-primary-color` tokens. */
-  dark = 'dark',
+/** The element's role in the regular and enhanced palettes, which it keeps (the role rule). */
+export enum PortStarboardRole {
+  /** The setpoint marker: `-primary-color`. */
+  primary = 'primary',
+  /** Dark on-top fills, needles and dots: `-secondary-color`. */
+  secondary = 'secondary',
+  /** Light bands, tracks and face tints: `-tertiary-color`. */
+  tertiary = 'tertiary',
 }
 
 /**
@@ -219,16 +218,15 @@ export function hasPortStarboardElement(
 }
 
 /**
- * The shade rule. Returns `undefined` at sign 0 so callers fall back to their
+ * The role rule. Returns `undefined` at sign 0 so callers fall back to their
  * own priority-derived color.
  */
 export function portStarboardColor(
   sign: PortStarboardSign,
-  shade: PortStarboardShade
+  role: PortStarboardRole
 ): string | undefined {
   if (sign === 0) return undefined;
   const side = sign > 0 ? 'starboard' : 'port';
-  const role = shade === PortStarboardShade.light ? 'secondary' : 'primary';
   return `var(--instrument-${side}-${role}-color)`;
 }
 
@@ -243,10 +241,10 @@ export interface ResolvePortStarboardColorConfig {
   /** Direction sign derived from the relevant value. */
   sign: PortStarboardSign;
   /** The element's normal-mode role. */
-  shade: PortStarboardShade;
+  role: PortStarboardRole;
   /**
    * Render {@link PORT_STARBOARD_NEUTRAL_DARK_COLOR} at sign 0 instead of
-   * falling back to the priority color. Only meaningful for dark elements.
+   * falling back to the priority color. Not applied to a tertiary element.
    * @default false
    */
   neutralDark?: boolean;
@@ -260,13 +258,13 @@ export interface ResolvePortStarboardColorConfig {
 export function resolvePortStarboardColor(
   config: ResolvePortStarboardColorConfig
 ): string | undefined {
-  const {enabled, elements, element, sign, shade, neutralDark = false} = config;
+  const {enabled, elements, element, sign, role, neutralDark = false} = config;
   if (!hasPortStarboardElement(enabled, elements, element)) {
     return undefined;
   }
-  const color = portStarboardColor(sign, shade);
+  const color = portStarboardColor(sign, role);
   if (color) return color;
-  return neutralDark && shade === PortStarboardShade.dark
+  return neutralDark && role !== PortStarboardRole.tertiary
     ? PORT_STARBOARD_NEUTRAL_DARK_COLOR
     : undefined;
 }

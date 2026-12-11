@@ -6,7 +6,7 @@ import {
   portStarboardColor,
   PortStarboardElement,
   portStarboardSignOf,
-  PortStarboardShade,
+  PortStarboardRole,
   resolvePortStarboardColor,
   PortStarboardSides,
   portStarboardTintedSides,
@@ -27,33 +27,28 @@ describe('portStarboardSignOf', () => {
 });
 
 describe('portStarboardColor', () => {
-  it('follows the shade rule: light -> secondary token, dark -> primary token', () => {
-    expect(portStarboardColor(1, PortStarboardShade.light)).toBe(
-      'var(--instrument-starboard-secondary-color)'
-    );
-    expect(portStarboardColor(1, PortStarboardShade.dark)).toBe(
-      'var(--instrument-starboard-primary-color)'
-    );
-    expect(portStarboardColor(-1, PortStarboardShade.light)).toBe(
-      'var(--instrument-port-secondary-color)'
-    );
-    expect(portStarboardColor(-1, PortStarboardShade.dark)).toBe(
-      'var(--instrument-port-primary-color)'
-    );
+  it('keeps the role: each role takes the side token of the same name', () => {
+    for (const role of Object.values(PortStarboardRole)) {
+      expect(portStarboardColor(1, role)).toBe(
+        `var(--instrument-starboard-${role}-color)`
+      );
+      expect(portStarboardColor(-1, role)).toBe(
+        `var(--instrument-port-${role}-color)`
+      );
+    }
   });
 
   it('returns undefined at sign 0 so callers keep their priority color', () => {
-    expect(portStarboardColor(0, PortStarboardShade.light)).toBeUndefined();
-    expect(portStarboardColor(0, PortStarboardShade.dark)).toBeUndefined();
+    for (const role of Object.values(PortStarboardRole)) {
+      expect(portStarboardColor(0, role)).toBeUndefined();
+    }
   });
 
   it('never emits a raw base primitive', () => {
-    const all = [
-      portStarboardColor(1, PortStarboardShade.light),
-      portStarboardColor(1, PortStarboardShade.dark),
-      portStarboardColor(-1, PortStarboardShade.light),
-      portStarboardColor(-1, PortStarboardShade.dark),
-    ];
+    const all = Object.values(PortStarboardRole).flatMap((role) => [
+      portStarboardColor(1, role),
+      portStarboardColor(-1, role),
+    ]);
     for (const color of all) {
       expect(color).not.toMatch(/--base-/);
     }
@@ -118,7 +113,7 @@ describe('resolvePortStarboardColor', () => {
     enabled: true,
     elements: PORT_STARBOARD_DEFAULT_ELEMENTS,
     element: PortStarboardElement.bar,
-    shade: PortStarboardShade.dark,
+    role: PortStarboardRole.secondary,
   };
 
   it('returns undefined when the element opted out', () => {
@@ -133,11 +128,11 @@ describe('resolvePortStarboardColor', () => {
 
   it('returns the mapped token for an enabled element', () => {
     expect(resolvePortStarboardColor({...base, sign: -1})).toBe(
-      'var(--instrument-port-primary-color)'
+      'var(--instrument-port-secondary-color)'
     );
   });
 
-  it('returns neutral gray at sign 0 only for dark elements that ask for it', () => {
+  it('returns neutral gray at sign 0 only for non-tertiary elements that ask for it', () => {
     expect(
       resolvePortStarboardColor({...base, sign: 0, neutralDark: true})
     ).toBe(PORT_STARBOARD_NEUTRAL_DARK_COLOR);
@@ -145,7 +140,7 @@ describe('resolvePortStarboardColor', () => {
     expect(
       resolvePortStarboardColor({
         ...base,
-        shade: PortStarboardShade.light,
+        role: PortStarboardRole.tertiary,
         sign: 0,
         neutralDark: true,
       })

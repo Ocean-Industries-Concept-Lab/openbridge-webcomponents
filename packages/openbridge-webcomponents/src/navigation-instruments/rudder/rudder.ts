@@ -16,7 +16,7 @@ import {
   PORT_STARBOARD_DEFAULT_ELEMENTS,
   PortStarboardSides,
   PortStarboardElement,
-  PortStarboardShade,
+  PortStarboardRole,
   type PortStarboardSign,
   portStarboardSignOf,
   resolvePortStarboardColor,
@@ -221,7 +221,7 @@ export class ObcRudder extends AdviceMixin(SetpointMixin(LitElement)) {
   /**
    * PORT/STBD color for a band-family element, or `undefined` to fall back to
    * {@link baseBandColor}. The band is a light track in the needle variant and
-   * the dark value fill in the bar variant, so the shade role differs by
+   * the dark value fill in the bar variant, so the role differs by
    * variant while the element stays the caller's. Loading/off never recolor.
    */
   private portStarboardBandColor(
@@ -238,10 +238,10 @@ export class ObcRudder extends AdviceMixin(SetpointMixin(LitElement)) {
       elements: this.portStarboardElements,
       element,
       sign: portStarboardSignOf(this.angle),
-      shade:
+      role:
         this.variant === ObcRudderVariant.Needle
-          ? PortStarboardShade.light
-          : PortStarboardShade.dark,
+          ? PortStarboardRole.tertiary
+          : PortStarboardRole.secondary,
       neutralDark: true,
     });
   }
@@ -300,7 +300,7 @@ export class ObcRudder extends AdviceMixin(SetpointMixin(LitElement)) {
       elements: this.portStarboardElements,
       element: PortStarboardElement.needle,
       sign: portStarboardSignOf(this.angle),
-      shade: PortStarboardShade.dark,
+      role: PortStarboardRole.secondary,
       neutralDark: true,
     });
     if (
