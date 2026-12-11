@@ -65,7 +65,7 @@
 }
 
 .wrapper.eco {
-  background: var(--instrument-starboard-primary-color);
+  background: var(--instrument-starboard-secondary-color);
 }
 
 .wrapper.raised {
@@ -149,7 +149,7 @@
 }
 
 .wrapper.eco .bottom-arrow svg path {
-  fill: var(--instrument-starboard-primary-color);
+  fill: var(--instrument-starboard-secondary-color);
 }
 
 .wrapper.raised .bottom-arrow svg path {

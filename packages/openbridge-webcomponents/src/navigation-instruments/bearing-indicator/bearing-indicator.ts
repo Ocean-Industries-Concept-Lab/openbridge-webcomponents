@@ -5,6 +5,10 @@ import {customElement} from '../../decorator.js';
 import {degToRad} from '../../svghelpers/math.js';
 
 /**
+ *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @stable
  */
 @customElement('obc-bearing-indicator')

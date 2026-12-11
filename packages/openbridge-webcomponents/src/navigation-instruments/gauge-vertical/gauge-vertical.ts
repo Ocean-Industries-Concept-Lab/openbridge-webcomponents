@@ -10,7 +10,10 @@ import {
   BorderRadiusPosition,
   Priority,
 } from '../types.js';
-import type {ExternalScaleConfig} from '../../building-blocks/external-scale/external-scale.js';
+import type {
+  ExternalScaleConfig,
+  ExternalScaleLayoutConfig,
+} from '../../building-blocks/external-scale/external-scale.js';
 import {
   computeExternalScaleViewBox,
   computeFixedAspectRatioScale,
@@ -19,6 +22,7 @@ import {
   toExternalScaleLayoutConfig,
   computeScaleDimensionsForReport,
   computeExternalScaleEffectiveBarThickness,
+  readContentBox,
   ScaleType,
   FillMode,
   AdvicePosition,
@@ -54,7 +58,7 @@ export {
  * ---
  *
  * ### Features
- * - **Fixed Layout:** Height (384px), padding (32px), bar/tick/label thicknesses, and border radius are fixed for consistent gauge appearance.
+ * - **Fixed Layout:** Height (384px), padding (32px), bar/tick/label thicknesses, and border radius are fixed for consistent gauge appearance. 384 px is the length the design is drawn at, not a layout limit: see `fixedAspectRatio`.
  * - **Scale Configuration:**
  *   - Configurable `minValue` and `maxValue` for the value range.
  *   - Optional main, primary, secondary, and tertiary tickmarks at specified intervals.
@@ -68,7 +72,7 @@ export {
  *   - Optional `setpoint` value displays a marker.
  *   - Automatic at-setpoint detection with configurable deadband.
  * - **Advice Overlays:** Render advice ranges with different types and hinted states.
- * - **Fixed Aspect Ratio:** When enabled, scales the component proportionally while keeping label font-size constant.
+ * - **Fixed Aspect Ratio:** `fixedAspectRatio` scales the whole gauge to its container like a vector image while the label font size stays put; `scaleReferenceSize` is the container height at which it draws 1:1.
  * - **Dimension Reporting:** Dispatches `scale-dimensions-changed` events for parent chart integration.
  *
  * ---
@@ -85,7 +89,6 @@ export {
  * - `hasBar`: true
  * - `hasScale`: true
  * - `scaleBackground`: true
- * - `fixedAspectRatio`: true (always scales proportionally)
  *
  * ---
  *
@@ -123,10 +126,16 @@ export {
  * ></obc-gauge-vertical>
  * ```
  *
+ * @base-width: 132px
+ * @base-height: 384px
+ *
  * @property minValue - Minimum scale value
  * @property maxValue - Maximum scale value
  * @property reverse - Plot `minValue` at the top so values grow downward.
  * @property side - Which side of the chart area this scale lives on (left or right)
+ * @property fixedAspectRatio - Scale the whole gauge to its container like a vector image, keeping the label font size: the SVG fills the host, so size the host. Off, the gauge draws at its 384 px reference height.
+ * @property scaleReferenceSize - Container height at which a `fixedAspectRatio` gauge draws 1:1 with the design. A taller container enlarges the drawing proportionally, a shorter one shrinks it.
+ * @availableWhen scaleReferenceSize fixedAspectRatio==true
  * @property showLabels - Show numerical value labels at primary tickmarks
  * @property mainTickmarks - Array of values for main tickmarks. When undefined, no main tickmarks shown. When empty array [], defaults to [minValue, 0, maxValue].
  * @property primaryTickmarkInterval - Interval for primary (longest) tickmarks with labels
@@ -163,26 +172,23 @@ export class ObcGaugeVertical extends AdviceMixin(
 
   @property({type: String}) side: ExternalScaleSide = ExternalScaleSide.right;
 
-  /**
-   * When true, freezes all internal calculations and scales the entire component
-   * proportionally (like CSS transform:scale), except label font-size remains constant.
-   * When false (default), dimensions react to component properties.
-   *
-   * This property is intentionally not exposed as a public API or Storybook control.
-   * It can be set programmatically by parent components (e.g., GaugeTrend).
-   */
-  fixedAspectRatio = false;
-
-  /**
-   * Reference size for proportional scaling when fixedAspectRatio is true.
-   * At this height, the scale renders at native 1:1 (matches Figma design).
-   * Above this height, the scale grows proportionally; below, it shrinks.
-   * @default 384
-   */
-  scaleReferenceSize = 384;
+  @property({type: Boolean}) fixedAspectRatio = false;
+  @property({type: Number}) scaleReferenceSize = 384;
 
   @state()
   private _scale = 1;
+
+  /** The last render's layout inputs, for the scale measurement. */
+  private _layoutConfig?: ExternalScaleLayoutConfig;
+
+  /** The drawing's width in viewBox units at a scale: the advice column is pixels, so it depends on it. */
+  private _thicknessAt = (scale: number): number =>
+    this._layoutConfig
+      ? computeExternalScaleLayout({
+          ...this._layoutConfig,
+          fixedAspectRatioScale: scale,
+        }).thickness
+      : 0;
 
   // ResizeController automatically subscribes/unsubscribes based on component lifecycle
   // @ts-expect-error - Controller is used for side effects, not accessed directly
@@ -193,14 +199,12 @@ export class ObcGaugeVertical extends AdviceMixin(
       const entry = entries[0];
       if (!entry) return;
 
-      // Use the centralized function that computes scale based on reference size
-      // For vertical scales, compare container height to reference size
-      const containerMainAxisSize = entry.contentRect.height;
-
       const scale = computeFixedAspectRatioScale({
         orientation: ExternalScaleOrientation.vertical,
-        containerMainAxisSize,
+        containerMainAxisSize: entry.contentRect.height,
+        containerCrossAxisSize: entry.contentRect.width,
         scaleReferenceSize: this.scaleReferenceSize,
+        viewBoxThickness: this._thicknessAt,
       });
       // Guard against zero-sized containers, but allow fractional scales < 1
       this._scale = scale > 0 ? scale : 1;
@@ -260,10 +264,16 @@ export class ObcGaugeVertical extends AdviceMixin(
   @property({type: Boolean}) highlightCurrentValue = false;
 
   override render() {
+    // A chart pushes its own height to a slotted scale; in fixedAspectRatio
+    // mode the drawing keeps its reference length and the SVG scales it.
+    const effectiveLength = this.fixedAspectRatio
+      ? this.scaleReferenceSize
+      : this.height;
+
     const config: ExternalScaleConfig = {
       orientation: ExternalScaleOrientation.vertical,
       side: this.side,
-      length: this.height,
+      length: effectiveLength,
       paddingStart: this.paddingTop,
       paddingEnd: this.paddingBottom,
       minValue: this.minValue,
@@ -306,20 +316,21 @@ export class ObcGaugeVertical extends AdviceMixin(
       adviceEmphasis: this.adviceEmphasis,
       adviceMaskPrefix: this._adviceMaskPrefix,
       fixedAspectRatio: this.fixedAspectRatio,
+      fixedAspectRatioScale: this.fixedAspectRatio ? this._scale : 1,
       // Gauges are always in instrument mode - they use fixed borderRadius (8px)
       // and don't respond to .obc-component-size-* CSS classes for border radius
       instrumentMode: true,
       highlightCurrentValue: this.highlightCurrentValue,
     };
 
-    const layout = computeExternalScaleLayout(
-      toExternalScaleLayoutConfig(config)
-    );
+    const layoutConfig = toExternalScaleLayoutConfig(config);
+    const layout = computeExternalScaleLayout(layoutConfig);
+    this._layoutConfig = layoutConfig;
 
     const parts = renderExternalScale(config);
 
     const viewBox = computeExternalScaleViewBox(
-      {orientation: config.orientation, length: this.height},
+      {orientation: config.orientation, length: effectiveLength},
       layout
     );
     const preserveAspectRatio = this.fixedAspectRatio
@@ -357,24 +368,44 @@ export class ObcGaugeVertical extends AdviceMixin(
   override updated(changed: PropertyValues) {
     super.updated(changed);
 
-    // Report dimensions to parent chart
-    // In fixedAspectRatio mode, we report after resize events trigger _scale updates
-    // In regular mode, only emit when layout-affecting properties change
-    // Setpoint presence changes the reported thickness (reserved marker band),
-    // so it must re-report in both aspect-ratio modes.
+    // Only the styles this element applied are removed: the first update
+    // lists every property, and a consumer's inline style is theirs.
+    if (changed.has('fixedAspectRatio')) {
+      if (this.fixedAspectRatio) {
+        this._applyFixedAspectRatioStyles();
+        this._updateScaleFromCurrentSize();
+      } else if (changed.get('fixedAspectRatio') === true) {
+        this._removeFixedAspectRatioStyles();
+        this._scale = 1;
+      }
+    }
+
+    if (changed.has('scaleReferenceSize') && this.fixedAspectRatio) {
+      this._updateScaleFromCurrentSize();
+    }
+
+    // The reported thickness follows the bands, the advice icons, the
+    // setpoint marker band and the mode, whichever mode is on; a resize
+    // re-reports through the ResizeController.
     if (
-      (!this.fixedAspectRatio &&
-        (changed.has('side') || changed.has('showLabels'))) ||
+      changed.has('fixedAspectRatio') ||
+      changed.has('side') ||
+      changed.has('showLabels') ||
+      changed.has('advices') ||
       this.setpointPresenceChanged(changed)
     ) {
+      // A thinner or thicker drawing under the same box changes the painted
+      // scale without a resize event.
+      if (this.fixedAspectRatio) this._measureScale();
       this.reportDimensions();
     }
   }
 
   /**
    * Report scale dimensions to parent chart component.
-   * Always reports unscaled/reference dimensions so the parent chart can apply
-   * consistent proportional scaling in fixedAspectRatioScaling mode.
+   * When fixedAspectRatio=true, reports the actual visual (scaled) thickness
+   * so the chart can correctly reserve space for the scale.
+   * When fixedAspectRatio=false, reports the base/unscaled thickness.
    */
   private reportDimensions() {
     const effectiveBarThickness = computeExternalScaleEffectiveBarThickness({
@@ -393,19 +424,26 @@ export class ObcGaugeVertical extends AdviceMixin(
       barThickness: effectiveBarThickness,
       tickThickness: this.tickThickness,
       labelThickness: this.labelThickness,
-      length: this.height,
+      length: this.fixedAspectRatio ? this.scaleReferenceSize : this.height,
       scaleType: this.scaleType,
+      advicePosition: this.advicePosition,
+      hasAdvice: !!this.advices && this.advices.length > 0,
       hasAdviceIcon: !!this.advices?.some((a) => a.showIcon),
       hasSetpoint:
         this.setpoint !== undefined ||
         this.newSetpoint !== undefined ||
         this.departingNewSetpoint !== undefined,
+      fixedAspectRatioScale: this.fixedAspectRatio ? this._scale : 1,
     });
 
-    // Always report unscaled/reference dimensions.
-    // The parent chart component handles proportional scaling consistently
-    // for both external scales and chart padding in fixedAspectRatioScaling mode.
-    const dimensions = baseDimensions;
+    // The chart lays out in visual pixels, so a scaled drawing reports its
+    // scaled thickness.
+    const dimensions = this.fixedAspectRatio
+      ? {
+          ...baseDimensions,
+          thickness: Math.round(baseDimensions.thickness * this._scale),
+        }
+      : baseDimensions;
 
     this.dispatchEvent(
       new CustomEvent('scale-dimensions-changed', {
@@ -417,6 +455,74 @@ export class ObcGaugeVertical extends AdviceMixin(
 
   protected override createRenderRoot() {
     return this;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    if (this.fixedAspectRatio) {
+      this._applyFixedAspectRatioStyles();
+    }
+  }
+
+  /** The inline sizing, value and priority, the consumer had before fixedAspectRatio took the host. */
+  private _consumerSizing?: Record<
+    'display' | 'height' | 'width',
+    [value: string, priority: string]
+  >;
+
+  /**
+   * A custom element is inline by default, which gives the percentage-sized
+   * SVG nothing to fill; in fixedAspectRatio mode the host is a block that
+   * takes its container's height.
+   */
+  private _applyFixedAspectRatioStyles(): void {
+    if (!this._consumerSizing) {
+      const snapshot = (name: string): [string, string] => [
+        this.style.getPropertyValue(name),
+        this.style.getPropertyPriority(name),
+      ];
+      this._consumerSizing = {
+        display: snapshot('display'),
+        height: snapshot('height'),
+        width: snapshot('width'),
+      };
+    }
+    this.style.display = 'block';
+    this.style.height = '100%';
+    this.style.width = 'auto';
+  }
+
+  private _removeFixedAspectRatioStyles(): void {
+    const saved = this._consumerSizing;
+    this._consumerSizing = undefined;
+    for (const name of ['display', 'height', 'width'] as const) {
+      const [value, priority] = saved?.[name] ?? ['', ''];
+      this.style.setProperty(name, value, priority);
+    }
+  }
+
+  /** Reads the host's content box into the scale; false while the host has no size yet. */
+  private _measureScale(): boolean {
+    const {width, height} = readContentBox(this);
+    if (height <= 0) return false;
+    this._scale = computeFixedAspectRatioScale({
+      orientation: ExternalScaleOrientation.vertical,
+      containerMainAxisSize: height,
+      containerCrossAxisSize: width,
+      scaleReferenceSize: this.scaleReferenceSize,
+      viewBoxThickness: this._thicknessAt,
+    });
+    return true;
+  }
+
+  /** Measures once layout has settled, then reports. */
+  private _updateScaleFromCurrentSize(): void {
+    requestAnimationFrame(() => {
+      if (this._measureScale()) {
+        this.requestUpdate();
+        this.reportDimensions();
+      }
+    });
   }
 }
 

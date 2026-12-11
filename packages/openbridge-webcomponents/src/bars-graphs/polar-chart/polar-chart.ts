@@ -160,6 +160,9 @@ export type PolarChartDataItem = {
  * </script>
  * ```
  *
+ * @base-width: 320px
+ * @base-height: 320px
+ *
  * @property data - Chart data segments (set via JavaScript)
  * @property colors - Custom segment colors (set via JavaScript) with fallback to theme palette
  * @property monochrome - Use single color for all sectors (uses first color from array, default: false)
@@ -173,7 +176,8 @@ export type PolarChartDataItem = {
  * @availableWhen outerLabelMaxLength showOuterLabels==true
  * @property outerLabelDecimalPlaces - Number of decimal places in labels, default: 0
  * @property fixedHeight - Fixed height of the chart in pixels (determines chart circumference), default: 320. The chart's circumference is always based on this fixed height to match other radial instruments.
- * @property legend - Whether to display the legend below the chart, default: false
+ * @property legend - Whether to display the legend to the right of the chart, default: false.
+ *   The legend adds its own width to the element.
  * @property showDebugOverlay - Show debug overlay for development, default: false
  * @beta
  */

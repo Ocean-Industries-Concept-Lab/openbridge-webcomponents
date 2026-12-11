@@ -86,9 +86,10 @@ git status                                                   # only __vis__/linu
 
 One command at the repository root runs what `build.yml` runs on every push,
 in its order, and `script/ci-coverage.test.ts` fails when the two drift
-apart. The pre-commit hook runs the staged-file lints and the three
-whole-package source checks (`lint:slots`, `lint:events`, `lint:apg`); it is
-not the gate.
+apart. The pre-commit hook runs the staged-file lints, the deny-list over the
+staged files and the branch name, and the three whole-package source checks
+(`lint:slots`, `lint:events`, `lint:apg`); the commit-msg hook holds the
+message to the deny-list. Neither hook is the gate.
 
 ```bash
 (cd ../.. && npm run check)      # translations, analyze, typecheck (+ tooling), the lint chain, format,
@@ -100,7 +101,7 @@ The pieces, for a quick loop on one of them:
 
 ```bash
 npm run typecheck
-npm run lint                     # mixins, variables, palette, icons, slots, events, apg, agents, lit-analyzer, eslint, suppressions, comments
+npm run lint                     # deny-list, mixins, variables, palette, icons, slots, events, apg, agents, lit-analyzer, eslint, suppressions, comments
 npm run format:check             # npm run format to fix; covers the root and docs/agents Markdown too
 npm run fix-imports:check
 npx vitest run --config=vitest.browser.config.ts             # every spec
@@ -185,16 +186,18 @@ thread gets the same treatment whoever opened it:
   person's thread is theirs to resolve.
 - Enable auto-merge only when the PR is complete. The squash message is
   captured at that moment, so a PR that grew afterwards is re-armed with the
-  new message.
+  new message. `pr-body.yml` runs again on arming and fails on a name on the
+  deny-list in that message
+  ([`coding-standards.md` § Deny-list](../../docs/agents/coding-standards.md#deny-list)).
 
 ## 9. CI, and the preview links
 
-| Workflow                               | Runs                          | Gates                                                                                                                                |
-| -------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `build.yml`                            | every push                    | typecheck, analyze, the `lint:*` suite, format, imports, the demos' ESLint, the browser specs, `test:rules`, every package build     |
-| `visual-testing.yml`                   | PRs to `develop` and `stable` | the snapshot suite against `__vis__/linux/__baselines__`, then axe against `__a11y__/baseline.json`; the vue demo's Playwright suite |
-| `build_demo`, then the deploy workflow | every PR push                 | builds Storybook and the vue demo, publishes both to a per-PR preview channel and edits its two comments on the PR                   |
-| `pr-body.yml`                          | every PR edit and push        | the PR body: template sections, Docs boxes, named baselines, axe entries and opt-out tags, no `CHANGELOG.md` edit                    |
+| Workflow                               | Runs                                             | Gates                                                                                                                                                                                                   |
+| -------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `build.yml`                            | every push                                       | typecheck, analyze, the `lint:*` suite, format, imports, the demos' ESLint, the browser specs, `test:rules`, every package build                                                                        |
+| `visual-testing.yml`                   | PRs to `develop` and `stable`                    | the snapshot suite against `__vis__/linux/__baselines__`, then axe against `__a11y__/baseline.json`; the vue demo's Playwright suite                                                                    |
+| `build_demo`, then the deploy workflow | every PR push                                    | builds Storybook and the vue demo, publishes both to a per-PR preview channel and edits its two comments on the PR                                                                                      |
+| `pr-body.yml`                          | every PR edit and push, and on arming auto-merge | the PR body: template sections, Docs boxes, named baselines, axe entries and opt-out tags, no `CHANGELOG.md` edit; no name on the deny-list in the title, body, branch, commits or armed squash message |
 
 ```bash
 gh pr checks <n> --watch                       # green before asking for review
@@ -219,11 +222,13 @@ changed in the same PR carry their synced adapters; the comment pass is done.
 
 `pr-body.yml` checks the body on every edit: the template's sections, the Docs
 boxes ticked, every moved baseline, new axe-baseline story and new opt-out tag
-named, and no hand edit to `CHANGELOG.md`. Run it on the draft before opening
-the PR:
+named, no hand edit to `CHANGELOG.md`, and no name on the deny-list in the
+title, the body, the branch, a commit message or the armed squash message
+([`coding-standards.md` § Deny-list](../../docs/agents/coding-standards.md#deny-list)). Run it on
+the draft before opening the PR:
 
 ```bash
-node script/check-pr-body.ts --body-file <draft.md> --base origin/develop
+node script/check-pr-body.ts --body-file <draft.md> --title '<title>' --base origin/develop
 ```
 
 The squash commit takes the PR title: `fix:` and `feat:` ship a release,

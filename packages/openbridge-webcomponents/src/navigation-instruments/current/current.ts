@@ -85,6 +85,9 @@ export function clampCurrentSpeed(value: number | null): number | null {
  * ></obc-current>
  * ```
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property type - Layout type: `vessel` (track face with vessel) or `direction` (large centered icon).
  * @property currentSpeed - The current strength as a chevron bucket (0–4 = number of chevrons);
  *   rounded and clamped. `null` hides the icon.
