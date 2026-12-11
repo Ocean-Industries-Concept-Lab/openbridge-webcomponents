@@ -154,6 +154,7 @@ export enum ObcElevatedCardTag {
  *   for a clickable card with an `href`, or `overrideTag="a"`; `isClickable=false`, `hasAction` or another
  *   `overrideTag` render a tag on which the URL has no effect.
  * @property target - Specifies the target for the link when `href` is set (e.g., `_blank`).
+ * @availableWhen target href!=undefined
  * @property position - Visual grouping and border radius: `regular` (default) is an ungrouped
  *   card, while `top`, `center` and `bottom` shape it for the first, an inner
  *   and the last card of a stack.

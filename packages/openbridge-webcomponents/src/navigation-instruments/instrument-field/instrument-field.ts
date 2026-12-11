@@ -39,6 +39,7 @@ export enum InstrumentFieldSize {
  *
  * @property size - The size of the instrument field.
  * @property setpoint - The setpoint value to display.
+ * @availableWhen setpoint hasSetpoint==true
  * @property hasSetpoint - Whether to show the setpoint.
  * @property hasSrc - Whether to show the source (src) field.
  * @property value - The primary value to display.
@@ -48,13 +49,16 @@ export enum InstrumentFieldSize {
  * @property tag - The tag or label for the data (e.g., "HDG", "SPD").
  * @property unit - The unit of measurement (e.g., "DEG", "KN").
  * @property src - The current source name (e.g., "GPS 1").
+ * @availableWhen src hasSrc==true
  * @property neutralColor - If true, uses a neutral color scheme instead of the default instrument color.
  * @property horizontal - If true, uses a horizontal layout.
  * @property center - If true, centers the content.
  * @property labelOnly - If true, only the label (tag and unit) is displayed.
  * @property off - If true, displays the "off" state (e.g., showing "OFF" instead of value).
  * @property autoHideSetpoint - If true, automatically hides the setpoint when the value is close to it.
+ * @availableWhen autoHideSetpoint hasSetpoint==true
  * @property autoHideDeadband - The deadband within which the setpoint is hidden if `autoHideSetpoint` is true.
+ * @availableWhen autoHideDeadband hasSetpoint==true && autoHideSetpoint==true
  * @slot off-value - Content to display when the `off` property is true (defaults to "OFF").
  *
  * @csspart label - The container for the tag and unit.

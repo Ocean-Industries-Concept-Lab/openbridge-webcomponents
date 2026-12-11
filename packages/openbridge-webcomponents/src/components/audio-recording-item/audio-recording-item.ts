@@ -83,11 +83,14 @@ export enum AudioRecordingStatus {
  *
  * @property audioLevels - Array of audio level values (0-1) for waveform visualization.
  *   New values should be added to the end (right side) and old values shift left.
+ * @availableWhen audioLevels status!=Playback
  * @property duration - Current duration in seconds, displayed as MM:SS.
  * @property status - Recording status - 'recording', 'paused', or 'playback'.
  * @property playbackPosition - Current playback position (0-1) for playback mode slider.
+ * @availableWhen playbackPosition status==Playback
  * @property isPlaying - Whether audio is currently playing (only relevant in playback mode).
  *   When true, shows pause icon; when false, shows play icon.
+ * @availableWhen isPlaying status==Playback
  * @property enhanced - Enhanced style that displays waveform bars with neutral enhanced color.
  * @fires {CustomEvent<{isPlaying: boolean}>} status-toggle - Fired when the play/pause button is clicked, containing the desired isPlaying state.
  * @beta

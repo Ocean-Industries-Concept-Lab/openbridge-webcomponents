@@ -100,7 +100,7 @@ export {
  * @availableWhen labelThickness showLabels==true
  * @property mainTickmarks - Array of values for main tickmarks. When undefined, no main tickmarks shown.
  *   When empty array [], defaults to [minValue, 0, maxValue].
- * @availableWhen mainTickmarks hasScale==true
+ * @availableWhen mainTickmarks hasScale==true || (showLabels==true && showMainTickmarkLabels==true)
  * @property primaryTickmarkInterval - Interval for primary (longest) tickmarks with labels (minimum 1).
  *   When undefined, no primary tickmarks are shown.
  * @availableWhen primaryTickmarkInterval hasScale==true || showLabels==true

@@ -106,6 +106,7 @@ export enum ObcSequenceCardState {
  * @availableWhen leftTime progressType==LeftSide && horizontal==false && hasTimeStamp==true
  * @availableWhen indicatorTypeOverride progressType==Centered
  * @availableWhen indicatorStyleOverride progressType==Centered
+ * @availableWhen showConnector progressType==Centered
  * @slot leading-icon - Icon before the title (shown when `hasLeadingIcon` is true).
  * @slot title - Title text (falls back to `cardTitle`).
  * @slot subtitle - Subtitle/description (falls back to `subtitle`).

@@ -58,6 +58,15 @@ export enum WindPropulsionPriorityElement {
  * @base-height: 384px
  *
  * @property sailAngleAdvices - Sail angle advices: ranges and points in degrees, resolved against `sailAngle` and `sailAngleSetpoint`. The same list as `advices`, the name every instrument shares.
+ * @availableWhen newSailAngleSetpoint sailAngleSetpoint!=undefined
+ * @availableWhen atSailAngleSetpoint sailAngleSetpoint!=undefined && autoAtSailAngleSetpoint==false
+ * @availableWhen autoAtSailAngleSetpoint sailAngleSetpoint!=undefined
+ * @availableWhen autoAtSailAngleSetpointDeadband sailAngleSetpoint!=undefined && autoAtSailAngleSetpoint==true
+ * @availableWhen sailAngleSetpointAtZeroDeadband sailAngleSetpoint!=undefined
+ * @availableWhen sailAngleSetpointOverride sailAngleSetpoint!=undefined
+ * @availableWhen animateSetpoint sailAngleSetpoint!=undefined
+ * @availableWhen touching sailAngleSetpoint!=undefined
+ * @availableWhen priorityElements priority==enhanced
  * @beta
  */
 @customElement('obc-wind-propulsion')

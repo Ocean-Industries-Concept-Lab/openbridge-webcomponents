@@ -105,6 +105,9 @@ function topCircleSideIntersection(
  * @base-width: 48px
  * @base-height: 48px
  *
+ * @availableWhen value state!=off
+ * @availableWhen type state!=off
+ * @availableWhen hasSilhouette state!=off
  * @stable
  */
 @customElement('obc-propulsion-azimuth-indicator')

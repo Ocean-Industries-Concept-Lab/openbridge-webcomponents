@@ -136,6 +136,7 @@ export interface TabItemBadge {
  *   Can be overridden by slotting content into the `title` slot.
  * @property showSubtitle - Shows contextual text below the tab title.
  * @property subtitle - Contextual text shown below the tab title when `showSubtitle` is true.
+ * @availableWhen subtitle hasTitle==true && showSubtitle==true
  * @property disabled - Disables the tab, preventing user interaction and applying disabled styles.
  * @property panel - The panel this tab shows, announced as the tab's `aria-controls`. `obc-tab-row`
  *   sets it when it renders panels; the panel has to live in this tab's tree or one it sits inside.

@@ -75,7 +75,9 @@ const COMPASS_TICKMARKS: Tickmark[] = [45, 135, 225, 315].map((angle) => ({
  * @property speedAthwartKnots - Signed athwart speed at midship: positive starboard, negative port.
  * @availableWhen speedAthwartKnots type==longLatArrows
  * @property alongSpeedStepKnots - Knots per chevron step on the along axis.
+ * @availableWhen alongSpeedStepKnots type!=alongAthwartBars
  * @property athwartSpeedStepKnots - Knots per chevron step on the athwart axes.
+ * @availableWhen athwartSpeedStepKnots type!=alongAthwartBars
  * @property alongMaxSpeedKnots - Along speed mapped to the full bar length.
  * @availableWhen alongMaxSpeedKnots type==alongAthwartBars
  * @property athwartMaxSpeedKnots - Athwart speed mapped to the full bar length.

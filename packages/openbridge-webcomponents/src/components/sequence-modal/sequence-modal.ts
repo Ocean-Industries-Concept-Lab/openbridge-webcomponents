@@ -72,6 +72,9 @@ export enum ObcSequenceModalType {
  *
  * Keywords: modal, sequence, step, dialog, progress, actions.
  *
+ * @availableWhen subtitle type==TwoLine
+ * @availableWhen timeValue hasTimeStamp==true
+ * @availableWhen timeLabel hasTimeStamp==true
  * @slot actions - Actions row content (shown when `hasActions` is true).
  * @slot - Main content area.
  * @fires {CustomEvent<void>} close-click - Fired when the close icon is clicked or `Escape` is pressed.

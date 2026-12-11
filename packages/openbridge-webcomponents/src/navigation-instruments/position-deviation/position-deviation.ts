@@ -131,6 +131,7 @@ const PALETTES: Record<PositionDeviationPriority, DeviationPalette> = {
  * @property setpointBearing - Bearing from the current position towards the setpoint in degrees (0 = north, clockwise).
  * @property cautionLimit - Deviation at which the dotted caution ring is drawn; hidden when not a positive finite number.
  * @property alarmLimit - Deviation at which the solid alarm ring is drawn; hidden when not a positive finite number.
+ * @availableWhen alarmLimit hasAlarmLimit==true
  * @property hasAlarmLimit - When `false`, hides the alarm ring and anchors the scale to the caution ring.
  * @property showLabels - When `true`, shows the N/E/S/W labels on the compass card.
  * @experimental

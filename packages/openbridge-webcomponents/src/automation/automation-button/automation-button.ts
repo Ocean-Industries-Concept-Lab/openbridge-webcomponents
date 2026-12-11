@@ -134,6 +134,7 @@ export enum AutomationButtonSelfActuationLine {
  * @availableWhen progressValue progress==true && progressMode in [determinate, progressive-indeterminate]
  * @availableWhen direction variant in [double, forward, flatForward]
  * @property hasBadgeSpacer - Badge spacer should be set to true if there is a badge on the same side as the label
+ * @availableWhen hasBadgeSpacer showReadoutStack==true
  * @property handlePosition - Side of the symbol the handle sits on; `none` hides the handle and the self-actuation line.
  * @property handleSize - `small` draws the handle from the symbol's centre, for symbols without a button around them.
  * @availableWhen handleSize handlePosition!=none

@@ -11,6 +11,7 @@ const meta: Meta<typeof ObcTextareaField> = {
   tags: ['autodocs', '6.0'],
   component: 'obc-textarea-field',
   args: {
+    rejectUpdates: false,
     type: TextareaFieldType.Rich,
     value: '',
     placeholder: 'Type your text here...',

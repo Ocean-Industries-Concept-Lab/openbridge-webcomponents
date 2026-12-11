@@ -256,6 +256,9 @@ function pointOnArc(
  * @base-width: 48px
  * @base-height: 48px
  *
+ * @availableWhen angle state!=Off
+ * @availableWhen setpoint state==NotInCommand
+ * @availableWhen hasSilhouette state!=Off
  * @stable
  */
 @customElement('obc-rudder-indicator')

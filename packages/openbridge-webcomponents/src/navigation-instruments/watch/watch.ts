@@ -270,9 +270,13 @@ const WIND_ICON_OUTSIDE_RADIUS =
  * @availableWhen northMarker northArrow==true
  * @property angleSetpoint - Setpoint angle in degrees (0° = 12 o'clock)
  * @property newAngleSetpoint - New setpoint being adjusted (focus mode)
+ * @availableWhen newAngleSetpoint angleSetpoint!=undefined
  * @property atAngleSetpoint - Whether value matches setpoint (within deadband)
+ * @availableWhen atAngleSetpoint angleSetpoint!=undefined
  * @property angleSetpointAtZeroDeadband - Deadband for zero detection (default 0.5°)
+ * @availableWhen angleSetpointAtZeroDeadband angleSetpoint!=undefined
  * @property setpointOverride - Override to derive setpoint color from priority regardless of state
+ * @availableWhen setpointOverride angleSetpoint!=undefined
  * @property padding - Explicit padding override in SVG units: the un-zoomed viewBox becomes
  *   exactly `(176 + padding) * 2`. Setting it disables the automatic
  *   width-aware label reserve (issue #1021) — the caller owns label room.
@@ -312,11 +316,28 @@ const WIND_ICON_OUTSIDE_RADIUS =
  * @property arcFrame - Pre-computed zoom-to-fit arc frame. When set, the watch skips its own `computeZoomToFitArcFrame()` call and uses these values directly. Consumer instruments (e.g. rudder, instrument-radial) should compute the frame once and pass it here to avoid redundant computation. If you pass `arcFrame`, you own keeping it in sync with `areas` / `watchCircleType` — obc-watch will NOT recompute it, so a stale frame renders stale geometry.
  * @property rotType - ROT visualization type: `'dots'` (spinning dots) or `'bar'` (arc bar with clipped dots). Undefined hides the ROT layer.
  * @property rotPosition - Track on which ROT elements are placed: `'scale'` (on the outer ring) or `'innerCircle'` (default, inside the inner ring)
+ * @availableWhen rotPosition rotType!=undefined
  * @property rotStartAngle - Start angle of the ROT bar arc in degrees (0° = 12 o'clock, clockwise). Only used when `rotType` is `'bar'`.
+ * @availableWhen rotStartAngle rotType==bar
  * @property rotEndAngle - End angle of the ROT bar arc in degrees. The bar is hidden when the difference from `rotStartAngle` is less than 0.1°.
+ * @availableWhen rotEndAngle rotType==bar
  * @property rotPriority - Override priority for ROT color derivation. When set, ROT colors use this instead of the main `priority`. Useful when the ROT element has independent priority (e.g. compass per-element priority).
+ * @availableWhen rotPriority rotType!=undefined
  * @property rateOfTurnDegreesPerMinute - Measured rate of turn in degrees per minute (the maritime/AIS convention, see ES-TRIN 2025/1 Art. 3.02 and ITU-R M.1371). Sign controls direction (positive = starboard/clockwise). When defined, this drives both the dot animation (multiplied by `rotDotAnimationFactor`) and the port/starboard direction sign.
+ * @availableWhen rateOfTurnDegreesPerMinute rotType!=undefined
  * @property rotDotAnimationFactor - Visual amplification factor applied only to the spinning-dot animation (not to bar extent). Default `18` keeps the legacy visual feel (≈1 rpm at 20°/min).
+ * @availableWhen rotDotAnimationFactor rotType!=undefined && rateOfTurnDegreesPerMinute!=undefined
+ * @availableWhen rotationsPerMinute rotType!=undefined && rateOfTurnDegreesPerMinute==undefined
+ * @availableWhen rotPortStarboard rotType!=undefined
+ * @availableWhen rotAtZeroDeadband rotType==bar
+ * @availableWhen touching angleSetpoint!=undefined
+ * @availableWhen animateSetpoint angleSetpoint!=undefined
+ * @availableWhen northArrowInside northArrow==true && northMarker==false
+ * @availableWhen windSymbolRadius windKnots!=null && windFromDirectionDeg!=null
+ * @availableWhen windColor windKnots!=null && windFromDirectionDeg!=null
+ * @availableWhen scaleWindIcon windKnots!=null && windFromDirectionDeg!=null
+ * @availableWhen currentColor current!=null && currentFromDirectionDeg!=null
+ * @availableWhen currentSymbolRadius current!=null && currentFromDirectionDeg!=null && currentIconCentered==false
  * @property advices - Advice bands and points on the ring, already resolved by the instrument: `min` / `max` (or `value`) in degrees, `category`, `state`, the tick-hide flags and `showArea` for the wedge inside the face. The earlier `minAngle` / `maxAngle`, `type` and `hinted` names are still read.
  * @experimental
  */

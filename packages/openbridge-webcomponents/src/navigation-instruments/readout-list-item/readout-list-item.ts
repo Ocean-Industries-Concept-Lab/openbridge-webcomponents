@@ -357,6 +357,7 @@ export interface ReadoutSrcOptions extends ReadoutBlockState {
  *   arrived (`NaN`, `null` or unset) renders the reading as the unavailable
  *   dash, consistent with `fractionDigits`.
  * @availableWhen maxDigits valueType==number || hasSetpoint==true || hasAdvice==true
+ * @availableWhen hasDegreeSpacer hasDegree==false
  * @property showDebugOverlay - Development aid: outline the readout building blocks (red), the degree
  *   columns (blue) and the degree spacer (green) so reserver widths / alignment
  *   are visible. Off by default.

@@ -20,6 +20,7 @@ export {ObcPoiObjectState as ObcPoiObjectAtonState};
  * Renders `<obc-poi>` with a slotted `<obc-poi-button-aton>`.
  * See the "Coordinate Model" section in `PoiBase` (poi-base.ts) for how `x`, `y`, and `buttonY` position the marker.
  *
+ * @availableWhen atonInteractive atonState!=overlapped && (atonState!=null || value!=overlapped)
  * @slot - Icon content forwarded to the inner aton diamond.
  * @slot header - Optional header content forwarded to the poi button.
  * @fires {CustomEvent<void>} obc-poi-data-layout-change - Fired when layout-driving properties change.

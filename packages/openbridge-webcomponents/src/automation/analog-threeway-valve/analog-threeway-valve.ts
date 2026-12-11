@@ -53,6 +53,7 @@ export enum AnalogThreewayValveVariant {
  * @property open3 - Opening of port 3 in percent (0–100).
  * @property orientation - Side the stem points to.
  * @property flows - Readout rows, one per flow: an optional arrow direction with either a value and optional unit (default `%`) or `open` for an `Open`/`Closed` state.
+ * @availableWhen flows showStatus==true
  * @property variant - Visual style of the button surround.
  * @slot badge-top-right - Content projected into the top-right badge position; overrides the badge `badgeLayout` puts in that corner.
  * @slot badge-top-left - Content projected into the top-left badge position; overrides the badge `badgeLayout` puts in that corner.

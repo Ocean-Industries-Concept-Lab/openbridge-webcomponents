@@ -97,6 +97,7 @@ export enum IconButtonVariant {
  *   If undefined, no progress indicator is shown.
  * @property hasLabel - If true, displays a label below the icon using the `label` slot.
  * @property showDivider - If false, and cornerLeft or cornerRight is true, the divider is not shown.
+ * @availableWhen showDivider cornerLeft==true || cornerRight==true
  * @property ariaLabel - Accessible name forwarded to the inner `<button>`, mapped to the `aria-label` attribute. `aria-labelledby` is not supported: ID references cannot cross the shadow boundary.
  * @property focusable - Whether the button is in the tab sequence. Turn it off for a button inside a
  *   composite widget that owns the tab stop, and give the widget a key for the action.

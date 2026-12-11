@@ -178,6 +178,7 @@ export enum ObcKeyboardFullMode {
  * @property inputType - Input type forwarded to the embedded input field. Set to `password` to mask
  *   the entered value (a show/hide toggle is then shown inside the field).
  * @property closeLabel - Accessible name of the close button; the icon carries none.
+ * @availableWhen closeLabel showTopBar==true
  * @fires {CustomEvent<{value: string}>} value-change - Dispatched whenever the text value changes
  *   (on key press, backspace, space, or direct input field editing). The `detail.value` contains
  *   the complete current text string.

@@ -118,6 +118,7 @@ function describeSectorPathAtRadius(
  * @base-width: 48px
  * @base-height: 48px
  *
+ * @availableWhen icon hasIcon==true
  * @slot icon - Optional icon element rendered at the bottom anchor of the indicator.
  * @stable
  */

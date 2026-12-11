@@ -93,7 +93,6 @@ export interface NotificationButtonClickEvent {
  *   Only shown if `showCount` is true, `isActive` is true, and `buttonStyle` is `normal` or `enhanced`.
  *   Ignored in `flat` style.
  *   Defaults to 0.
- * @availableWhen count isActive==true && showCount==true && buttonStyle in [Normal, Enhanced]
  * @property showCount - Whether to display the notification count badge.
  *   If true, and the style is `normal` or `enhanced` and `isActive` is true, the counter badge is shown.
  *   Has no effect in `flat` style.

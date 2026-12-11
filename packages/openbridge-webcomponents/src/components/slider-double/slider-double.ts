@@ -137,12 +137,17 @@ export type ObcSliderDoubleChangeEvent = CustomEvent<{
  *   Default is 10.
  * @property allowSeeking - If true, clicking the slider track animates the thumb to the clicked position.
  *   Enables seeking mode for rapid value changes.
+ * @availableWhen allowSeeking variant!=no-input && disabled==false
  * @property seekingSpeed - Animation speed for seeking, in inverse seconds.
  *   The value will go from min to max in 1 / seekingSpeed seconds.
  *   Default is 1/3 (i.e., 3 seconds for full range).
+ * @availableWhen seekingSpeed allowSeeking==false && variant!=no-input && disabled==false
  * @property labelUnit - Unit label appended to value labels (e.g., "%", "kn").
+ * @availableWhen labelUnit showLeftReadout==true || showRightReadout==true
  * @property labelDecimals - Number of decimal places to display in value labels.
+ * @availableWhen labelDecimals showLeftReadout==true || showRightReadout==true
  * @property labelWidth - CSS width for value labels (e.g., "5ch", "60px").
+ * @availableWhen labelWidth showLeftReadout==true || showRightReadout==true
  * @property hugContainer - Removes spacing between the slider and its container edges so the
  *   slider sits flush. Reflected to the `hugcontainer` HTML attribute.
  * @property showLeftReadout - Whether to show the left (low) readout label.

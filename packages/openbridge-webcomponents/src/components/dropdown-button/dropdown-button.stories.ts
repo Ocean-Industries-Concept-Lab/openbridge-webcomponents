@@ -33,6 +33,8 @@ const meta: Meta<ObcDropdownButton> = {
     },
   },
   args: {
+    allowEmptySelection: false,
+    integration: false,
     options: [
       {
         value: 'volvo',

@@ -66,6 +66,7 @@ export enum ObcPoiHeaderType {
  * </obc-poi-header>
  * ```
  *
+ * @availableWhen label type==data
  * @slot indicator - Optional indicator icon/content.
  * @experimental
  */

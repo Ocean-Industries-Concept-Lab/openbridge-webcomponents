@@ -99,6 +99,7 @@ const ALLOWED_CHARS_PATTERN = `^[${ALLOWED_CHARS.map((c) =>
  * @property inputFieldTextAlign - Text alignment in input field
  * @property validationPattern - Optional regex pattern for validation (applies to both keyboard and direct input)
  * @property closeLabel - Accessible name of the close button; the icon carries none.
+ * @availableWhen closeLabel hasTitleBar==true && type==Floating
  * @slot leading-icon - Custom leading icon shown inside the input field (rendered when `hasLeadingIcon` is true).
  * @fires {CustomEvent<void>} close-click - Fired when the close button (or Escape) dismisses the keyboard.
  * @fires {CustomEvent<{value: string}>} value-change - Fired whenever the current value changes.

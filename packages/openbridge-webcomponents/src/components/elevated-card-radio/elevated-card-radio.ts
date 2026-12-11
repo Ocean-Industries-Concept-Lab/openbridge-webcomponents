@@ -88,6 +88,7 @@ import {ObcRadio} from '../radio/radio.js';
  *   Default is false.
  * @property border - If true, displays a standard border around the card.
  *   Default is false.
+ * @availableWhen border position!=regular
  * @property name - The radio group name. Radios with the same name are grouped and only one can be selected at a time.
  * @property value - The value submitted with the form when this radio is selected.
  * @property label - The label text displayed next to the radio button.

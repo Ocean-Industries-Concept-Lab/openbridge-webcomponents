@@ -14,7 +14,9 @@ const meta: Meta<typeof ObcNumberInputField> = {
   title: 'UI Components/Input Controls/Number Input Field',
   tags: ['autodocs', '6.0'],
   component: 'obc-number-input-field',
-  args: {},
+  args: {
+    rejectUpdates: false,
+  },
   argTypes: {
     value: {
       control: {type: 'number'},

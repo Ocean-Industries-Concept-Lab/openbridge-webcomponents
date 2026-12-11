@@ -80,6 +80,9 @@ let nextClipId = 0;
  * @base-width: 48px
  * @base-height: 48px
  *
+ * @availableWhen value state!=Off
+ * @availableWhen thrust state!=Off
+ * @availableWhen hasSilhouette state!=Off
  * @stable
  */
 @customElement('obc-tunnel-thruster')

@@ -34,6 +34,16 @@ import {customElement} from '../../decorator.js';
  * @availableWhen adviceTrigger thrustAdvices!=[] || speedAdvices!=[]
  * @property adviceEmphasis - The design's emphasis rules between go-to and no-go bands, off by default.
  * @availableWhen adviceEmphasis thrustAdvices!=[] || speedAdvices!=[]
+ * @availableWhen thrustTouching thrustSetpoint!=undefined
+ * @availableWhen atThrustSetpoint thrustSetpoint!=undefined && autoAtThrustSetpoint==false
+ * @availableWhen autoAtThrustSetpoint thrustSetpoint!=undefined
+ * @availableWhen autoAtThrustSetpointDeadband thrustSetpoint!=undefined && autoAtThrustSetpoint==true
+ * @availableWhen thrustSetpointAtZeroDeadband thrustSetpoint!=undefined
+ * @availableWhen speedTouching speedSetpoint!=undefined
+ * @availableWhen atSpeedSetpoint speedSetpoint!=undefined && autoAtSpeedSetpoint==false
+ * @availableWhen autoAtSpeedSetpoint speedSetpoint!=undefined
+ * @availableWhen autoAtSpeedSetpointDeadband speedSetpoint!=undefined && autoAtSpeedSetpoint==true
+ * @availableWhen speedSetpointAtZeroDeadband speedSetpoint!=undefined
  * @stable
  */
 @customElement('obc-main-engine')

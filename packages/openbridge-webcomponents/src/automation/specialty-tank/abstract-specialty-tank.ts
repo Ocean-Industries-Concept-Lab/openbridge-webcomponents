@@ -82,6 +82,7 @@ export enum SpecialtyTankFrame {
  * override points throw instead (same as `ObcAbstractAutomationButton`).
  *
  * @property medium - What the graphic area shows: `regular` (one grey area), `graphic` (two grey halves) or `medium` (hot/cold halves).
+ * @availableWhen medium static==false
  * @property static - Display-only tile with a flat grey frame and a bare icon, rendered as a non-interactive `<div role="img">`. Hides the graphic area.
  * @property showIcon - Show the equipment icon centered on the graphic area.
  * @property tag - Identifier rendered in the tag readout below the frame (for example `#0000`); also the accessible name. The cell collapses when empty.
