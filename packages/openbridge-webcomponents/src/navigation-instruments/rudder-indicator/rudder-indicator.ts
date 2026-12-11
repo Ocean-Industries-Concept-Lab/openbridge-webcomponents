@@ -259,6 +259,10 @@ function pointOnArc(
  * Use when the UI needs a compact rudder cue next to readouts or controls. Use
  * `obc-rudder` when the full semicircular scale, labels, and watch-based
  * setpoint treatment are required.
+ *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @property portStarboard - Recolor the rudder cue with the maritime PORT/STBD
  *   (red/green) palette instead of the state-derived gray/blue one. Parts left
  *   out of `portStarboardElements` keep their state colors.

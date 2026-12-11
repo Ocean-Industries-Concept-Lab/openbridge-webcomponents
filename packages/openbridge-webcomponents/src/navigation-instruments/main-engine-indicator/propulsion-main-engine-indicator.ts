@@ -94,6 +94,9 @@ let nextFrameClipId = 0;
  *
  * Use when the larger `obc-main-engine` is too dense and only a compact visual summary of speed and thrust is needed. Use `obc-main-engine` when setpoints or the larger scale treatment are required.
  *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @property portStarboard - Enables the maritime PORT/STBD (red/green) color mode: ahead renders
  *   green, astern red. The indicator shows one propulsion unit, so the whole
  *   visual follows its thrust (pitch) direction.

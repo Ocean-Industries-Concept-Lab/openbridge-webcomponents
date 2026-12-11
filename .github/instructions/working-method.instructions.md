@@ -47,7 +47,7 @@ judgement call.
    | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
    | `svghelpers/setpoint-mixin.ts`, `setpoint-bundle.ts`, `setpoint.ts`                  | setpoint properties, marker drawing, angular distance                                                  | 15 / 7 / 5                                                              |
    | `svghelpers/radial-frame.ts`                                                         | radial viewBox, container measurement, `observeInnerBox()`                                             | 15                                                                      |
-   | `svghelpers/math.ts`                                                                 | `clamp`, `clampPercent`, `normalizeAngle`, `degToRad`, `radToDeg`                                      | 39                                                                      |
+   | `svghelpers/math.ts`                                                                 | `clamp`, `clampPercent`, `normalizeAngle`, `normalizeSignedAngle`, `degToRad`, `radToDeg`              | 91                                                                      |
    | `svghelpers/arc-frame.ts`, `stroke-aware.ts`                                         | arc normalisation and zoom-to-fit; half-pixel non-scaling strokes                                      | 5 / 2                                                                   |
    | `charthelpers/` (`constants.ts`, `canvas-layout.ts`, `chart-common.css`)             | Chart.js layout, labels, the shared chart CSS                                                          | 5                                                                       |
    | `charthelpers/label-threshold.ts`                                                    | the chart resize observer: rebuild on a label-threshold crossing                                       | 5                                                                       |
@@ -58,6 +58,7 @@ judgement call.
    | `internal/focus.ts`, `modal-focus-controller.ts`                                     | composed-tree focus queries; the dialog focus contract                                                 | 2 / 1                                                                   |
    | `internal/events.ts`                                                                 | `stopPropagation`, the stable listener that keeps a child's event inside the component that renders it | 9                                                                       |
    | `internal/popover-controller.ts`                                                     | light dismiss for overlays, and the trigger binding that goes with it                                  | 8                                                                       |
+   | `internal/global-setting.ts`                                                         | one app-wide setting with the controller that re-renders its hosts (badge layout, alert standard)      | 2                                                                       |
    | `src/mixins/*.css`                                                                   | PostCSS mixins — global, no import (`postcss.config.mjs` `mixinsDir`)                                  | `font-body` 52, `font-label` 36, `card` 5, `scrollbar` 2, `readout-*` 2 |
 
    A `Math.min(Math.max(…))`, a `((a % 360) + 360) % 360`, a `* Math.PI / 180`
@@ -263,8 +264,8 @@ CI fails on what a check can see; the rest is the reviewer's, and yours.
 A Conventional Commits title that names what shipped; the template's sections
 in order; up to three screenshots at the top — before / after, the variant
 sweep, the story at 2× — so a reviewer sees the change before reading it. No
-names or handles anywhere
-([`coding-standards.md` § Writing style](../../docs/agents/coding-standards.md)). The
+names, handles or links a reader cannot open anywhere, and nothing on the
+deny-list ([`coding-standards.md` § Writing style, § Deny-list](../../docs/agents/coding-standards.md)). The
 Verification section names the snapshot filters that ran and the a11y § 8
 items checked. The commands of the whole cycle, in order, are in
 [`development-cycle.md`](../../docs/agents/development-cycle.md).

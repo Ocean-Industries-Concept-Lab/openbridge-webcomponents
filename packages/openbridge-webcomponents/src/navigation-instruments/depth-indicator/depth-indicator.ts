@@ -20,6 +20,10 @@ const DOT_R = 3;
  *
  * Renders a framed mini line indicator driven by pre-normalized values (0–1),
  * with an optional filled area above the line.
+ *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @stable
  */
 @customElement('obc-depth-indicator')

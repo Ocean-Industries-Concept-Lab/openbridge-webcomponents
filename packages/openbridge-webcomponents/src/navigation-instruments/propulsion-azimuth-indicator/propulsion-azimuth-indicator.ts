@@ -109,6 +109,9 @@ function topCircleSideIntersection(
  *
  * Use for a small combined direction and magnitude cue next to numeric readouts. For a full azimuth instrument with scales and setpoints, use **`obc-azimuth-thruster`** instead.
  *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @property portStarboard - Enables the maritime PORT/STBD (red/green) color mode: positive thrust
  *   renders green, negative red.
  * @property portStarboardSource - Which quantity decides the side: the value alone

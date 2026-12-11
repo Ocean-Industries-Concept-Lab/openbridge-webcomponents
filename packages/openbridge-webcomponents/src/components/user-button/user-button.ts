@@ -152,7 +152,7 @@ export class ObcUserButton extends LitElement {
   }
 
   private get shouldShowIcon() {
-    return this.variant === Variant.icon;
+    return this.variant === Variant.icon || !this.initials?.trim();
   }
 
   override render() {
@@ -176,7 +176,7 @@ export class ObcUserButton extends LitElement {
 
     const visibleText = [this.label, this.sublabel].filter(Boolean).join(', ');
     const accessibleName =
-      (!this.static && visibleText) || this.initials || 'User button';
+      (!this.static && visibleText) || this.initials?.trim() || 'User button';
 
     const label =
       this.label && !this.static

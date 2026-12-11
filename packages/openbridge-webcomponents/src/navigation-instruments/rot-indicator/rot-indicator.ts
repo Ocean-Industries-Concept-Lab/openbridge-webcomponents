@@ -17,6 +17,10 @@ export enum RotIndicatorType {
 }
 
 /**
+ *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @property rotDotAnimationFactor - Visual amplification applied to the spinning dot animation. Default `18`
  *   keeps the legacy visual feel (≈1 rpm at 20°/min). Has no effect when
  *   the legacy `rotationsPerMinute` API is used.

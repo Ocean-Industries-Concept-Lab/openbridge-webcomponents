@@ -154,7 +154,7 @@ When adding new features or fixing bugs:
    - The `scaleReferenceSize` (default: 384px) defines the "native" size at which the scale renders 1:1 (to the Figma design)
    - **Dimension reporting** must use the scaled dimensions, not the reference dimensions:
      - Observers and `scale-dimensions-changed` events should report thickness values **after** proportional scaling is applied
-     - Use `computeFixedAspectRatioScale()` to calculate the scale factor: `actualSize / scaleReferenceSize`
+     - Use `computeFixedAspectRatioScale()` to calculate the scale factor: `mainAxisSize / scaleReferenceSize`, capped at `crossAxisSize / thickness` the way `xMidYMid meet` paints it. Pass both container axes and the laid-out `thickness` as a function of the scale (the advice column is pixels) from every measurement site (the `ResizeController`, the toggle's `requestAnimationFrame` read, the bars' border-radius refresh): a host narrower than the drawing otherwise paints at one scale while `--scale` counter-scales the labels for another, and the labels shrink. The radial family's `getScale()` is the same rule
      - Reported thickness = `baseThickness * scaleFactor`
    - This ensures parent charts receive accurate padding values that match the visually rendered scale size
 
@@ -221,15 +221,31 @@ When adding new features or fixing bugs:
 
 2. **Fixed vs Configurable Properties**:
    - **Fixed** (not exposed): height/width (384px), padding (32px), barThickness (48px), tickThickness (28px), labelThickness (60px), scaleType, frameStyle, hasBar (true), hasScale (true)
-   - **Configurable**: minValue, maxValue, value, setpoint, fillMode, advice, tick intervals, enhanced, state, side
+   - **Configurable**: minValue, maxValue, reverse, value, setpoint, fillMode, advices, tick intervals, showLabels, priority, state, side, highlightCurrentValue, fixedAspectRatio, scaleReferenceSize
 
-3. **Implementation Pattern**:
+3. **384 is a reference, not a constraint**. In pixel mode a gauge is a
+   384 px SVG, the length the design is drawn at. With `fixedAspectRatio`
+   it fills its host like a vector image — the host is what to size — and
+   `scaleReferenceSize` is the host length at which it draws 1:1; the labels
+   keep their font size through the `--scale` counter-scale, also in a host
+   narrower than the drawing, where the paint and the counter-scale both
+   follow the cross axis. A scale whose
+   length should follow the layout while the bands keep their design
+   thickness is `bar-vertical` / `bar-horizontal` with `height` / `width`
+   from a ResizeObserver, as `obc-automation-tank` does. The gauges carry
+   the bars' host styles, scale recompute, reference-length rule and scaled
+   report, so a change to that code in one wrapper is a change to all four
+   (`gauge-vertical.spec.ts`, `gauge-horizontal.spec.ts`,
+   `bar-vertical-fixed-aspect.spec.ts`, `bar-horizontal-fixed-aspect.spec.ts`
+   pin it).
+
+4. **Implementation Pattern**:
    - Import and delegate to same `external-scale.ts` functions as bar components
    - Hardcode fixed values in render config
    - Expose limited property subset
    - Same lifecycle/dimension reporting as bar wrappers
 
-4. **Relationship to Bar Components**:
+5. **Relationship to Bar Components**:
    - Gauges are conceptually bar components with locked configuration
    - Not subclasses - parallel implementations to avoid inheritance complexity
    - Share the same renderer (`external-scale.ts`)
@@ -258,7 +274,7 @@ The external-scale system has **several independent code paths** that compute "h
 
 - `mainTickmarkLabels` labels the resolved main tickmarks (`resolveMainTickmarkValues()`: `mainTickmarks`, or min / 0 / max, inside the range) instead of the primary ladder, with the end labels turned inward so they stay inside the drawing length. It is what a chart cascades to a slotted scale below its label threshold as `showMainTickmarkLabels`; the band is still `labelThickness`, which the chart narrows to the measured labels while compact. A chart **borrows** both — it saves each scale's own value entering compact mode and restores it on the way out — so `showMainTickmarkLabels` is usable on a slotted scale at any size, not only a compact one.
 - A tick ladder is capped at `EXTERNAL_SCALE_MAX_TICKS` (1000) per level: `generateTickmarksAtInterval()` and `generateLabels()` skip a denser ladder and warn once per range/interval pair. The case that produced it was a chart cascading an epoch-millisecond range to a slotted scale whose interval was meant for minutes — 330 000 ticks, and the spread that collected them overflowed the call stack. The cap is the renderer's own guard; the chart side of the fix is in `line-area-charts.md`.
-- Advice pills don't render inside `barSpace + scaleSpace + labelSpace`; they need a dedicated allowance. `computeAdviceBandThickness()` solves this for the `hasAdvice` case — apply the same pattern for any future overlay that lives outside the bar.
+- Advice pills don't render inside `barSpace + scaleSpace + labelSpace`; they need a dedicated allowance. `computeAdviceBandThickness()` solves this for the `hasAdvice` case — apply the same pattern for any future overlay that lives outside the bar. Under `fixedAspectRatio` that allowance, the pill and its offset are CSS pixels divided by the painted scale (`fixedAspectRatioScale`, which every wrapper passes to the layout and to its report), so the thickness is a function of the scale; `computeFixedAspectRatioScale()` takes it as one and iterates the cross-axis cap to its fixed point (#1433).
 - The advice bands, points and areas themselves are `svghelpers/advice-linear.ts` placing what `resolveAdvices()` returned; `generateAdviceOverlays()` resolves the config's `advices` against `value` and `setpoint` per `adviceTrigger` and names its masks from `adviceMaskPrefix`. The states, caps, patterns and tokens are [`advice.md`](../../docs/agents/advice.md)'s.
 - Hiding labels via a chart-level flag (`hasLabelPadding=false`) requires **three** coordinated changes: (a) cascade `showLabels=false` to the slotted bar in `updateScaleProperties`, (b) honor the flag in `calculatePaddingFromScales`'s fallback constant, (c) honor it in `getChartOptions`/`buildScalesConfig`. Touching only one produces clipped labels or right-side gutters.
 - Positive-default boolean properties (e.g. `hasLabelPadding = true`) must be declared with `attribute: false` (see [`coding-standards.md`](../../docs/agents/coding-standards.md#boolean-property-naming)) and added to the watched-property list for change detection.

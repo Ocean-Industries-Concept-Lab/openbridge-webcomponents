@@ -4,6 +4,7 @@ import {
   clampPercent,
   degToRad,
   normalizeAngle,
+  normalizeSignedAngle,
   radToDeg,
 } from './math.js';
 
@@ -60,6 +61,30 @@ describe('normalizeAngle', () => {
     for (const v of [-720.5, -1, 0, 12.34, 360, 719, 1e6, NaN]) {
       expect(normalizeAngle(v)).toBe(((v % 360) + 360) % 360);
     }
+  });
+});
+
+describe('normalizeSignedAngle', () => {
+  it('wraps into [-180, 180)', () => {
+    expect(normalizeSignedAngle(0)).toBe(0);
+    expect(normalizeSignedAngle(10)).toBe(10);
+    expect(normalizeSignedAngle(-10)).toBe(-10);
+    expect(normalizeSignedAngle(190)).toBe(-170);
+    expect(normalizeSignedAngle(-190)).toBe(170);
+    expect(normalizeSignedAngle(370)).toBe(10);
+    expect(normalizeSignedAngle(-730)).toBe(-10);
+  });
+
+  it('puts the half turn on the negative end', () => {
+    expect(normalizeSignedAngle(180)).toBe(-180);
+    expect(normalizeSignedAngle(-180)).toBe(-180);
+    expect(normalizeSignedAngle(540)).toBe(-180);
+  });
+
+  it('never returns negative zero and passes NaN through', () => {
+    expect(Object.is(normalizeSignedAngle(-0), 0)).toBe(true);
+    expect(Object.is(normalizeSignedAngle(360), 0)).toBe(true);
+    expect(normalizeSignedAngle(NaN)).toBeNaN();
   });
 });
 

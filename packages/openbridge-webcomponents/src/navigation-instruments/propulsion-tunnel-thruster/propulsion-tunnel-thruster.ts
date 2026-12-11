@@ -83,6 +83,9 @@ let nextClipId = 0;
  * Use for a compact tunnel-thruster cue where the full tunnel-thruster watch
  * layout is not required.
  *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @property portStarboard - Enables the maritime PORT/STBD (red/green) color mode: positive thrust
  *   renders green, negative red.
  * @stable

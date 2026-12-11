@@ -34,6 +34,9 @@ import {
  * column's value and setpoint under one trigger mode and one emphasis
  * setting, like the azimuth thruster's two axes.
  *
+ * @base-width: 192px
+ * @base-height: 384px
+ *
  * @property thrustAdvices - Advice ranges and points on the thrust column, in percent of thrust; a band across zero is split at the zero line.
  * @property speedAdvices - Advice ranges and points on the speed column, in percent of speed, drawn on the column's outer side.
  * @property adviceTrigger - Which readings trigger an advice on both columns: the value, the setpoint, or either (the default).

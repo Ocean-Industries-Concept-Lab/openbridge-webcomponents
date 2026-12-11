@@ -135,4 +135,31 @@ describe('diffPaletteExports', () => {
     expect(diff.removed.map((c) => c.name)).toEqual(['--a', '--b']);
     expect(diff.added.map((c) => c.name)).toEqual(['--c']);
   });
+
+  it('flags a name that took over the value a changed or removed sibling had', () => {
+    const before = `:root { --port-primary-color: red; --port-secondary-color: pink; --tick-color: grey; }`;
+    const after = `:root { --port-primary-color: maroon; --port-secondary-color: red; --port-tertiary-color: salmon; --tick-color: black; }`;
+    expect(diffPaletteExports(before, after).shifted).toEqual([
+      {
+        block: ':root',
+        name: '--port-secondary-color',
+        from: '--port-primary-color',
+      },
+    ]);
+    expect(
+      diffPaletteExports(
+        ':root { --size-small: 12px; --size-medium: 16px; }',
+        ':root { --size-medium: 12px; --size-large: 16px; }'
+      ).shifted
+    ).toEqual([{block: ':root', name: '--size-medium', from: '--size-small'}]);
+  });
+
+  it('flags no shift when the sibling kept its value or is no sibling', () => {
+    expect(
+      diffPaletteExports(
+        ':root { --a-primary-color: red; --a-secondary-color: pink; --b-frame: red; }',
+        ':root { --a-primary-color: red; --a-secondary-color: red; --b-frame: blue; }'
+      ).shifted
+    ).toEqual([]);
+  });
 });

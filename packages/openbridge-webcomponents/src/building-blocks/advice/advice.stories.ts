@@ -441,6 +441,40 @@ export const AdviceRangeAndPoint: Story = {
   `,
 };
 
+/** Painted lengths of the short ranges, in px; a 265 px bar draws 2 px per unit. */
+const SHORT_RANGE_LENGTHS = [6, 9, 12, 16, 24];
+
+/**
+ * A go-to range too short for the pill and its two 4 px tip insets. Under
+ * 8 px only the limit lines are left; from 8 px the pill's round ends are
+ * drawn, and the insets grow back until the range reaches 16 px.
+ */
+export const AdviceShortRange: Story = {
+  name: 'Short Range',
+  render: () => html`
+    <div
+      style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px;"
+    >
+      ${SHORT_RANGE_LENGTHS.map((length) =>
+        cell(
+          `${length} px`,
+          linearAdvice(
+            [
+              {
+                min: 50 - length / 4,
+                max: 50 + length / 4,
+                category: AdviceCategory.optimal,
+                state: AdviceState.active,
+              },
+            ],
+            {height: 265}
+          )
+        )
+      )}
+    </div>
+  `,
+};
+
 /**
  * Every category with its icon, at rest and triggered, on the bar and on the
  * radial gauge. The icon sits in the label column, centred on the band; a
