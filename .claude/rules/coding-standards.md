@@ -14,8 +14,8 @@ paths:
 # Coding Standards
 
 `AGENTS.md` § 2 carries the summary; `docs/agents/coding-standards.md` is the
-source of truth for comments, CSS comments, writing style, boolean naming and
-Storybook titles.
+source of truth for comments, CSS comments, writing style, the deny-list,
+boolean naming and Storybook titles.
 `npm run lint:comments` fails on what breaks these rules in `src/**/*.ts`.
 Nothing lints CSS comments — those are the comment pass's job, and the
 reviewer's.
@@ -105,6 +105,10 @@ Write like a developer with two sentences to spare. Not allowed:
   the artefact (a Figma node, `#1234`) or nothing; a rule stands on its own.
   `CODEOWNERS`, `Co-authored-by` trailers and the README contact line are
   configuration, not prose.
+- links a reader cannot open: a private repository, an internal page, a chat
+  thread. Cite the public artefact (an issue here, a Figma node) or nothing;
+  an issue in a private tracker is `downstream#N`, never a link or an
+  `owner/repo#N`. Some names may not appear at all (§ Deny-list).
 
 **PRs:** a Conventional Commits title that names what shipped, then the body
 in the template's order — summary and up to three screenshots first (before /
@@ -128,6 +132,41 @@ inline directives switched off so no directive can silence it:
 A test is never skipped: `.skip`, `.only` and `.todo` on `it`, `test` or
 `describe` fail `npm run lint:eslint`. A behaviour a component lacks is
 written down (a11y.md § 9), not parked in a test that no longer runs.
+
+## Deny-list
+
+Some names must not appear anywhere in this repository: not in code, an
+identifier, a comment, a doc, the changelog, a commit message, or PR and
+issue text. `script/check-deny-list.ts` keeps them as SHA-256 digests, so the
+list does not spell out what it guards, and fails on any of them:
+
+| Where                                          | Checked by                                   |
+| ---------------------------------------------- | -------------------------------------------- |
+| every tracked file, its path and its text      | `npm run lint:deny-list`, `build.yml`'s lint |
+| the staged content and the branch name         | `.husky/pre-commit`                          |
+| a commit message                               | `.husky/commit-msg`                          |
+| the PR title, body, branch and commit messages | `check-pr-body.ts`, in `pr-body.yml`         |
+| the squash message auto-merge is armed with    | the same, on `auto_merge_enabled`            |
+| issue and comment text, a merge-button message | nothing: run `--message <file>` by hand      |
+
+Run that text through `node script/check-deny-list.ts --message <file>`
+before posting it or pressing the merge button.
+
+It splits a text into words, with and without the camelCase split, and joins
+up to three neighbouring words lower-case without separators, so neither
+case, a hyphen, a space nor a line break gets a name past it. A hit is
+reworded, whatever the word means in that line: there is no allow-list and no
+suppression. The check prints where a name is, never the text, and shows the
+part of a path that carries one as `…`, because a CI log is public.
+
+`node script/check-deny-list.ts --digest '<name>'` prints the entry for a new
+name. The name itself goes nowhere in the repository, the PR that adds the
+entry included.
+
+`CHANGELOG.md` takes one hand edit: when a merged commit message brought a
+listed name in, a PR rewrites those lines, and `pr-body.yml` accepts a
+CHANGELOG hunk whose removed lines each carry one. The GitHub release of the
+same version is edited to match.
 
 ## Text from properties
 
