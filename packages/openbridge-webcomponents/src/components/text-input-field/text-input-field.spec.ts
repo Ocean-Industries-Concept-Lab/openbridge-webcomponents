@@ -3,6 +3,7 @@ import './text-input-field.js';
 import {ObcTextInputField, HTMLInputTypeAttribute} from './text-input-field.js';
 import {render} from 'vitest-browser-lit';
 import {html} from 'lit';
+import {deepActiveElement} from '../../internal/_test-utils.js';
 
 describe('obc-text-input-field', () => {
   let el: ObcTextInputField;
@@ -291,6 +292,26 @@ describe('obc-text-input-field', () => {
       input.focus();
 
       expect(el.shadowRoot!.activeElement).toBe(input);
+    });
+  });
+
+  describe('focus and input mode', () => {
+    it('takes its accessible name from aria-label', async () => {
+      el.setAttribute('aria-label', 'Speed');
+      await el.updateComplete;
+      expect(input.getAttribute('aria-label')).toBe('Speed');
+    });
+
+    it('focus() focuses the inner control', () => {
+      el.focus();
+      expect(deepActiveElement()).toBe(input);
+    });
+
+    it('keeps its input mode unless inputmode is set', async () => {
+      expect(input.getAttribute('inputmode')).toBe('text');
+      el.setAttribute('inputmode', 'none');
+      await el.updateComplete;
+      expect(input.getAttribute('inputmode')).toBe('none');
     });
   });
 });

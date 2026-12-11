@@ -9,6 +9,7 @@ import {
 } from './number-input-field.js';
 import {render} from 'vitest-browser-lit';
 import {html} from 'lit';
+import {deepActiveElement} from '../../internal/_test-utils.js';
 
 const FONT_PROPS = [
   'fontFamily',
@@ -427,6 +428,17 @@ describe('obc-number-input-field', () => {
       expect(input.value).toContain(' ');
     });
 
+    it('keeps the grouped display when an override is cleared in focus', async () => {
+      el.displayOverride = '1234,50';
+      await el.updateComplete;
+      input.focus();
+      await el.updateComplete;
+
+      el.displayOverride = '';
+      await el.updateComplete;
+      expect(input.value).toBe('1 234.5');
+    });
+
     it('keeps its value across a focus/blur round trip', async () => {
       input.focus();
       await el.updateComplete;
@@ -645,6 +657,101 @@ describe('obc-number-input-field', () => {
       const advances = textAdvances(input, '000.000');
       const width = advances[advances.length - 1];
       expect(Math.abs(input.offsetWidth - width)).toBeLessThanOrEqual(1);
+    });
+  });
+
+  describe('displayOverride', () => {
+    beforeEach(async () => {
+      el.decimalSeparator = '.';
+      el.groupSeparator = ',';
+      await el.updateComplete;
+    });
+
+    it('shows the override through a value change, focus and blur', async () => {
+      el.value = 42;
+      el.displayOverride = '0042';
+      await el.updateComplete;
+      expect(input.value).toBe('0042');
+
+      el.value = 7;
+      await el.updateComplete;
+      expect(input.value).toBe('0042');
+
+      input.focus();
+      await el.updateComplete;
+      expect(input.value).toBe('0042');
+
+      input.blur();
+      await el.updateComplete;
+      expect(input.value).toBe('0042');
+    });
+
+    it('hands the display back to the value when cleared', async () => {
+      el.value = 1234.5;
+      el.displayOverride = '1234,50';
+      await el.updateComplete;
+      expect(input.value).toBe('1234,50');
+
+      el.displayOverride = '';
+      await el.updateComplete;
+      expect(input.value).toBe('1,234.5');
+    });
+
+    it('fires change on blur after an edit and keeps the override', async () => {
+      const handler = vi.fn();
+      el.addEventListener('change', handler);
+      el.value = 4;
+      el.displayOverride = '04';
+      await el.updateComplete;
+      input.focus();
+      input.setSelectionRange(2, 2);
+      await userEvent.keyboard('5');
+      el.displayOverride = '045';
+      await el.updateComplete;
+
+      input.blur();
+      await el.updateComplete;
+      expect(handler).toHaveBeenCalledTimes(1);
+      const event = handler.mock.calls[0][0] as CustomEvent<{value: number}>;
+      expect(event.detail.value).toBe(45);
+      expect(input.value).toBe('045');
+    });
+
+    it('empties when value and override are cleared during an edit', async () => {
+      el.value = 4;
+      el.displayOverride = '4';
+      await el.updateComplete;
+      input.focus();
+      input.setSelectionRange(1, 1);
+      await userEvent.keyboard('5');
+      el.displayOverride = '45';
+      await el.updateComplete;
+      expect(input.value).toBe('45');
+
+      el.value = NaN;
+      el.displayOverride = '';
+      await el.updateComplete;
+      expect(input.value).toBe('');
+    });
+  });
+
+  describe('focus and input mode', () => {
+    it('takes its accessible name from aria-label', async () => {
+      el.setAttribute('aria-label', 'Speed');
+      await el.updateComplete;
+      expect(input.getAttribute('aria-label')).toBe('Speed');
+    });
+
+    it('focus() focuses the inner control', () => {
+      el.focus();
+      expect(deepActiveElement()).toBe(input);
+    });
+
+    it('keeps its input mode unless inputmode is set', async () => {
+      expect(input.getAttribute('inputmode')).toBe('decimal');
+      el.setAttribute('inputmode', 'none');
+      await el.updateComplete;
+      expect(input.getAttribute('inputmode')).toBe('none');
     });
   });
 });
