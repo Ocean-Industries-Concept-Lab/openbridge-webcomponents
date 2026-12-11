@@ -6,6 +6,7 @@ import {styleMap} from 'lit/directives/style-map.js';
 import {customElement} from '../../decorator.js';
 import componentStyle from './checkbox-item.css?inline';
 import '../checkbox/checkbox.js';
+import '../badge/badge.js';
 import '../../icons/icon-chevron-right-google.js';
 import '../../icons/icon-chevron-down-google.js';
 import {
@@ -13,6 +14,8 @@ import {
   CheckboxStatus,
   type ObcCheckboxChangeEvent,
 } from '../checkbox/checkbox.js';
+import type {AlertBadgeCounts} from '../../types.js';
+import {rankAlertCounts} from '../../alert-severity.js';
 
 export enum ObcCheckboxItemState {
   enabled = 'enabled',
@@ -45,6 +48,8 @@ export type ObcCheckboxItemExpandToggleEvent = CustomEvent<boolean>;
  * - `expandable` rows show a chevron button that fires `expand-toggle`; the
  *   host owns `expanded`.
  * - Optional `description` line under the label.
+ * - Trailing alert badges from `alerts`, as on the navigation menu's rows,
+ *   followed by a `counter`.
  * - Forwards `aria-describedby` to the inner checkbox.
  *
  * ### Usage Guidelines
@@ -54,12 +59,21 @@ export type ObcCheckboxItemExpandToggleEvent = CustomEvent<boolean>;
  * - Use `level` 0 for a plain list; start at 1 when any row in the list is
  *   expandable so chevrons and checkboxes line up.
  * - Prefer `hoverStyle="touch-target"` for standard list behaviour.
+ * - `alerts` takes the counts `obc-navigation-item` takes:
+ *   `.alerts=${{countAlarm: 2, countWarning: 1}}`. The row draws what it is
+ *   given, expanded or not, so a parent's totals are yours: give a collapsed
+ *   parent the total of the rows beneath it, usually with `combine`, and an
+ *   expanded one only its own counts, switching on `expand-toggle`.
+ * - `counter` is text, so format the number before passing it in.
  *
  * ### Accessibility
  * The checkbox and the chevron are separate controls in the natural tab
  * order. The chevron is a native button named by the row's label, with the
  * state in `aria-expanded`, following the WAI-ARIA checkbox and disclosure
  * button patterns.
+ *
+ * Left out: announcing the alert badges and the counter; the checkbox is
+ * named by `label` alone.
  *
  * ### Example
  * ```html
@@ -75,6 +89,8 @@ export type ObcCheckboxItemExpandToggleEvent = CustomEvent<boolean>;
  *   status="checked"
  *   label="Monthly"
  *   description="Sent on the 1st"
+ *   counter="12"
+ *   .alerts=${{countAlarm: 2}}
  * ></obc-checkbox-item>
  * ```
  *
@@ -83,6 +99,13 @@ export type ObcCheckboxItemExpandToggleEvent = CustomEvent<boolean>;
  * @property disabled - Disables the row and the inner checkbox.
  * @property label - Text label; also the accessible name of the checkbox and the chevron button, so it must not be empty.
  * @property description - Secondary line under the label; hidden when empty.
+ * @property counter - Text after the label and the alert badges, in the neutral colour: usually a
+ *   count such as `123` (Figma `has Counter` and `Counter`). Hidden when empty.
+ * @property alerts - Per-severity alert counts shown as badges after the label (Figma
+ *   `has Alert badge`); omit it, or leave every count at 0, for a row with no
+ *   alerts. Its `combine` flag collapses them into one badge carrying the total
+ *   and the highest severity present; otherwise each non-zero count gets its
+ *   own badge, most severe first.
  * @property level - Depth in a nested list. 0 is a plain row; 1 reserves the chevron slot; each level above 1 adds a spacer.
  * @property expandable - Shows the chevron button that fires `expand-toggle`.
  * @property expanded - Whether the row's children are shown; drives the chevron direction and `aria-expanded`.
@@ -109,6 +132,10 @@ export class ObcCheckboxItem extends LitElement {
   @property({type: String}) label = '';
 
   @property({type: String}) description = '';
+
+  @property({type: String}) counter = '';
+
+  @property({type: Object}) alerts?: AlertBadgeCounts;
 
   @property({type: Number, reflect: true}) level = 0;
 
@@ -181,6 +208,34 @@ export class ObcCheckboxItem extends LitElement {
 
   public override focus(options?: FocusOptions): void {
     this.checkboxElement?.focus(options);
+  }
+
+  private renderTrailing() {
+    const badges = this.alerts
+      ? rankAlertCounts(this.alerts, this.alerts.combine)
+      : [];
+    if (badges.length === 0 && this.counter === '') return nothing;
+    return html`<div class="trailing">
+      ${
+        badges.length > 0
+          ? html`<div class="alert-badges">
+              ${badges.map(
+                (badge) =>
+                  html`<obc-badge
+                    class="alert-badge"
+                    .type=${badge.type}
+                    .number=${badge.count}
+                  ></obc-badge>`
+              )}
+            </div>`
+          : nothing
+      }
+      ${
+        this.counter !== ''
+          ? html`<span class="counter">${this.counter}</span>`
+          : nothing
+      }
+    </div>`;
   }
 
   private renderChevron() {
@@ -264,6 +319,7 @@ export class ObcCheckboxItem extends LitElement {
                 : nothing
             }
           </div>
+          ${this.renderTrailing()}
         </div>
       </div>
     `;

@@ -46,7 +46,8 @@ fast 400/400, slow 1200/400, very-slow 2800/400 ms on/off. The table lives in
 
 - `resolveFlashingSpeed(speed, type, phase)` in `src/alert-severity.ts` is the
   only place that maps an alert type to a tempo. Components map acknowledged
-  to `fixed` before calling it.
+  to `fixed` before calling it. The experimental components take the tempo
+  from the alert standard instead ([`alerts.md`](../../docs/agents/alerts.md)).
 - Components never call `el.animate` themselves: `FlashingController(host,
 () => host.resolvedFlashingSpeed)` (`src/palettes/flashing-controller.ts`)
   installs one animation per host and owns connect/disconnect. CSS reads
@@ -98,7 +99,9 @@ button item and Alert button (#1236).
   its place on the line.
 - `rankAlertCounts(counts, combine)` in `src/alert-severity.ts` is the only
   per-severity count ranking, over the shared `AlertCounts` shape
-  (`src/types.ts`); the tree navigation badges and the counter item call it.
+  (`src/types.ts`); the tree navigation badges, the checkbox item badges and
+  the counter item call it. A row that draws alert badges takes
+  `AlertBadgeCounts`, the counts plus `combine`.
 - A parent squares the item's end with `data-group-item-not-last` (see Data
   Attributes for Group Styling).
 - Guarded by `alert-button-item.spec.ts`, `alert-counter-item.spec.ts`,
@@ -264,6 +267,15 @@ walk is `checkbox-list-visibility.ts`, guarded by its spec. Reserve `level`
 for lists with expandable rows: a level above 0 always reserves the 48px
 chevron slot, so flat lists such as the context menu's nested checkboxes keep
 their own compact padding instead.
+
+A row's trailing `alerts` badges are the navigation rows' badges: regular
+`obc-badge`s from `rankAlertCounts`, drawn as given whether or not the row is
+expanded. Totals are the consumer's, set per row as on the navigation menu: a
+collapsed parent gets the total of the rows beneath it, an expanded one only
+its own counts, switched on `expand-toggle`. Unlike
+`obc-navigation-item-group`, the row never hides an expanded parent's badges,
+since a parent can carry alerts of its own; `checkbox-item.spec.ts` pins the
+rest.
 
 ## Soft dismiss (menus and overlays)
 

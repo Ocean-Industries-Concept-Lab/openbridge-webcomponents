@@ -38,6 +38,14 @@ export enum ObcTableCellType {
   HorizontalBar = 'horizontal-bar',
 }
 
+/** Text style of a line in a regular cell; values match the font mixins. */
+export enum ObcTableCellTypography {
+  body = 'body',
+  bodyActive = 'body-active',
+  label = 'label',
+  labelActive = 'label-active',
+}
+
 export interface ObcTableCellDataRegular {
   type: ObcTableCellType.Regular;
   cssPart?: string;
@@ -48,6 +56,10 @@ export interface ObcTableCellDataRegular {
   align?: 'left' | 'center' | 'right';
   text?: string | HTMLTemplateResult;
   title?: string | HTMLTemplateResult;
+  /** Text style of `title`; defaults to `body-active`. */
+  titleTypography?: ObcTableCellTypography;
+  /** Text style of `text`; defaults to `body`. */
+  textTypography?: ObcTableCellTypography;
   icon?: HTMLTemplateResult;
   icon2?: HTMLTemplateResult;
   icon3?: HTMLTemplateResult;
@@ -218,6 +230,9 @@ function cssPart(value: ObcTableCellData, subpart: string): string | undefined {
  * Features/Variants
  * - Selectable rows with header “select all” checkbox via `selectable=true`.
  * - Cell rendering variants: `checkbox`, `tag`, `horizontal-bar`, and `button` cell types.
+ * - Regular cells: `vertical` stacks the title over the text, `align` sets their
+ *   horizontal alignment in either layout, and `titleTypography` /
+ *   `textTypography` pick the body or label text style of each line.
  * - Visual variants: `rowDivider`, `striped`, `narrowHeader`, and `showHeader`.
  * - Sorting support for sortable columns via column definitions.
  * - Hierarchical rows via `parentId`, `level`, `expandable` and `expanded`.
@@ -1191,7 +1206,9 @@ export class ObcTable extends LitElement {
         ${
           value.title
             ? html`<span
-                class="title"
+                class="title typography-${
+                  value.titleTypography ?? ObcTableCellTypography.bodyActive
+                }"
                 part=${ifDefined(cssPart(value, 'title'))}
                 >${value.title}</span
               >`
@@ -1199,7 +1216,11 @@ export class ObcTable extends LitElement {
         }
         ${
           value.text
-            ? html`<span part=${ifDefined(cssPart(value, 'text'))}
+            ? html`<span
+                class="typography-${
+                  value.textTypography ?? ObcTableCellTypography.body
+                }"
+                part=${ifDefined(cssPart(value, 'text'))}
                 >${value.text}</span
               >`
             : nothing

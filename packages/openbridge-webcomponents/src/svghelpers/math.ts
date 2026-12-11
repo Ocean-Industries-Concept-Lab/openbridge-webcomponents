@@ -41,6 +41,16 @@ export function normalizeAngle(deg: number): number {
 }
 
 /**
+ * Degrees wrapped into `[-180, 180)`, for a deviation either side of zero.
+ *
+ * @param deg - Any finite angle, negative and over-turned included; a non-finite angle yields NaN.
+ * @returns The same direction in `[-180, 180)`; a half turn is `-180`.
+ */
+export function normalizeSignedAngle(deg: number): number {
+  return normalizeAngle(deg + 180) - 180;
+}
+
+/**
  * @param deg - Angle in degrees.
  * @returns The angle in radians, as `(deg * Math.PI) / 180`.
  */

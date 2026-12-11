@@ -79,6 +79,28 @@ describe('tickmark label positioning', () => {
     }
   });
 
+  it('keeps a text-only label upright on a turning card', () => {
+    const labelOf = (rotation: number | undefined) =>
+      [
+        tickmark(90, {
+          size: TickmarkType.textOnly,
+          style: TickmarkStyle.regular,
+          scale: 1,
+          text: '90',
+          inside: false,
+          textRadius: 184,
+          rotation,
+          maxDigits: 2,
+        }),
+      ].flat()[0];
+
+    const turning = labelOf(30);
+    expect(turning.strings.join('')).toContain('transform="rotate(');
+    expect(turning.values).toContain(-30);
+    // A fixed card keeps the side-anchored label it always had.
+    expect(labelOf(undefined).strings.join('')).not.toContain('rotate(');
+  });
+
   it('does not distort geometry for a valid scale', () => {
     // A settled scale must be untouched: the outside zero tick at -90° sits on
     // the negative-x axis, so its x is finite and negative and y is ~0.

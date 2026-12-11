@@ -141,6 +141,9 @@ export type DonutChartDataItem = {
  * </script>
  * ```
  *
+ * @base-width: 320px
+ * @base-height: 320px
+ *
  * @property data - Chart data segments (set via JavaScript)
  * @property colors - Custom segment colors (set via JavaScript) with fallback to theme palette
  * @property half - Whether to display as half-circle (180°) or full circle (360°), default: false
@@ -154,7 +157,8 @@ export type DonutChartDataItem = {
  * @property centerReadoutUnit - Unit string shown inline after the label in the center readout, default: "%"
  * @property max - Maximum value for calculating remaining empty sector, default: 100
  * @property thickness - Donut ring thickness in pixels, default: 24
- * @property legend - Whether to display the legend below the chart, default: false
+ * @property legend - Whether to display the legend to the right of the chart, default: false.
+ *   The legend adds its own width to the element.
  * @property showDebugOverlay - Show debug overlay for development, default: false
  * @property fixedHeight - Fixed height of the chart in pixels (determines chart circumference), default: 320. The chart's circumference is always based on this fixed height to match other radial instruments.
  * @beta

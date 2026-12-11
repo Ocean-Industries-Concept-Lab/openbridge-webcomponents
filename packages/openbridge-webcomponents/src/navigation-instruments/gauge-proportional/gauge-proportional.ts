@@ -201,6 +201,10 @@ const FULL_CIRCLE_EPSILON_DEG = 0.05;
  * | `secondary-icon` | Device-specific icon on the compact stack's secondary value row (e.g. a battery icon).                  |
  *
  * @element obc-gauge-proportional
+ *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @experimental
  *
  * @property secondaryValue - Secondary value shown as a thin line arc at the band's inner edge with a

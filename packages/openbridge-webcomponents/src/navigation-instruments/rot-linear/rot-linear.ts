@@ -46,8 +46,8 @@ const STRIP_WIDTH = 352;
  * - Use `<obc-rate-of-turn>` for the circular presentation of the same
  *   indication.
  *
- * @ignition-base-height: 170px
- * @ignition-base-width: 512px
+ * @base-width: 384px
+ * @base-height: 128px
  *
  * @property rateOfTurnDegreesPerMinute - Measured rate of turn in degrees per minute (positive = starboard).
  *   When unset, no bar is shown and the readout shows a dash.
@@ -97,10 +97,10 @@ export class ObcRotLinear extends LitElement {
     if (this.rotPortStarboard) {
       const rot = this.rateOfTurnDegreesPerMinute ?? 0;
       if (rot > 0) {
-        return 'var(--instrument-starboard-secondary-color)';
+        return 'var(--instrument-starboard-tertiary-color)';
       }
       if (rot < 0) {
-        return 'var(--instrument-port-secondary-color)';
+        return 'var(--instrument-port-tertiary-color)';
       }
     }
     return this.priority === Priority.enhanced
@@ -112,10 +112,10 @@ export class ObcRotLinear extends LitElement {
     if (this.rotPortStarboard) {
       const rot = this.rateOfTurnDegreesPerMinute ?? 0;
       if (rot > 0) {
-        return 'var(--instrument-starboard-primary-color)';
+        return 'var(--instrument-starboard-secondary-color)';
       }
       if (rot < 0) {
-        return 'var(--instrument-port-primary-color)';
+        return 'var(--instrument-port-secondary-color)';
       }
       return 'var(--instrument-regular-secondary-color)';
     }

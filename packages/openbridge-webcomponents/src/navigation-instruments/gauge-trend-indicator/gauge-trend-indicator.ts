@@ -75,6 +75,10 @@ function createFramePath() {
  *   different range than the right-edge value indicator.
  *
  * @element obc-gauge-trend-indicator
+ *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @stable
  */
 @customElement('obc-gauge-trend-indicator')

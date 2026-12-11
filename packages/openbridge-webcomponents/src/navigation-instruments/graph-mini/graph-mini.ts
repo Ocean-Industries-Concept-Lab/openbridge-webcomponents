@@ -3,6 +3,7 @@ import {property, query, state} from 'lit/decorators.js';
 import compentStyle from './graph-mini.css?inline';
 import uPlot from 'uplot';
 import {customElement} from '../../decorator.js';
+import {paddedRange} from './graph-shared.js';
 
 /**
  * @element obc-graph-mini
@@ -50,11 +51,7 @@ export class ObcGraphMini extends LitElement {
             initMax: number,
             _scaleKey: string
           ) => {
-            const range = this.maxY ?? initMax - (this.minY ?? initMin);
-            return [
-              this.minY ?? initMin - range * 0.1,
-              this.maxY ?? initMax + range * 0.1,
-            ] as [number, number];
+            return paddedRange(initMin, initMax, this.minY, this.maxY);
           },
         },
       },
@@ -94,7 +91,8 @@ export class ObcGraphMini extends LitElement {
     const lastY = this.data[1][this.data[1].length - 1];
     // @ts-expect-error - valToPct is not a property of the Scale interface
     const yRatio = this.uplot.scales.y.valToPct(lastY);
-    this.y = yRatio * 32 - 3;
+    // An empty series has no last value; the dot then rests on the baseline.
+    this.y = Number.isFinite(yRatio) ? yRatio * 32 - 3 : 0;
   }
 
   override updated(changedProperties: PropertyValues) {
