@@ -1,9 +1,11 @@
 import {describe, expect, it} from 'vitest';
 import './alert-frame.js';
 import {
+  AlertFrameTextSize,
   ObcAlertFrame,
   ObcAlertFrameFlashEffect,
   ObcAlertFrameMode,
+  wrapWithAlertFrame,
 } from './alert-frame.js';
 import {render} from 'vitest-browser-lit';
 import {html} from 'lit';
@@ -295,5 +297,26 @@ describe('obc-alert-frame flashing lifecycle', () => {
 
       expect(el.shadowRoot!.querySelector('svg.dash')).toBeNull();
     });
+  });
+});
+
+describe('wrapWithAlertFrame', () => {
+  async function frameFor(config: Parameters<typeof wrapWithAlertFrame>[0]) {
+    const screen = render(wrapWithAlertFrame(config, html`<span>x</span>`));
+    const el = screen.container.querySelector(
+      'obc-alert-frame'
+    ) as ObcAlertFrame;
+    await el.updateComplete;
+    return el;
+  }
+
+  it('passes textSize from the config to the frame', async () => {
+    const el = await frameFor({textSize: AlertFrameTextSize.Large});
+    expect(el.textSize).toBe(AlertFrameTextSize.Large);
+  });
+
+  it('keeps the regular text size when the config sets none', async () => {
+    const el = await frameFor({});
+    expect(el.textSize).toBe(AlertFrameTextSize.Regular);
   });
 });

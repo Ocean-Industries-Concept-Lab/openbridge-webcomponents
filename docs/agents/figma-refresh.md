@@ -90,6 +90,16 @@ tokens that do not resolve or fall back to hex, and the tripwires fire.
    It prints renames (a removed name whose value reappears under one new
    name in the same block), removals, additions and value changes per
    block. A removal that is not a rename is a token consumers must lose.
+   A `?` line is a name that stayed and now has the value a sibling had,
+   `…-secondary-color` carrying what `…-primary-color` carried: the design
+   file may have renamed a variable onto a name that already existed, and
+   the consumers of the old name then read another colour with every lint
+   green. A renamed variable keeps its id and its place in the export:
+   compare the family's order in both files, or read the ids in the design
+   file, and re-point the consumers as in step 5 before any snapshot. The
+   port and starboard roles moved this way (`MigrationGuide22.mdx`); the
+   rule the consumers follow is in `watch-radial-instruments.md` § CSS
+   Variables.
 5. `npm run lint:variables` names every consumer of a removed token. Follow
    renames in the consuming CSS as a third commit; a rename with an
    identical value changes no rendering, so say so in the commit.
@@ -254,4 +264,9 @@ the semantic diff (renamed, removed, changed per block) belong there too.
   map and the valve handle (`valve-handle.ts`) point at the short name, so a
   second family adding `On-line-color` renames it and the icons that bind it
   fall back to hex.
+- The starboard frame pair exports without the `-color` suffix the port pair
+  has: `--instrument-starboard-frame-primary`, which the watch's starboard
+  arc reads (the port arc reads `--instrument-port-frame-primary-color`), and
+  `-frame-tertiary`. A rename in the design file moves both names;
+  `lint:variables` names the consumer when it does.
 - Token typos in Figma (#985).

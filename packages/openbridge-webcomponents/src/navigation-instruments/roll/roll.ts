@@ -34,6 +34,9 @@ export enum ObcRollType {
  *
  * @element obc-roll
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property label - Readout label. Default `Roll`.
  * @property unit - Readout unit. Default `DEG`.
  * @property fractionDigits - Number of fraction digits shown in the readout. Default `0`.

@@ -42,6 +42,10 @@ const WIND_PATTERN_SCALE_DOUBLE = 0.875;
 const WIND_PATTERN_SCALE_SINGLE = 1.28125;
 
 /**
+ *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property visualization - Center visualization: wind histogram (default) or the force-graphics streak field.
  * @property priority - Color priority: `Priority.enhanced` uses the blue/enhanced palette (default: `Priority.regular`).
  * @property vesselImageSrc - Image URLs per palette (`{bright, day, dusk, night}`, SVG, PNG or data URLs)

@@ -1,0 +1,3 @@
+# The squash commit, the changelog and the release notes are made from commit
+# messages, so a name on the deny-list is stopped here.
+node packages/openbridge-webcomponents/script/check-deny-list.ts --message "$1"

@@ -155,6 +155,9 @@ export {FillMode, ScaleType};
  * `autoAtSetpointDeadband`, `setpointAtZeroDeadband`, `setpointOverride`.
  * See {@link SetpointMixinInterface} for full documentation.
  *
+ * @base-width: 384px
+ * @base-height: 256px
+ *
  * @property minValue - Minimum value for the scale range.
  *   Also used as chart y-axis minimum when `chartMinValue` is undefined.
  * @property maxValue - Maximum value for the scale range.

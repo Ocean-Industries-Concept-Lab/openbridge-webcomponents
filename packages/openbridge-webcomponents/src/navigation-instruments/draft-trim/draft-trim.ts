@@ -71,6 +71,9 @@ const VESSEL_OFFSET_Y = 4.5;
  *
  * @element obc-draft-trim
  *
+ * @base-width: 384px
+ * @base-height: 384px
+ *
  * @property draftFore - Draught at the bow, positive below the waterline.
  * @property draftAft - Draught at the stern, positive below the waterline.
  * @property instrumentRange - Half-extent of both scales. Each spans `±instrumentRange` around the
