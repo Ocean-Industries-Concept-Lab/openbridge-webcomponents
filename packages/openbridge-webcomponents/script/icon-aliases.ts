@@ -15,8 +15,14 @@ import {kebabToUpperCamelCase} from './convert-icons.js';
 
 /** Old icon name to the name it carries now. */
 export const RENAMED_ICONS: Record<string, string> = {
+  'caution-color-iec': 'caution-acknowledged',
+  'caution-google': 'caution',
   'converter-acdc': 'converter-acdc-static',
   'converter-dcac': 'converter-dcac-static',
+  'input-down': 'setpoint',
+  'input-right': 'setpoint-right',
+  'input-up': 'setpoint-up',
+  'location-label': 'location-index',
   'log-open-google': 'log-open',
   'threeway-acuator-generic-closed': 'threeway-actuator-generic-closed',
   'threeway-acuator-generic-closed-bottom':

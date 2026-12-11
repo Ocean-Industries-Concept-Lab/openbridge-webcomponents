@@ -5,7 +5,7 @@ import AlertMenu, {
 } from '@oicl/openbridge-webcomponents-vue/components/alert-menu/ObcAlertMenu.vue'
 import AlertMenuItem from '@oicl/openbridge-webcomponents-vue/components/alert-menu-item/ObcAlertMenuItem.vue'
 import '@oicl/openbridge-webcomponents/dist/components/alert-icon/alert-icon'
-import '@oicl/openbridge-webcomponents/dist/icons/icon-caution-color-iec.js'
+import '@oicl/openbridge-webcomponents/dist/icons/icon-caution-acknowledged.js'
 import '@oicl/openbridge-webcomponents/dist/icons/icon-alarm-noack-iec.js'
 import '@oicl/openbridge-webcomponents/dist/icons/icon-warning-noack-iec.js'
 import { useRouter, useRoute } from 'vue-router'

@@ -71,7 +71,7 @@ These apply to *every* story below and are not repeated in each verdict.
    weight, so the weights agree at \`priority="regular"\` and differ (SemiBold)
    at \`priority="enhanced"\`. \`labelOptions.size: 'xs'\` opts back into the
    dense label.
-3. **Setpoint marker** — the \`obi-input-right\` chevron replaces the legacy
+3. **Setpoint marker** — the \`obi-setpoint-right\` chevron replaces the legacy
    inline triangle. Since 6.1 the marker's size follows the setpoint block's
    rendered size (16px beside an \`s\` setpoint, 24px beside \`l\`).
 4. **Setpoint emphasis** — \`<obc-readout>\` defaults to primary-secondary (the
@@ -904,7 +904,7 @@ export const AutoHideSetpoint: Story = {
           setpoint here and both keep its space, so nothing shifts. The 6.1
           review confirmed this behaviour (value stays, setpoint fades); if the
           collapsed reading should still carry the in-control arrow, slot an
-          <code>obi-input-right</code> into <code>value-icon</code> — see the
+          <code>obi-setpoint-right</code> into <code>value-icon</code> — see the
           Readout <em>SetpointPopUpWithValueArrow</em> story.
         </p>
         <p>

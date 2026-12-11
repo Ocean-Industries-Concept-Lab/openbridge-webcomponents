@@ -1,6 +1,7 @@
 import {Meta, Markdown} from '@storybook/addon-docs/blocks';
 import adviceInput from './migration-guide-2-2/advice-input.md?raw';
 import portStarboardTokens from './migration-guide-2-2/port-starboard-tokens.md?raw';
+import renamedPaletteTokens from './migration-guide-2-2/renamed-palette-tokens.md?raw';
 import renamedProperties from './migration-guide-2-2/renamed-properties.md?raw';
 import renamedSlots from './migration-guide-2-2/renamed-slots.md?raw';
 import renamedTypes from './migration-guide-2-2/renamed-types.md?raw';
@@ -20,8 +21,9 @@ Coming from 2.0? Read [Migrating from 2.0 to 2.1](?path=/docs/introduction-migra
 3. [Renamed Types](#renamed-types)
 4. [Renamed Slots](#renamed-slots)
 5. [Renamed CSS Variables](#renamed-css-variables)
-6. [Behaviour Changes](#behaviour-changes)
-7. [What Moved on Screen](#what-moved-on-screen)
+6. [Renamed Icons](#renamed-icons)
+7. [Behaviour Changes](#behaviour-changes)
+8. [What Moved on Screen](#what-moved-on-screen)
 
 ## Advice Input
 
@@ -83,10 +85,26 @@ obc-rate-of-turn {
 
 Two elements of the watch read a `-secondary-color` name in 2.1 and do not follow the table:
 
-- The port and starboard arcs on the scale ring (`starboardPortIndicator`) read the new frame colors. An override that recolored them moves to `--instrument-starboard-frame-primary` and `--instrument-port-frame-primary-color`, not to the tertiary names; the starboard name has no `-color` ending. With no override, the arcs draw the shade they had in 2.1; an override left on a `-secondary-color` name no longer reaches them.
+- The port and starboard arcs on the scale ring (`starboardPortIndicator`) read the new frame colors. An override that recolored them moves to `--instrument-starboard-frame-primary-color` and `--instrument-port-frame-primary-color`, not to the tertiary names. With no override, the arcs draw the shade they had in 2.1; an override left on a `-secondary-color` name no longer reaches them.
 - The rate of turn dots colored by direction (`rotPortStarboard`) stay on `--instrument-starboard-secondary-color` and `--instrument-port-secondary-color`, the fill shade now, so they follow an override of the fills rather than one of the light band.
 
-New beside the frame colors the arcs read: `--instrument-starboard-frame-tertiary` and `--instrument-port-frame-tertiary-color`, which nothing reads yet. The three roles match the regular and enhanced ones: what is `--instrument-enhanced-secondary-color` in the enhanced priority is `--instrument-starboard-secondary-color` when it is colored by direction.
+New beside the frame colors the arcs read: `--instrument-starboard-frame-tertiary-color` and `--instrument-port-frame-tertiary-color`, which nothing reads yet. The three roles match the regular and enhanced ones: what is `--instrument-enhanced-secondary-color` in the enhanced priority is `--instrument-starboard-secondary-color` when it is colored by direction.
+
+The tick mark label and automation medium colors were renamed too: the label names lose `tick-mark-`, and every medium name ends in `-color` like the rest of the palette. Each keeps its 2.1 value, except fire fighting in dusk, which now matches the other red media. An override left on an old name no longer reaches the element:
+
+<Markdown>{renamedPaletteTokens}</Markdown>
+
+## Renamed Icons
+
+The design file renamed these icons. Each old name keeps working as a deprecated alias, so markup and deep imports written against 2.1 still resolve; an alias draws what the current icon draws and is left out of `iconIds`:
+
+- `obi-caution-color-iec` is `obi-caution-acknowledged`
+- `obi-caution-google` is `obi-caution`
+- `obi-converter-acdc` is `obi-converter-acdc-static`, and `obi-converter-dcac` is `obi-converter-dcac-static`
+- `obi-input-down` is `obi-setpoint`, which has a pointed tip now
+- `obi-input-right` is `obi-setpoint-right`, and `obi-input-up` is `obi-setpoint-up`
+- `obi-location-label` is `obi-location-index`
+- `obi-threeway-acuator-*` and `obi-twoway-acuator-*` are `obi-threeway-actuator-*` and `obi-twoway-actuator-*`, all 56 of them
 
 ## Behaviour Changes
 

@@ -7,7 +7,7 @@ import {
 import '../alert-icon/alert-icon.js';
 import '../../icons/icon-alarm-unacknowledged-iec.js';
 import '../../icons/icon-warning-unacknowledged-iec.js';
-import '../../icons/icon-caution-color-iec.js';
+import '../../icons/icon-caution-acknowledged.js';
 import '../../icons/icon-alarm-acknowledged-iec.js';
 
 import {html} from 'lit';
