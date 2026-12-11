@@ -99,15 +99,15 @@ To get started with developing the components:
 ### With VS Code Dev Container (Recommended ✅)
 
 1. Clone the repository.
-2. Open in VS Code.
-3. Run `Dev Container: Open Workspace in Container` and select `openbridge-webcomponents.code-workspace`.
+2. Open the folder in VS Code.
+3. Run `Dev Containers: Reopen in Container`. The first start installs the dependencies, builds the core package and installs Chromium; editor settings and extensions come with it ([.devcontainer/README.md](.devcontainer/README.md)). The wrappers and the demos take the extra steps in [development-cycle.md § 6](docs/agents/development-cycle.md#6-the-wrappers-and-the-demos), whose block starts in `packages/openbridge-webcomponents`.
 4. Once running, go to `packages/openbridge-webcomponents` and run `npm run storybook`.
 
 ### Manual Setup (Not Recommended ⚠️)
 
 1. Clone the repository.
-2. Install Node.js (v20+).
-3. Run `npm install` in the root folder.
+2. Install Node.js 24 (`.nvmrc`).
+3. Run `npm install --no-save` in the root folder (`--no-save` leaves the committed lockfile alone).
 4. Run `npm run build -w packages/openbridge-webcomponents` to build the core library.
 
 For more detailed development instructions, see [IMPLEMENTATION_GUIDELINES.md](IMPLEMENTATION_GUIDELINES.md), [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
