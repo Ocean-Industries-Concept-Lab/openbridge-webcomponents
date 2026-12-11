@@ -346,7 +346,7 @@ automatically when editing a `.css` file.
 
 - [IMPLEMENTATION_GUIDELINES.md](IMPLEMENTATION_GUIDELINES.md) — architecture, PostCSS mixins, SVG practices, component creation
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contribution workflow, commit conventions, PR guidelines
-- [.devcontainer/README.md](.devcontainer/README.md) — dev container persistent-home volume: per-developer tooling setup and rebuild
+- [.devcontainer/README.md](.devcontainer/README.md) — dev container: shared and personal editor settings, persistent home, rebuild
 - [packages/openbridge-webcomponents/README.md](packages/openbridge-webcomponents/README.md) — installation, setup, bundle usage
 - [docs/agents/](docs/agents/) — the path-scoped family docs (canonical; the adapters are generated from them)
 - [packages/openbridge-webcomponents/script/docgen/](packages/openbridge-webcomponents/script/docgen/) — OpenAI-powered JSDoc generation CLI (`docs-gen.ts`)

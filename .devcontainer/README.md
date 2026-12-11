@@ -1,4 +1,48 @@
-# Dev Container — Persistent Home Directory
+# Dev Container
+
+The recommended way to work on this repository. Open the folder in VS Code and
+run **Dev Containers: Reopen in Container**. The first start installs the
+dependencies, builds the core package, writes `custom-elements.json` and
+installs Chromium for the specs and the snapshots; `node` 24 and `gh` come with
+the image. The snapshot baselines CI accepts are rendered here
+([`docs/agents/testing-visual.md`](../docs/agents/testing-visual.md)).
+
+## Editor settings: shared and personal
+
+VS Code has one workspace settings file and no local layer beside it, so the
+repository commits no settings file. Two layers take its place:
+
+| Layer | File | Holds |
+| --- | --- | --- |
+| Shared | `customizations.vscode` in [devcontainer.json](devcontainer.json) | Facts about the repository: Prettier as the formatter, the TypeScript every package compiles with, watcher excludes |
+| Personal | `.vscode/settings.json` (gitignored) | Preferences: format on save, window colours (Peacock writes here), themes |
+
+The shared settings land in the container's **Remote** settings, which rank
+above your User settings and below workspace settings. To change one of them
+for yourself, set it in `.vscode/settings.json`; to change it for everyone,
+edit `devcontainer.json` and rebuild.
+
+Dev Containers applies both lists with run-once state in
+`~/.vscode-server/data/Machine/`, and the home persists (below), so
+`onCreateCommand` takes over:
+
+- **Extensions** install while `.installExtensionsMarker` is missing. The
+  command deletes it, but Dev Containers reads it as the VS Code server
+  starts, before any command runs: a new extension arrives on the rebuild
+  after the one that brought it.
+- **Settings** are written only into a missing `settings.json`, which an
+  existing volume never has. [`apply-settings.mjs`](apply-settings.mjs) merges
+  them into that file on every create, keeps every other key, and removes the
+  ones the list dropped. The file is rewritten each time, so keep nothing
+  personal or commented in it.
+
+Outside the container, VS Code offers the extensions in
+[`.vscode/extensions.json`](../.vscode/extensions.json) and nothing else.
+
+Formatting does not depend on the editor: the pre-commit hook runs Prettier on
+the staged files `npm run check` checks, and the check fails on any it missed.
+
+## Persistent home directory
 
 The dev container mounts a named Docker volume at `/home/vscode`
 (`openbridge-webcomponents-home`, see [devcontainer.json](devcontainer.json)).
@@ -20,18 +64,18 @@ once, and the volume keeps it.
 | `gh auth login` token | `~/.config/gh` | ✅ |
 | VS Code Server, extensions, chat history | `~/.vscode-server` | ✅ |
 | Shell history, npm cache, Playwright browsers | `~/.bash_history`, `~/.npm`, `~/.cache` | ✅ |
-| Packages installed with `apt` (e.g. the `gh` binary) | `/usr/…` (outside `$HOME`) | ❌ reinstall after rebuild |
+| Packages you install with `apt` | `/usr/…` (outside `$HOME`) | ❌ reinstall after rebuild |
 | Anything else outside `$HOME` and `/workspaces` | — | ❌ |
 
 ## Rebuilding the container
 
 1. Command Palette (`Ctrl/Cmd+Shift+P`) → **Dev Containers: Rebuild Container**
    (VS Code also prompts automatically when the devcontainer config changes).
-2. Wait for `postCreateCommand` (npm install + build + Playwright). Cached
-   VS Code Server, extensions and Playwright browsers make this faster than a
-   first-time build.
-3. Reinstall any apt packages you use (see the example below) — their auth and
-   config are already on the volume.
+2. Wait for `postCreateCommand` (install, build, analyze, Playwright).
+   Cached VS Code Server, extensions and Playwright browsers make this faster
+   than a first-time build.
+3. Reinstall any apt packages you added yourself; their auth and config are
+   already on the volume.
 
 ## Feature versions are pinned (lockfile)
 
@@ -56,8 +100,9 @@ has the same effect, minus the reproducibility.)
 ## Example: one developer's loadout (Claude Code + GitHub CLI)
 
 An example of setting up personal tooling so that it persists. Substitute your
-own tools freely — Copilot needs nothing here (its auth is forwarded from your
-local VS Code; the extension is preinstalled via `devcontainer.json`).
+own tools freely. Copilot users add `GitHub.copilot-chat` to
+`dev.containers.defaultExtensions` (tip below); its auth is forwarded from your
+local VS Code.
 
 **First time (one-off):**
 
@@ -71,20 +116,13 @@ claude plugin install figma@claude-plugins-official
 claude plugin install superpowers@claude-plugins-official
 # then inside claude: /mcp → authenticate the figma MCP server
 
-# GitHub CLI (apt → binary does NOT persist, auth does)
-sudo apt update && sudo apt install gh
+# GitHub CLI (in the image; the login persists)
 gh auth login
 ```
 
-**After every rebuild:**
-
-```bash
-sudo apt update && sudo apt install gh   # binary only — auth is still there
-```
-
-Everything else (Claude login, Figma MCP auth, plugins, sessions/memory,
-`gh` auth, VS Code extensions such as the Claude Code extension) is already on
-the volume — no re-login, no re-install.
+**After every rebuild:** nothing. The Claude login, Figma MCP auth, plugins,
+sessions and memory, the `gh` login and VS Code extensions such as the Claude
+Code extension are already on the volume.
 
 Tip: to auto-install your personal extensions into every dev container without
 committing them to the repo, add them to the **user-level** VS Code setting
@@ -116,9 +154,8 @@ committing them to the repo, add them to the **user-level** VS Code setting
   propagate to existing volumes (factory reset if ever needed).
 - Git config and repo-level agent config are unaffected: `.claude/` and
   `CLAUDE.md` stay gitignored, [AGENTS.md](../AGENTS.md) remains the canonical
-  agent instruction file. `CLAUDE.md` is now **generated** from
-  [`docs/agents/claude.md`](../docs/agents/claude.md) by `npm run agents:sync`,
-  which root `prepare` runs — so it reappears after `npm install` without being
-  committed. Do not hand-edit it; edit the source and re-sync.
+  agent instruction file. `CLAUDE.md` is **generated** by `npm run agents:sync`
+  (`script/sync-agent-docs.ts`), which root `prepare` runs, so it reappears
+  after `npm install` without being committed. Do not hand-edit it.
 - **GitHub Codespaces:** this mechanism targets local Dev Containers; volume
   persistence semantics on Codespaces differ and are not guaranteed.
