@@ -1,7 +1,5 @@
 node_modules/
 *.log
-.yarn/install-state.gz
-.pnp.cjs
 .DS_Store
 packages/openbridge-webcomponents-react/automation
 packages/openbridge-webcomponents-react/components
@@ -9,8 +7,6 @@ packages/openbridge-webcomponents-react/icons
 packages/openbridge-webcomponents-react/navigation-instruments
 packages/vue-demo/public/ar-video.mov
 packages/vue-demo-electron/dist/
-**/.DS_Store
-.DS_Store
 packages/openbridge-webcomponents/custom-elements.json
 packages/openbridge-webcomponents-vue/*
 !packages/openbridge-webcomponents-vue/README.md
@@ -38,7 +34,7 @@ packages/openbridge-webcomponents/__vis__/win32/
 **/.idea/
 CLAUDE.md
 
-# Agent planning output — AGENTS.md § 8 rule 17. The design record belongs in
+# Agent planning output — AGENTS.md § 8 rule 18. The design record belongs in
 # the pull request body, not in the repository. `git add -f` still works if a
 # specific document is genuinely meant to be committed.
 docs/superpowers/
@@ -46,5 +42,8 @@ docs/superpowers/
 /.env
 packages/openbridge-webcomponents/screenshots/
 .playwright-mcp
-# hunkwise
-.vscode/hunkwise/
+
+# Editor settings are personal (format on save, window colours). The shared ones
+# live in .devcontainer/devcontainer.json; only the extension list is committed.
+**/.vscode/*
+!/.vscode/extensions.json
