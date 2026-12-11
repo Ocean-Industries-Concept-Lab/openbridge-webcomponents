@@ -63,6 +63,15 @@ export interface AlertCounts {
   countLevelDiagnostic?: number;
 }
 
+/**
+ * Alert counts drawn as a row's trailing badges: one badge per non-zero
+ * count, most severe first, as `rankAlertCounts` orders them.
+ */
+export interface AlertBadgeCounts extends AlertCounts {
+  /** Collapse all counts into one badge: total count, highest-severity style. */
+  combine?: boolean;
+}
+
 export enum AlertCategory {
   a = 'a',
   b = 'b',

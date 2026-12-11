@@ -66,6 +66,10 @@ const TRACK_D =
  * ## Usage Guidelines
  *
  * Use for compact layouts where you need a small pitch cue next to other compact indicators.
+ *
+ * @base-width: 48px
+ * @base-height: 48px
+ *
  * @stable
  */
 @customElement('obc-pitch-indicator')

@@ -122,6 +122,9 @@ function tickDensityForFOV(fov: number): TickDensity {
  * - Enable `zoomToFitArc` to enlarge the arc to fill the viewport.
  * - For a full‑circle compass, use `<obc-compass>` instead.
  *
+ * @base-width: 384px
+ * @base-height: 186px
+ *
  * @availableWhen newHeadingSetpoint headingSetpoint!=null
  * @availableWhen atHeadingSetpoint headingSetpoint!=null && autoAtHeadingSetpoint==false
  * @availableWhen headingSetpointAtZeroDeadband headingSetpoint!=null

@@ -22,6 +22,10 @@ jobs:
           node-version: 24
           cache: "npm"
 
+      # Plain Node, before the install: the cheapest step fails first.
+      - name: Check every tracked file against the deny-list
+        run: cd packages/openbridge-webcomponents && npm run lint:deny-list
+
       - name: Install dependencies
         run: npm ci
 

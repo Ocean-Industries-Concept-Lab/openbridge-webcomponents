@@ -120,6 +120,32 @@
       color: var(--element-disabled-color);
     }
   }
+
+  .trailing {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-components-checkbox-label-spacing);
+    flex-shrink: 0; /* a long label shortens to an ellipsis; a count is never cut */
+    padding-right: var(--ui-components-checkbox-padding-horizontal);
+  }
+
+  .alert-badges {
+    display: flex;
+    align-items: center;
+    gap: var(--app-components-alert-counter-item-badge-spacing);
+  }
+
+  .counter {
+    color: var(--element-neutral-color);
+    @mixin font-label;
+    white-space: nowrap;
+
+    /* TODO(designer): the Disabled variants keep the hidden counter neutral, as they
+       keep the hidden description active; dimmed here like the label and description */
+    .disabled & {
+      color: var(--element-disabled-color);
+    }
+  }
 }
 
 .checkbox-item-container.hover-style-touch-target {

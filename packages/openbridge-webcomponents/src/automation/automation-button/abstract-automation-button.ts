@@ -36,10 +36,22 @@ import {AlertType} from '../../types.js';
 import '../automation-badge/automation-badge.js';
 import {ObcAutomationBadgeType} from '../automation-badge/automation-badge.js';
 import {CircularProgressMode} from '../../building-blocks/circular-progress/circular-progress.js';
+import {
+  AutomationButtonBadgeKind,
+  AutomationButtonBadgeLayout,
+  currentBadgeLayout,
+} from './badge-layout.js';
+import {
+  AutomationBadgeSymbolOverride,
+  automationBadgeType,
+  currentBadgeSymbolOverride,
+} from './badge-symbols.js';
+import {BadgeSettingsController} from './badge-settings-controller.js';
 
 export enum AutomationButtonBadgeAlert {
   None = 'none',
   Silence = 'silence',
+  Shelved = 'shelved',
   Caution = 'caution',
   Warning = 'warning',
   Alarm = 'alarm',
@@ -54,6 +66,7 @@ export enum AutomationButtonBadgeInterlock {
   None = 'none',
   Interlock = 'interlock',
   InterlockInhibit = 'interlock-inhibit',
+  Simulation = 'simulation',
 }
 
 export enum AutomationButtonBadgeControl {
@@ -68,15 +81,21 @@ export enum AutomationButtonBadgeControl {
 export enum AutomationButtonBadgeCommandLocked {
   None = 'none',
   CommandLocked = 'command-locked',
+  Simulation = 'simulation',
 }
+
+type BadgeCorner = keyof AutomationButtonBadgeLayout;
 
 /**
  * Base class for the automation device buttons.
  *
  * Renders an `<obc-automation-button>` with the shared surface every device
  * button needs: the readout stack and its status row, the alert frame, the
- * circular progress indicator, and the four badge corners (control, alert,
- * interlock, command-locked) with their slots and enum-driven fallbacks.
+ * circular progress indicator, and the four badge corners with their slots and
+ * enum-driven fallbacks. Which badge goes in which corner follows the badge
+ * layout (`badge-layout.ts`): control top-left, alert top-right, interlock
+ * bottom-left and command-locked bottom-right unless the app or `badgeLayout`
+ * moves them.
  *
  * ## Usage Guidelines
  *
@@ -98,6 +117,8 @@ export enum AutomationButtonBadgeCommandLocked {
  * @availableWhen alertFrameMode alert==true
  * @availableWhen showAlertCategoryIcon alert==true && alertFrameType in [SmallSideFlip, LargeSideFlip, BottomFlip, TopFlip]
  * @availableWhen showAlertIcon alert==true && alertFrameType in [LargeSideFlip, BottomFlip, TopFlip]
+ * @property badgeLayout - Which badge kind each corner shows, on top of the app-wide layout set with `setAutomationBadgeLayout()`. A corner left out keeps the app-wide badge, `null` leaves it empty, and a badge moved here leaves the corner it came from.
+ * @property badgeSymbolOverride - Letters that replace badge symbols on this device, per badge property and value, on top of the app-wide ones set with `setAutomationBadgeSymbolOverride()`; for example `{commandLocked: {simulation: 's'}}`. `null` brings the symbol back.
  * @property progress - Shows a progress indicator, used to indicate that an user action is in progress
  * @availableWhen progressMode progress==true
  * @availableWhen progressValue progress==true && progressMode in [determinate, progressiveIndeterminate]
@@ -141,6 +162,16 @@ export class ObcAbstractAutomationButton extends LitElement {
     AutomationButtonBadgeInterlock.None;
   @property({type: String}) badgeAlert: AutomationButtonBadgeAlert =
     AutomationButtonBadgeAlert.None;
+  @property({attribute: false}) badgeLayout:
+    AutomationButtonBadgeLayout | undefined = undefined;
+  @property({attribute: false}) badgeSymbolOverride:
+    AutomationBadgeSymbolOverride | undefined = undefined;
+
+  constructor() {
+    super();
+    // Registers itself on the host; nothing else holds it.
+    new BadgeSettingsController(this);
+  }
 
   get icon(): TemplateResult {
     throw new Error('Method "icon" must be implemented in subclass');
@@ -233,20 +264,19 @@ export class ObcAbstractAutomationButton extends LitElement {
     );
   }
 
-  private getBadgeSpacer(): boolean {
+  private getBadgeSpacer(
+    badges: Record<BadgeCorner, ObcAutomationBadgeType | null>
+  ): boolean {
     if (!this.showReadoutStack) {
       return false;
     }
 
-    const topLeft =
-      this.badgeTopLeft.length > 0 || this.getBadgeControlType() !== null;
-    const topRight =
-      this.badgeTopRight.length > 0 || this.getBadgeAlertType() !== null;
+    const topLeft = this.badgeTopLeft.length > 0 || badges.topLeft !== null;
+    const topRight = this.badgeTopRight.length > 0 || badges.topRight !== null;
     const bottomLeft =
-      this.badgeBottomLeft.length > 0 || this.getBadgeInterlockType() !== null;
+      this.badgeBottomLeft.length > 0 || badges.bottomLeft !== null;
     const bottomRight =
-      this.badgeBottomRight.length > 0 ||
-      this.getBadgeCommandLockedType() !== null;
+      this.badgeBottomRight.length > 0 || badges.bottomRight !== null;
     if (this._readoutPosition === AutomationButtonReadoutPosition.top) {
       return topRight || topLeft;
     } else if (
@@ -267,71 +297,46 @@ export class ObcAbstractAutomationButton extends LitElement {
     this.requestUpdate();
   }
 
-  private getBadgeAlertType(): ObcAutomationBadgeType | null {
-    if (this.badgeAlert === AutomationButtonBadgeAlert.Silence) {
-      return ObcAutomationBadgeType.AlertSilenced;
-    } else if (this.badgeAlert === AutomationButtonBadgeAlert.Caution) {
-      return ObcAutomationBadgeType.Caution;
-    } else if (this.badgeAlert === AutomationButtonBadgeAlert.Warning) {
-      return ObcAutomationBadgeType.Warning;
-    } else if (this.badgeAlert === AutomationButtonBadgeAlert.Alarm) {
-      return ObcAutomationBadgeType.Alarm;
-    } else if (this.badgeAlert === AutomationButtonBadgeAlert.LevelCritical) {
-      return ObcAutomationBadgeType.LevelCritical;
-    } else if (this.badgeAlert === AutomationButtonBadgeAlert.LevelHigh) {
-      return ObcAutomationBadgeType.LevelHigh;
-    } else if (this.badgeAlert === AutomationButtonBadgeAlert.LevelMedium) {
-      return ObcAutomationBadgeType.LevelMedium;
-    } else if (this.badgeAlert === AutomationButtonBadgeAlert.LevelLow) {
-      return ObcAutomationBadgeType.LevelLow;
-    } else if (this.badgeAlert === AutomationButtonBadgeAlert.LevelDiagnostic) {
-      return ObcAutomationBadgeType.LevelDiagnostic;
+  private getBadgeType(
+    kind: AutomationButtonBadgeKind | null,
+    symbolOverride: AutomationBadgeSymbolOverride
+  ): ObcAutomationBadgeType | null {
+    switch (kind) {
+      case AutomationButtonBadgeKind.Control:
+        return automationBadgeType(
+          'control',
+          this.badgeControl,
+          symbolOverride
+        );
+      case AutomationButtonBadgeKind.Alert:
+        return automationBadgeType('alert', this.badgeAlert, symbolOverride);
+      case AutomationButtonBadgeKind.Interlock:
+        return automationBadgeType(
+          'interlock',
+          this.badgeInterlock,
+          symbolOverride
+        );
+      case AutomationButtonBadgeKind.CommandLocked:
+        return automationBadgeType(
+          'commandLocked',
+          this.badgeCommandLocked,
+          symbolOverride
+        );
+      default:
+        return null;
     }
-    return null;
-  }
-
-  private getBadgeControlType(): ObcAutomationBadgeType | null {
-    if (this.badgeControl === AutomationButtonBadgeControl.Local) {
-      return ObcAutomationBadgeType.Local;
-    } else if (this.badgeControl === AutomationButtonBadgeControl.LocalOnly) {
-      return ObcAutomationBadgeType.LocalOnly;
-    } else if (this.badgeControl === AutomationButtonBadgeControl.Manual) {
-      return ObcAutomationBadgeType.Manual;
-    } else if (this.badgeControl === AutomationButtonBadgeControl.ManualOnly) {
-      return ObcAutomationBadgeType.ManualOnly;
-    } else if (this.badgeControl === AutomationButtonBadgeControl.Auto) {
-      return ObcAutomationBadgeType.Auto;
-    }
-    return null;
-  }
-
-  private getBadgeInterlockType(): ObcAutomationBadgeType | null {
-    if (this.badgeInterlock === AutomationButtonBadgeInterlock.Interlock) {
-      return ObcAutomationBadgeType.Interlock;
-    } else if (
-      this.badgeInterlock === AutomationButtonBadgeInterlock.InterlockInhibit
-    ) {
-      return ObcAutomationBadgeType.InterlockInhibit;
-    }
-    return null;
-  }
-
-  private getBadgeCommandLockedType(): ObcAutomationBadgeType | null {
-    if (
-      this.badgeCommandLocked ===
-      AutomationButtonBadgeCommandLocked.CommandLocked
-    ) {
-      return ObcAutomationBadgeType.CommandLocked;
-    }
-    return null;
   }
 
   override render() {
     const readouts: AutomationButtonReadoutStack[] = [...this.extraReadouts];
-    const badgeAlertType = this.getBadgeAlertType();
-    const badgeControlType = this.getBadgeControlType();
-    const badgeInterlockType = this.getBadgeInterlockType();
-    const badgeCommandLockedType = this.getBadgeCommandLockedType();
+    const layout = currentBadgeLayout(this.badgeLayout);
+    const symbolOverride = currentBadgeSymbolOverride(this.badgeSymbolOverride);
+    const badges = {
+      topLeft: this.getBadgeType(layout.topLeft, symbolOverride),
+      topRight: this.getBadgeType(layout.topRight, symbolOverride),
+      bottomLeft: this.getBadgeType(layout.bottomLeft, symbolOverride),
+      bottomRight: this.getBadgeType(layout.bottomRight, symbolOverride),
+    };
 
     return html`<obc-automation-button
       .state=${
@@ -356,7 +361,7 @@ export class ObcAbstractAutomationButton extends LitElement {
       .variant=${this._variant}
       .direction=${this._direction}
       .orientation=${this._orientation}
-      .hasBadgeSpacer=${this.getBadgeSpacer()}
+      .hasBadgeSpacer=${this.getBadgeSpacer(badges)}
       .handlePosition=${this._handlePosition}
       .static=${this.static}
       .handleSize=${this._handleSize}
@@ -371,9 +376,9 @@ export class ObcAbstractAutomationButton extends LitElement {
         @slotchange=${this.handleBadgeSlotChange}
       >
         ${
-          badgeAlertType
+          badges.topRight
             ? html`<obc-automation-badge
-                .type=${badgeAlertType}
+                .type=${badges.topRight}
               ></obc-automation-badge>`
             : nothing
         }
@@ -384,9 +389,9 @@ export class ObcAbstractAutomationButton extends LitElement {
         @slotchange=${this.handleBadgeSlotChange}
       >
         ${
-          badgeControlType
+          badges.topLeft
             ? html`<obc-automation-badge
-                .type=${badgeControlType}
+                .type=${badges.topLeft}
               ></obc-automation-badge>`
             : nothing
         }
@@ -397,9 +402,9 @@ export class ObcAbstractAutomationButton extends LitElement {
         @slotchange=${this.handleBadgeSlotChange}
       >
         ${
-          badgeInterlockType
+          badges.bottomLeft
             ? html`<obc-automation-badge
-                .type=${badgeInterlockType}
+                .type=${badges.bottomLeft}
               ></obc-automation-badge>`
             : nothing
         }
@@ -410,9 +415,9 @@ export class ObcAbstractAutomationButton extends LitElement {
         @slotchange=${this.handleBadgeSlotChange}
       >
         ${
-          badgeCommandLockedType
+          badges.bottomRight
             ? html`<obc-automation-badge
-                .type=${badgeCommandLockedType}
+                .type=${badges.bottomRight}
               ></obc-automation-badge>`
             : nothing
         }

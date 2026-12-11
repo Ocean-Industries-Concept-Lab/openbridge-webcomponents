@@ -172,6 +172,31 @@
         justify-content: flex-start;
       }
 
+      /* In a column the main axis is vertical, so `align` moves the lines
+         across it instead; the block keeps its place at the top. */
+      &.vertical {
+        &.align-left,
+        &.align-center,
+        &.align-right {
+          justify-content: flex-start;
+        }
+
+        &.align-left {
+          align-items: flex-start;
+          text-align: left;
+        }
+
+        &.align-center {
+          align-items: center;
+          text-align: center;
+        }
+
+        &.align-right {
+          align-items: flex-end;
+          text-align: right;
+        }
+      }
+
       &.no-wrap > * {
         white-space: nowrap;
         overflow: hidden;
@@ -251,6 +276,22 @@
 
       .title {
         @mixin font-body-active;
+      }
+
+      .typography-body {
+        @mixin font-body;
+      }
+
+      .typography-body-active {
+        @mixin font-body-active;
+      }
+
+      .typography-label {
+        @mixin font-label;
+      }
+
+      .typography-label-active {
+        @mixin font-label-active;
       }
 
       &.button {
