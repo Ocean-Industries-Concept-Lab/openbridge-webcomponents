@@ -22,17 +22,21 @@ sequence.
 ## 1. A fresh clone, or a rebuilt container
 
 ```bash
-npm install                                    # repo root: links the workspaces, installs husky, writes CLAUDE.md and the adapters
+npm install --no-save                          # repo root: links the workspaces, installs husky, writes CLAUDE.md and the adapters
 cd packages/openbridge-webcomponents
 npm run build                                  # translations, then vite → dist/
 npm run analyze                                # custom-elements.json is gitignored: every checkout regenerates it
 npx playwright install --with-deps chromium    # the browser the specs and the snapshots run in
 ```
 
-The devcontainer's `postCreateCommand` runs all of this except `analyze`.
-Without the manifest a story's args never reach the element, so the first
-snapshot run in a fresh container captures the defaults
-([`testing-visual.md`](testing-visual.md)).
+The devcontainer's `postCreateCommand` runs all of this; a clone outside it
+runs the four by hand. `--no-save` keeps the committed lockfile: it lists the
+generated wrapper packages, and a plain `npm install` in a tree without them
+rewrites it. Without the manifest a story's args never reach the
+element, so a snapshot run without `analyze` captures the defaults
+([`testing-visual.md`](testing-visual.md)). The shared editor settings live in
+`devcontainer.json`, the personal ones in the gitignored
+`.vscode/settings.json` ([`.devcontainer/README.md`](../../.devcontainer/README.md)).
 
 ## 2. Before the first edit
 
