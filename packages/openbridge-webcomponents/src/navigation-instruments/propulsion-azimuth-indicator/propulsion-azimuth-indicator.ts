@@ -7,6 +7,13 @@ import {
   radToDeg,
   clamp,
 } from '../../svghelpers/math.js';
+import {
+  PortStarboardElement,
+  PortStarboardRole,
+  PortStarboardSource,
+  portStarboardSourceSign,
+  resolvePortStarboardColor,
+} from '../../svghelpers/port-starboard.js';
 import {InstrumentState} from '../types.js';
 
 export enum PropulsionAzimuthIndicatorType {
@@ -105,6 +112,13 @@ function topCircleSideIntersection(
  * @base-width: 48px
  * @base-height: 48px
  *
+ * @property portStarboard - Enables the maritime PORT/STBD (red/green) color mode: positive thrust
+ *   renders green, negative red.
+ * @property portStarboardSource - Which quantity decides the side: the value alone
+ *   (`value`, the default), the azimuth orientation alone (`orientation`), or the
+ *   two combined into the direction actually being pushed (`resultant`). Mirrors
+ *   the option on `obc-azimuth-thruster`.
+ * @availableWhen portStarboardSource portStarboard==true
  * @stable
  */
 @customElement('obc-propulsion-azimuth-indicator')
@@ -119,6 +133,11 @@ export class ObcPropulsionAzimuthIndicator extends LitElement {
   @property({type: Number}) value = 0;
 
   @property({type: String}) state: InstrumentState = InstrumentState.active;
+
+  @property({type: Boolean}) portStarboard = false;
+
+  @property({type: String}) portStarboardSource: PortStarboardSource =
+    PortStarboardSource.value;
 
   static override styles = css`
     :host {
@@ -138,6 +157,18 @@ export class ObcPropulsionAzimuthIndicator extends LitElement {
   `;
 
   private get accentColor(): string {
+    const portStarboard = resolvePortStarboardColor({
+      enabled: this.portStarboard,
+      elements: undefined,
+      element: PortStarboardElement.bar,
+      sign: portStarboardSourceSign(
+        this.portStarboardSource,
+        this.azimuth,
+        this.value
+      ),
+      role: PortStarboardRole.secondary,
+    });
+    if (portStarboard) return portStarboard;
     return this.type === PropulsionAzimuthIndicatorType.regular
       ? 'var(--instrument-regular-secondary-color)'
       : 'var(--instrument-enhanced-secondary-color)';

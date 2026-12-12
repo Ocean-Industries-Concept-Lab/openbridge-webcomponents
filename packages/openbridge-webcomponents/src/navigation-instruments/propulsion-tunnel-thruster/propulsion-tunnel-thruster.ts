@@ -2,6 +2,12 @@ import {LitElement, html, nothing, svg, unsafeCSS} from 'lit';
 import {property} from 'lit/decorators.js';
 import {customElement} from '../../decorator.js';
 import {clamp} from '../../svghelpers/math.js';
+import {
+  PortStarboardElement,
+  PortStarboardRole,
+  portStarboardSignOf,
+  resolvePortStarboardColor,
+} from '../../svghelpers/port-starboard.js';
 
 const componentStyle = `:host {
   display: inline-block;
@@ -80,6 +86,8 @@ let nextClipId = 0;
  * @base-width: 48px
  * @base-height: 48px
  *
+ * @property portStarboard - Enables the maritime PORT/STBD (red/green) color mode: positive thrust
+ *   renders green, negative red.
  * @stable
  */
 @customElement('obc-tunnel-thruster')
@@ -118,6 +126,8 @@ export class ObcTunnelThruster extends LitElement {
   @property({type: Boolean})
   hasSilhouette = false;
 
+  @property({type: Boolean}) portStarboard = false;
+
   static override styles = unsafeCSS(componentStyle);
 
   private get normalizedValue(): number {
@@ -141,6 +151,15 @@ export class ObcTunnelThruster extends LitElement {
     if (!this.isActive) {
       return 'var(--instrument-frame-tertiary-color)';
     }
+
+    const portStarboard = resolvePortStarboardColor({
+      enabled: this.portStarboard,
+      elements: undefined,
+      element: PortStarboardElement.bar,
+      sign: portStarboardSignOf(this.value),
+      role: PortStarboardRole.secondary,
+    });
+    if (portStarboard) return portStarboard;
 
     return this.isInCommand
       ? 'var(--instrument-enhanced-secondary-color)'
