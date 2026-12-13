@@ -91,11 +91,10 @@ it produces (see Open).
 
 ## Checking a baseline against the design
 
-A baseline is the full 1280×720 story frame. Without a decorator the component
-sits at the top-left; under `crossDecorator` it is centred at `x = 480, y = 360`
-— the story renders in a 960 px-wide area of that frame, whatever the
-decorator's `width: 100%` suggests (measure a `cross` baseline: the guide lines
-sit in column 480 and row 360). Crop and upscale that region before comparing
+A baseline is the story frame at 1:1: 1200×900, taller when the story is
+(the capture is full page). Without a decorator the component sits at the
+top-left; under `crossDecorator` its anchor is the centre of the frame,
+`x = 600, y = 450`. Crop and upscale that region before comparing
 it with the Figma export (`pngjs` in `node_modules` does it in a few lines),
 and compare every value of the Figma variant property, not only the default
 story — a component built from a stale copy of the file looks right in its
@@ -285,4 +284,4 @@ re-run scoped to the single component rather than retrying the whole suite.
 ## Open
 
 - The Docker route (`test-storybook:docker`) runs the image whose Vitest setup import failed in every attempted `update-snapshots.yml` run; the workflow is retired, the image is unverified (#1179).
-- Element-cropped story screenshots (`npm run screenshots`, opt-in through `VITE_STORYBOOK_TAKE_SCREENSHOT`, sized from the `@snapshot-base-width` / `@snapshot-base-height` JSDoc tags) are in draft #731; until it lands, crop the 1280×720 baseline by hand as above.
+- Element-cropped story screenshots (`npm run screenshots`, opt-in through `VITE_STORYBOOK_TAKE_SCREENSHOT`, sized from the `@snapshot-base-width` / `@snapshot-base-height` JSDoc tags) are in draft #731; until it lands, crop the baseline by hand as above.
