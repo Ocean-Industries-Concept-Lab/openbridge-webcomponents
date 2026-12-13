@@ -54,8 +54,13 @@ baselines capture the defaults.
 ```text
 __vis__/linux/__baselines__/    committed — what CI compares against
 __vis__/linux/__results__/      local output, gitignored
+__vis__/linux/__diffs__/        on a mismatch, gitignored
 __vis__/darwin/__baselines__/   macOS, NOT committed
 ```
+
+A mismatch writes `<story>-auto.review.png` next to its diff: baseline,
+result and diff of the whole frame side by side (`reviewImage: 'full'` in the
+vitest configs). Open that one first; CI uploads the `__diffs__` folder when the suite fails.
 
 The PR body names every baseline the PR adds, moves or removes, as
 `component/story` (`tab-row/with-panels`) or `vue-demo/<route>`, with why it
@@ -101,7 +106,7 @@ the lifecycle tags), `manager-head.html` (CSS injected into the manager UI, not
 into stories — it pins a minimum sidebar width so the badges stay on one line),
 `openbridgeTheme.ts`, and `vitest.setup.ts`, which wires the snapshot project.
 
-Four facts that bite:
+Five facts that bite:
 
 - **Run `npm run analyze` before testing a new component's stories.** Storybook
   resolves story args to element properties through `custom-elements.json`;
@@ -118,6 +123,13 @@ Four facts that bite:
   falls back to the stock search with a warning. The script's test applies it
   to the installed Storybook, so an upgrade that moves the search code fails
   `test:rules` in the pull request that bumps it.
+- **No setup file applies project annotations.** Storybook 11's Vitest addon
+  applies `preview.tsx` itself and throws when a setup file calls
+  `setProjectAnnotations`. Annotations that belong to one pass (the a11y
+  rules, the hidden-mount hook) live in `.storybook/test-pass-annotations.ts`,
+  which `preview.tsx` spreads; that pass's Vitest config picks them with
+  `define: {__OBC_TEST_PASS__: …}`, and the snapshot pass and Storybook get
+  none.
 - **`llms/` is build output, not a static dir.** `npm run analyze` writes it
   and `postbuild-storybook` copies it into `storybook-static`, so the deployed
   site serves `/llms.txt` and the markdown pages. A `staticDirs` entry at `/`
@@ -139,10 +151,11 @@ body; `pr-body.yml` fails until it does.
   thrown error fails CI; only the screenshot is skipped and no baseline is
   written. For a story whose render is deterministic but whose pixels are not.
 
-Small `<canvas>` charts are the known case for `!snapshot`. The harness
-captures a story at about 0.8 of its CSS size, so their edges land on
-fractional pixels, and that anti-aliasing differs between CI runners even when
-every devcontainer run is identical (#1222). Pin the layout fact in a
+Small `<canvas>` charts are the known case for `!snapshot`: their
+anti-aliasing differed between CI runners even when every devcontainer run was
+identical (#1222). That was measured when the harness captured stories at
+about 0.8 of their CSS size; the capture is 1:1 now, and the tags stay until a
+run shows the runners agree. Pin the layout fact in a
 `.spec.ts` instead, and `git rm` the orphaned baseline — `--update` never
 prunes.
 

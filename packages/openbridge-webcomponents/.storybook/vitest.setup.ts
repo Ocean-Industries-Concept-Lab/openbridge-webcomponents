@@ -14,7 +14,8 @@ style.textContent = `
 document.head.appendChild(style);
 
 // storybook-addon-vis captures and compares the screenshot in an afterEach hook.
-vis.setup();
+// fullPage keeps a story taller than the 900 px viewport whole instead of blank below it.
+vis.setup({fullPage: true});
 
 // Web Animations ignore the zeroed CSS durations above. Park every animation
 // 100 ms into its cycle, inside the on phase of all alert flash tempos, so a
