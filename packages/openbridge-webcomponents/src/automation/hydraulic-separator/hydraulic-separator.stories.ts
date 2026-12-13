@@ -9,10 +9,10 @@ import {
 import type {SpecialtyTankStory} from '../specialty-tank/specialty-tank-story-meta.js';
 
 const meta: Meta<ObcHydraulicSeparator> = {
+  ...specialtyTankMeta(literal`obc-hydraulic-separator`),
   title: 'Automation/Tanks/Hydraulic Separator',
   tags: ['autodocs', '6.1', 'beta'],
   component: 'obc-hydraulic-separator',
-  ...specialtyTankMeta(literal`obc-hydraulic-separator`),
 } satisfies Meta<ObcHydraulicSeparator>;
 
 export default meta;
