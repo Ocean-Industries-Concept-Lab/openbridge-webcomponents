@@ -1,5 +1,6 @@
 import {afterEach, beforeEach} from 'vitest';
 import {vis} from 'storybook-addon-vis/vitest-setup';
+import {allAnimations} from './animations.js';
 
 // Disable all animations and transitions to prevent flaky visual tests
 const style = document.createElement('style');
@@ -21,8 +22,13 @@ vis.setup({fullPage: true});
 // 100 ms into its cycle, inside the on phase of all alert flash tempos, so a
 // snapshot never lands in an off phase. Registered after vis.setup(): Vitest
 // runs afterEach hooks last-registered first, so this precedes the capture.
-afterEach(() => {
-  for (const animation of document.getAnimations()) {
+// It waits two frames first: a component that re-renders late starts a new
+// animation, which would run on into the snapshot.
+afterEach(async () => {
+  for (let frame = 0; frame < 2; frame++) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+  for (const animation of allAnimations()) {
     animation.currentTime = 100;
     animation.pause();
   }

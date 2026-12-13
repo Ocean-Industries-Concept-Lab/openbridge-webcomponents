@@ -7,6 +7,7 @@
  */
 import type {Preview} from '@storybook/web-components-vite';
 import {obcA11yRules} from './a11y-rules.js';
+import {allAnimations} from './animations.js';
 
 declare const __OBC_TEST_PASS__: 'a11y' | 'hidden-mount' | undefined;
 
@@ -49,7 +50,7 @@ const a11yAnnotations: Preview = {
   afterEach: async () => {
     // Web Animations ignore the zeroed CSS durations of the setup file, and a
     // story sampled mid-cycle can hide the element axe is about to read.
-    for (const animation of document.getAnimations()) {
+    for (const animation of allAnimations()) {
       animation.currentTime = 100;
       animation.pause();
     }

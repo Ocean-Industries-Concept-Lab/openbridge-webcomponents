@@ -163,7 +163,11 @@ prunes.
 Web Animations (alert flashing) ignore the zeroed CSS durations, so an
 `afterEach` in `vitest.setup.ts` parks every animation at 100 ms, inside the
 on phase of every flash tempo; snapshots of flashing elements always show the
-on state.
+on state. It waits two frames first, so an animation a late re-render starts
+is parked too, and it collects animations through every shadow root
+(`.storybook/animations.ts`): `document.getAnimations()` returns only the
+light DOM's, and so does the plugin's own `animations: 'disabled'`, which is
+why that option is not used.
 
 ## Hidden-mount pass
 
