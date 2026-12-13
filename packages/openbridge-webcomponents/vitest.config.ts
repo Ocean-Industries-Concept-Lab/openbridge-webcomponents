@@ -26,6 +26,9 @@ export default defineConfig({
             },
           }),
           storybookVis({
+            // On a mismatch, write baseline, result and diff of the whole frame into
+            // one <name>.review.png next to the diff.
+            reviewImage: 'full',
             comparisonMethod: 'pixel',
             failureThreshold: 4,
             failureThresholdType: 'pixel',
@@ -43,6 +46,9 @@ export default defineConfig({
           // masking genuine snapshot regressions.
           retry: 3,
           // Enable browser mode
+          // Vitest 5 refuses file writes from the browser unless allowed, and
+          // storybook-addon-vis writes the result, diff and review images from there.
+          api: {allowWrite: true},
           browser: {
             enabled: true,
             // Make sure to install Playwright
