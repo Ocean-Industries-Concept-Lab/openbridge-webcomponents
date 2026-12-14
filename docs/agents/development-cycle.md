@@ -78,7 +78,7 @@ git status                                                   # only __vis__/linu
 - `--update` never prunes: `git rm` the baselines of a renamed or removed
   story first.
 - A failed spec run leaves screenshots under `src/**/__screenshots__/` and
-  `.vitest-attachments/`; delete them before staging.
+  `.vitest/`; delete them before staging.
 - Compare the cropped baseline with every Figma variant value
   ([`testing-visual.md` § Checking a baseline](testing-visual.md)).
 - The a11y baseline is the same ratchet: `npm run test-a11y`, and
