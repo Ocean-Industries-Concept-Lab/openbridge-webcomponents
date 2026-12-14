@@ -18,12 +18,9 @@ document.head.appendChild(style);
 // fullPage keeps a story taller than the 900 px viewport whole instead of blank below it.
 vis.setup({fullPage: true});
 
-// Web Animations ignore the zeroed CSS durations above. Park every animation
-// 100 ms into its cycle, inside the on phase of all alert flash tempos, so a
-// snapshot never lands in an off phase. Registered after vis.setup(): Vitest
-// runs afterEach hooks last-registered first, so this precedes the capture.
-// It waits two frames first: a component that re-renders late starts a new
-// animation, which would run on into the snapshot.
+// Parks every animation 100 ms in, inside the on phase of every flash tempo, after
+// two frames so a late re-render's animation is caught too. Registered after
+// vis.setup(): afterEach hooks run last-registered first, so this precedes the capture.
 afterEach(async () => {
   for (let frame = 0; frame < 2; frame++) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
