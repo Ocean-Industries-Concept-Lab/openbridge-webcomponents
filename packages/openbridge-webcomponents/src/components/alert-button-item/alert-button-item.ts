@@ -45,6 +45,31 @@ export enum ObcAlertButtonType {
 }
 
 /**
+ * `ObcAlertButtonColor` – The palette colour of the bell, and of the
+ * `enhanced` fill, named by the palette's alert colour tokens
+ * (`--alert-<colour>-color`). It says nothing about a standard: the
+ * application picks the colour its standard gives the alerts it shows.
+ */
+export enum ObcAlertButtonColor {
+  Alarm = 'alarm',
+  Warning = 'warning',
+  Caution = 'caution',
+  Critical = 'critical',
+  Diagnostic = 'diagnostic',
+}
+
+const twotoneBellOfEachColor: Record<
+  ObcAlertButtonColor,
+  AlertTwotoneComponent
+> = {
+  [ObcAlertButtonColor.Alarm]: AlertTwotoneComponent.Alarm,
+  [ObcAlertButtonColor.Warning]: AlertTwotoneComponent.Warning,
+  [ObcAlertButtonColor.Caution]: AlertTwotoneComponent.Caution,
+  [ObcAlertButtonColor.Critical]: AlertTwotoneComponent.Critical,
+  [ObcAlertButtonColor.Diagnostic]: AlertTwotoneComponent.Diagnostic,
+};
+
+/**
  * `<obc-alert-button-item>` – The bell button that shows the alert state and count.
  *
  * Shows the alert status as a bell in the style of the given alert type, with
@@ -59,6 +84,10 @@ export enum ObcAlertButtonType {
  *   counter) and `enhanced` (filled in the severity colour).
  * - **Alert types:** `alarm`, `warning`, `caution` and the `level-*` family;
  *   `nAlerts` of 0 shows the idle bell.
+ * - **Colour instead of alert type:** `color` picks the bell and the
+ *   `enhanced` fill from the palette, and `flashingSpeed` alone sets the
+ *   tempo; `alertType` is then ignored. `obc-alert-button-experimental` uses
+ *   this, so an application on an alert standard needs no `AlertType` (#1469).
  * - **Counter:** `counter` shows `nAlerts` next to the bell, except in `flat`.
  * - **Global counter:** `globalCounter` shows the per-severity `counts` as
  *   badges, then the bell and `nAlerts`, always in the normal style;
@@ -105,7 +134,9 @@ export enum ObcAlertButtonType {
  * @property type - Visual variant: `flat` (icon only), `normal` (default, bordered with the counter) or `enhanced` (filled in the severity colour).
  * @availableWhen type globalCounter==false
  * @property alertType - Alert type that selects the icon and colours: `alarm`, `warning`, `caution` or a `level-*` severity.
- * @availableWhen alertType globalCounter==false
+ * @availableWhen alertType globalCounter==false && color==undefined
+ * @property color - Palette colour of the bell and of the `enhanced` fill: `alarm`, `warning`, `caution`, `critical` or `diagnostic`. Set, it replaces `alertType`, and `flashingSpeed` must name the tempo, since `default` has no alert type to resolve from.
+ * @availableWhen color globalCounter==false
  * @property nAlerts - Number of active alerts; 0 shows the idle bell and hides the counter.
  * @property counter - Shows `nAlerts` next to the bell (not in `flat`).
  * @availableWhen counter globalCounter==false
@@ -118,7 +149,7 @@ export enum ObcAlertButtonType {
  * @availableWhen shelvedCount globalCounter==true
  * @property blinking - Flashes the bell while there are active alerts of a flashing alert type.
  * @availableWhen blinking globalCounter==false
- * @property flashingSpeed - Flash tempo while `blinking` is on: `default` resolves from `alertType`, `fast`, `slow`, `very-slow` force a tempo, `fixed` never flashes.
+ * @property flashingSpeed - Flash tempo while `blinking` is on: `default` resolves from `alertType` (and never flashes under `color`), `fast`, `slow`, `very-slow` force a tempo, `fixed` never flashes.
  * @availableWhen flashingSpeed blinking==true
  * @property fillHeight - Stretches the visible button to the host height instead of the 32 px visual target.
  * @property activated - Draws the button in the selected style, for a button whose panel is showing.
@@ -134,6 +165,7 @@ export class ObcAlertButtonItem extends LitElement {
   @property({type: String}) type: ObcAlertButtonType =
     ObcAlertButtonType.Normal;
   @property({type: String}) alertType?: AlertType;
+  @property({type: String}) color?: ObcAlertButtonColor;
   @property({type: Number}) nAlerts = 0;
   @property({type: Boolean}) counter = false;
   @property({type: Boolean}) globalCounter = false;
@@ -173,9 +205,16 @@ export class ObcAlertButtonItem extends LitElement {
       this.globalCounter ||
       this.hasSlottedIcon ||
       !this.blinking ||
-      this.nAlerts <= 0 ||
-      this.alertType === undefined
+      this.nAlerts <= 0
     ) {
+      return FlashingSpeed.Fixed;
+    }
+    if (this.color !== undefined) {
+      return this.flashingSpeed === FlashingSpeed.Default
+        ? FlashingSpeed.Fixed
+        : this.flashingSpeed;
+    }
+    if (this.alertType === undefined) {
       return FlashingSpeed.Fixed;
     }
     return resolveFlashingSpeed(
@@ -198,17 +237,23 @@ export class ObcAlertButtonItem extends LitElement {
       if (breakdown) {
         parts.push(breakdown);
       }
-    } else if (this.nAlerts > 0 && this.alertType) {
+    } else if (this.nAlerts > 0 && this.alertType && this.color === undefined) {
       parts.push(alertTypeLabel(this.alertType));
     }
     return parts.join(', ');
   }
 
-  private renderTwotoneIcon() {
-    const twotone = this.alertType
+  private get twotoneBell(): AlertTwotoneComponent {
+    if (this.color !== undefined) {
+      return twotoneBellOfEachColor[this.color];
+    }
+    return this.alertType
       ? getAlertTwotoneComponent(this.alertType)
       : AlertTwotoneComponent.Caution;
-    switch (twotone) {
+  }
+
+  private renderTwotoneIcon() {
+    switch (this.twotoneBell) {
       case AlertTwotoneComponent.Critical:
         return html`<obi-alerts-critical-twotone
           useCssColor
@@ -282,7 +327,8 @@ export class ObcAlertButtonItem extends LitElement {
         class=${classMap({
           'alert-button': true,
           [`type-${styleType}`]: true,
-          [`alert-type-${this.alertType ?? 'none'}`]: true,
+          [`alert-type-${this.alertType ?? 'none'}`]: this.color === undefined,
+          [`color-${this.color}`]: this.color !== undefined,
           counter: showCount && !this.globalCounter,
           'global-counter': this.globalCounter,
           'fill-height': this.fillHeight,
