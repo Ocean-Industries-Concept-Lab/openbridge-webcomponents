@@ -141,10 +141,10 @@ export const AllButtons: Story = {
     ) as ObcIntegrationBarDropdown;
     const iconButtons = bar.shadowRoot!.querySelectorAll('obc-icon-button');
 
-    expect(iconButtons.length).toBe(7);
+    await expect(iconButtons.length).toBe(7);
     for (const iconButton of iconButtons) {
       const control = iconButton.shadowRoot!.querySelector('button')!;
-      expect(control.getAttribute('aria-label')).toBeTruthy();
+      await expect(control.getAttribute('aria-label')).toBeTruthy();
     }
   },
 };

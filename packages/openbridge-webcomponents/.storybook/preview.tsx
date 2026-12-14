@@ -10,6 +10,8 @@ import customElements from '../custom-elements.json';
 import {withActions} from './action-handler.js';
 import {availableWhenEnhancer} from './manifest-docs.js';
 import {setAlertStandard} from '../src/alert-system/configured-alert-standard.js';
+import {visAnnotations} from 'storybook-addon-vis';
+import {testPassAnnotations} from './test-pass-annotations.js';
 
 setCustomElementsManifest(customElements);
 
@@ -38,13 +40,18 @@ export const decorators: DecoratorFunction[] = [
 ];
 
 const preview: Preview = {
-  // Each alert story sets its own standard; none carries over to the next.
-  beforeEach: () => setAlertStandard(undefined),
+  beforeEach: [
+    // Each alert story sets its own standard; none carries over to the next.
+    () => setAlertStandard(undefined),
+    // Resolves each story's auto-snapshot options; a no-op outside Vitest.
+    visAnnotations.beforeEach!,
+    ...[testPassAnnotations.beforeEach ?? []].flat(),
+  ],
+  afterEach: testPassAnnotations.afterEach,
   globalTypes: {
     componentSize: {
       name: 'Component Size',
       description: 'Global component size class',
-      defaultValue: 'obc-component-size-regular',
       toolbar: {
         icon: 'expandalt',
         items: [
@@ -71,32 +78,6 @@ const preview: Preview = {
     } as unknown as NonNullable<Preview['globalTypes']>[string],
   },
   parameters: {
-    options: {
-      storySort: {
-        order: [
-          'Introduction',
-          [
-            'Introduction',
-            'Getting Started',
-            'Migration Guide',
-            'Migration Guide 2.0 to 2.1',
-            'Migration Guide 2.1 to 2.2',
-            'Advice System',
-          ],
-          'Application Components',
-          'UI Components',
-          'Bars and Graphs',
-          'Instruments',
-          'Indicators',
-          'Automation',
-          'AR',
-          'Integration',
-          'Pages',
-          '*',
-          'Building Blocks',
-        ],
-      },
-    },
     controls: {
       matchers: {
         color: /(background|color)$/i,
@@ -130,6 +111,7 @@ const preview: Preview = {
       page: () => <PreviewTemplate />,
       codePanel: true,
     },
+    ...testPassAnnotations.parameters,
   },
   tags: ['autodocs', 'snapshot'],
   initialGlobals: {

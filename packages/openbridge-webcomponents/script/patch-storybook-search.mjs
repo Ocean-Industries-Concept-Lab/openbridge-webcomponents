@@ -3,8 +3,9 @@
 // The stock search is fuzzy and scores a story's name above the name of the
 // component a docs page belongs to: `button` lands on a story called "Button",
 // `heading` lists every "Leading Icon" story, and the highlight colours single
-// letters all over the list. This rewrites two spots of the manager bundle:
-// in `storybook-static` after a build, and on the way out of the dev server.
+// letters all over the list. This rewrites two spots of the manager chunk
+// that holds the search: in `storybook-static` after a build, and on the way
+// out of the dev server.
 //
 // Usage: node patch-storybook-search.mjs [storybook-static]
 import * as fs from 'node:fs';
@@ -61,7 +62,7 @@ export function trimHighlights(results, query) {
 /** Each `from` is text of Storybook's search component, as its bundle spells it. */
 const EDITS = [
   // 0 accepts exact matches only, 1 anything; at 0.2 "Leading" answers "heading".
-  {from: 'threshold: 0.2,', to: 'threshold: 0.1,'},
+  {from: 'threshold: .2,', to: 'threshold: .1,'},
   {
     from: 'fuse.search(input).filter(',
     to: `(${trimHighlights})((${rankSearchResults})(fuse.search(input), input), input).filter(`,
@@ -88,40 +89,76 @@ export function patchSearch(managerSource) {
   return patched;
 }
 
+/** The search code in a chunk; also the second edit's `from`. */
+const SEARCH_MARKER = 'fuse.search(input).filter(';
+
+/**
+ * Finds the one chunk of a manager directory that holds the search code.
+ * Storybook names its chunks by content hash, so the name changes with every
+ * release. Returns the path relative to `managerDir`, with forward slashes.
+ */
+export function findSearchChunk(managerDir) {
+  const found = fs
+    .readdirSync(managerDir, {recursive: true})
+    .map((file) => String(file).split(path.sep).join('/'))
+    .filter((file) => file.endsWith('.js'))
+    .filter((file) =>
+      fs
+        .readFileSync(path.join(managerDir, file), 'utf-8')
+        .includes(SEARCH_MARKER)
+    );
+  if (found.length !== 1) {
+    throw new Error(
+      `patch-storybook-search: expected one manager chunk with \`${SEARCH_MARKER}\` in ${managerDir}, found ${found.length}. ` +
+        'Read the sidebar search of the installed Storybook and update this script.'
+    );
+  }
+  return found[0];
+}
+
 function readInstalledManager() {
-  const storybook = path.dirname(
-    createRequire(import.meta.url).resolve('storybook/package.json')
+  const managerDir = path.join(
+    path.dirname(
+      createRequire(import.meta.url).resolve('storybook/package.json')
+    ),
+    'dist',
+    'manager'
   );
-  return fs.readFileSync(
-    path.join(storybook, 'dist', 'manager', 'runtime.js'),
-    'utf-8'
-  );
+  const file = findSearchChunk(managerDir);
+  return {file, source: fs.readFileSync(path.join(managerDir, file), 'utf-8')};
 }
 
 /**
- * Makes the dev server answer with the patched manager bundle, so
- * `npm run storybook` searches like the built site. `.storybook/middleware.mjs`
+ * Makes the dev server answer with the patched search chunk, so
+ * `npm run storybook` searches like the built site. The dev server serves the
+ * installed `dist/manager` under `/sb-manager/`. `.storybook/middleware.mjs`
  * hands this to Storybook, which calls it before adding its own handler for
  * the same path. A manager it cannot read, or that the edits do not fit, is
  * left to Storybook: a half-done upgrade should still start.
  */
 export function servePatchedSearch(app, readManager = readInstalledManager) {
+  let file;
   let patched;
   try {
-    patched = patchSearch(readManager());
+    const manager = readManager();
+    file = manager.file;
+    patched = patchSearch(manager.source);
   } catch (error) {
     console.warn(`${error.message}\nThe dev server keeps the stock search.`);
     return;
   }
-  app.use('/sb-manager/runtime.js', (_request, response) => {
+  app.use(`/sb-manager/${file}`, (_request, response) => {
     response.setHeader('Content-Type', 'text/javascript; charset=utf-8');
     response.end(patched);
   });
 }
 
 function main() {
-  const outputDir = process.argv[2] ?? 'storybook-static';
-  const managerFile = path.join(outputDir, 'sb-manager', 'runtime.js');
+  const managerDir = path.join(
+    process.argv[2] ?? 'storybook-static',
+    'sb-manager'
+  );
+  const managerFile = path.join(managerDir, findSearchChunk(managerDir));
   const source = fs.readFileSync(managerFile, 'utf-8');
   fs.writeFileSync(managerFile, patchSearch(source));
   console.log(`patch-storybook-search: patched ${managerFile}`);

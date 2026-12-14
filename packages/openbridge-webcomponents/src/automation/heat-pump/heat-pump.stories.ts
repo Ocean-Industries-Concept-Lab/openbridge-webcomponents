@@ -9,10 +9,10 @@ import {
 import type {SpecialtyTankStory} from '../specialty-tank/specialty-tank-story-meta.js';
 
 const meta: Meta<ObcHeatPump> = {
+  ...specialtyTankMeta(literal`obc-heat-pump`),
   title: 'Automation/Tanks/Heat Pump',
   tags: ['autodocs', '6.1', 'beta'],
   component: 'obc-heat-pump',
-  ...specialtyTankMeta(literal`obc-heat-pump`),
 } satisfies Meta<ObcHeatPump>;
 
 export default meta;
