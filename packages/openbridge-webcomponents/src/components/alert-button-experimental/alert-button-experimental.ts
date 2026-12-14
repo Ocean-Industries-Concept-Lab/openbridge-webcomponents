@@ -1,6 +1,7 @@
 import {LitElement, html, nothing, unsafeCSS} from 'lit';
 import {property, state} from 'lit/decorators.js';
 import {classMap} from 'lit/directives/class-map.js';
+import {ifDefined} from 'lit/directives/if-defined.js';
 import {localized, msg} from '@lit/localize';
 import componentStyle from '../alert-button/alert-button.css?inline';
 import '../../icons/icon-silence-iec.js';
@@ -82,6 +83,8 @@ export {ObcAlertButtonColor, ObcAlertButtonType};
  * @availableWhen flatMaxBreakpointPx type!=flat
  * @property silenceButtonMinBreakpointPx - Minimum window width in px for showing the silence button.
  * @availableWhen silenceButtonMinBreakpointPx showSilenceButton==true
+ * @property ariaLabel - Accessible name forwarded to the bell's inner `<button>`, mapped to the `aria-label` attribute; replaces the generated "Alerts, 3". `aria-labelledby` is not supported: ID references cannot cross the shadow boundary.
+ * @property ariaExpanded - Whether the alert menu is showing, forwarded to the bell's inner `<button>` as `aria-expanded`; mapped to the `aria-expanded` attribute. Left unset, the bell announces no menu.
  * @fires {CustomEvent<void>} click-alert - Fired when the bell is clicked.
  * @fires {CustomEvent<void>} click-silence - Fired when the silence button is clicked.
  * @experimental
@@ -101,6 +104,12 @@ export class ObcAlertButtonExperimental extends LitElement {
   @property({type: Number}) flatMaxBreakpointPx = 0;
   @property({type: Number}) silenceButtonMinBreakpointPx = 0;
 
+  @property({type: String, attribute: 'aria-label'})
+  override ariaLabel: string | null = null;
+
+  @property({type: String, attribute: 'aria-expanded'})
+  override ariaExpanded: string | null = null;
+
   @state() private windowWidth = window.innerWidth;
 
   private readonly updateWindowWidth = () => {
@@ -109,6 +118,7 @@ export class ObcAlertButtonExperimental extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
+    this.updateWindowWidth();
     window.addEventListener('resize', this.updateWindowWidth);
   }
 
@@ -151,6 +161,8 @@ export class ObcAlertButtonExperimental extends LitElement {
           .blinking=${true}
           .flashingSpeed=${this.flashingSpeed}
           .fillHeight=${this.large}
+          aria-label=${ifDefined(this.ariaLabel ?? undefined)}
+          aria-expanded=${ifDefined(this.ariaExpanded ?? undefined)}
           ?data-group-item-not-last=${silenceButtonIsShown}
           @click=${() => this.dispatchEvent(new CustomEvent('click-alert'))}
         ></obc-alert-button-item>

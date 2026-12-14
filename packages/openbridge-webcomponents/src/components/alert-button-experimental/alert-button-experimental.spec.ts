@@ -1,4 +1,4 @@
-import {describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import {render} from 'vitest-browser-lit';
 import {html, type TemplateResult} from 'lit';
 import './alert-button-experimental.js';
@@ -43,6 +43,10 @@ function innerButtonOf(item: ObcAlertButtonItem): HTMLButtonElement {
 }
 
 describe('obc-alert-button-experimental', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('passes the colour on to its item and leaves the alert type unset', async () => {
     const {item} = await setup(
       html`<obc-alert-button-experimental
@@ -163,5 +167,39 @@ describe('obc-alert-button-experimental', () => {
     el.shadowRoot!.querySelector<HTMLButtonElement>('.silence-button')!.click();
 
     expect(fired).toEqual(['click-alert', 'click-silence']);
+  });
+
+  it('forwards aria-label and aria-expanded to the bell, absent until set', async () => {
+    const {el, item} = await setup();
+    const button = innerButtonOf(item);
+    expect(button.getAttribute('aria-label')).toBe('Alerts, 3');
+    expect(button.hasAttribute('aria-expanded')).toBe(false);
+
+    el.setAttribute('aria-label', 'Bridge alerts');
+    el.setAttribute('aria-expanded', 'true');
+    await settle(el, item);
+
+    expect(button.getAttribute('aria-label')).toBe('Bridge alerts');
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('reads the window width again when it is connected', async () => {
+    const {el, item} = await setup(
+      html`<obc-alert-button-experimental
+        .nAlerts=${3}
+        .flatMaxBreakpointPx=${window.innerWidth}
+      ></obc-alert-button-experimental>`
+    );
+    expect(item.type).toBe(ObcAlertButtonType.Normal);
+    const parent = el.parentElement!;
+    el.remove();
+
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(
+      el.flatMaxBreakpointPx - 1
+    );
+    parent.append(el);
+    await settle(el, item);
+
+    expect(item.type).toBe(ObcAlertButtonType.Flat);
   });
 });
