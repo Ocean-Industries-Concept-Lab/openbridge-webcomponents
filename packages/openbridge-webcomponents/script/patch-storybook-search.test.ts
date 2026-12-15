@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import {createRequire} from 'node:module';
+import os from 'node:os';
 import path from 'node:path';
 import {describe, expect, it, vi} from 'vitest';
 import {
+  findSearchChunk,
   patchSearch,
   rankSearchResults,
   servePatchedSearch,
@@ -122,7 +124,7 @@ describe('trimHighlights', () => {
 const manager = `
   var options = {
     shouldSort: !0,
-    threshold: 0.2,
+    threshold: .2,
     minMatchCharLength: 1,
   };
   var allMatches = fuse.search(input).filter(({ item }) => item.type !== "group");
@@ -158,27 +160,60 @@ describe('patchSearch', () => {
   });
 
   it('applies to the manager of the installed Storybook', () => {
-    const storybook = path.dirname(
-      createRequire(import.meta.url).resolve('storybook/package.json')
+    const managerDir = path.join(
+      path.dirname(
+        createRequire(import.meta.url).resolve('storybook/package.json')
+      ),
+      'dist/manager'
     );
     const source = fs.readFileSync(
-      path.join(storybook, 'dist/manager/runtime.js'),
+      path.join(managerDir, findSearchChunk(managerDir)),
       'utf8'
     );
     const patched = patchSearch(source);
 
-    expect(patched).toContain('threshold: 0.1,');
+    expect(patched).toContain('threshold: .1,');
     expect(patched).not.toContain('fuse.search(input).filter(');
   });
 
   it('refuses a manager whose search code is not where it was', () => {
     expect(() =>
-      patchSearch(manager.replace('threshold: 0.2,', 'threshold: 0.3,'))
-    ).toThrow(/threshold: 0\.2,.*0 times/s);
+      patchSearch(manager.replace('threshold: .2,', 'threshold: .3,'))
+    ).toThrow(/threshold: \.2,.*0 times/s);
   });
 
   it('refuses a manager where the text to replace is ambiguous', () => {
     expect(() => patchSearch(manager + manager)).toThrow(/2 times/);
+  });
+});
+
+describe('findSearchChunk', () => {
+  function managerDir(files: Record<string, string>) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-manager-'));
+    for (const [file, text] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(dir, file)), {recursive: true});
+      fs.writeFileSync(path.join(dir, file), text);
+    }
+    return dir;
+  }
+
+  it('finds the chunk with the search code under its hashed name', () => {
+    const dir = managerDir({
+      'runtime.js': 'import "./sb-manager-chunks/runtime-abc.js";',
+      'sb-manager-chunks/runtime-abc.js': manager,
+      'sb-manager-chunks/runtime-def.js': 'var other;',
+    });
+
+    expect(findSearchChunk(dir)).toBe('sb-manager-chunks/runtime-abc.js');
+  });
+
+  it('refuses a manager with no chunk or several chunks holding the search', () => {
+    expect(() => findSearchChunk(managerDir({'runtime.js': ''}))).toThrow(
+      /found 0/
+    );
+    expect(() =>
+      findSearchChunk(managerDir({'a.js': manager, 'b.js': manager}))
+    ).toThrow(/found 2/);
   });
 });
 
@@ -199,10 +234,16 @@ describe('servePatchedSearch', () => {
 
   it('answers the request for the manager bundle with the patched source', () => {
     const app = devServer();
-    servePatchedSearch(app, () => manager);
+    servePatchedSearch(app, () => ({
+      file: 'sb-manager-chunks/runtime-abc.js',
+      source: manager,
+    }));
 
     const response = {setHeader: vi.fn(), end: vi.fn()};
-    app.routes.get('/sb-manager/runtime.js')?.({}, response as never);
+    app.routes.get('/sb-manager/sb-manager-chunks/runtime-abc.js')?.(
+      {},
+      response as never
+    );
 
     expect(response.setHeader).toHaveBeenCalledWith(
       'Content-Type',
@@ -215,16 +256,22 @@ describe('servePatchedSearch', () => {
     const app = devServer();
     servePatchedSearch(app);
 
+    expect(app.routes.size).toBe(1);
+    const [[route, handler]] = app.routes;
     const response = {setHeader: vi.fn(), end: vi.fn()};
-    app.routes.get('/sb-manager/runtime.js')?.({}, response as never);
+    handler({}, response as never);
 
-    expect(response.end.mock.calls[0][0]).toContain('threshold: 0.1,');
+    expect(route).toMatch(/^\/sb-manager\/sb-manager-chunks\/.+\.js$/);
+    expect(response.end.mock.calls[0][0]).toContain('threshold: .1,');
   });
 
   it('leaves a manager it cannot patch to Storybook and says so', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const app = devServer();
-    servePatchedSearch(app, () => 'var options = {};');
+    servePatchedSearch(app, () => ({
+      file: 'runtime.js',
+      source: 'var options = {};',
+    }));
 
     expect(app.routes.size).toBe(0);
     expect(warn.mock.calls[0][0]).toMatch(/stock search/);
@@ -235,7 +282,9 @@ describe('servePatchedSearch', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const app = devServer();
     servePatchedSearch(app, () => {
-      throw new Error('ENOENT: no such file, open dist/manager/runtime.js');
+      throw new Error(
+        'ENOENT: no such file or directory, scandir dist/manager'
+      );
     });
 
     expect(app.routes.size).toBe(0);
