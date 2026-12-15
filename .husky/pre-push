@@ -1,0 +1,10 @@
+# A Claude Code session runs the gate before every push; anyone else opts in
+# with OB_PRE_PUSH_CHECK=1. The gate checks the working tree, not the pushed
+# commits, so a tree with uncommitted or untracked files is refused instead.
+if [ -n "$CLAUDECODE" ] || [ "$OB_PRE_PUSH_CHECK" = 1 ]; then
+  if [ -n "$(git status --porcelain)" ]; then
+    echo "pre-push: commit, stash or remove the files git status lists; the check runs on the working tree." >&2
+    exit 1
+  fi
+  npm run check
+fi

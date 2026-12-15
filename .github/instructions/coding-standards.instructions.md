@@ -114,7 +114,8 @@ and verification belong — long is fine there, inline in the code it is not.
 ## Suppressions
 
 A suppression is a decision the reviewer should see the reason for, never a
-way past a failing check. `npm run lint:suppressions` holds it to that, with
+way past a failing check. The PR body names every file that gains one
+(`pr-body.yml`). `npm run lint:suppressions` holds it to that, with
 inline directives switched off so no directive can silence it:
 
 - An `eslint-disable`, `eslint-disable-line` or `eslint-disable-next-line`

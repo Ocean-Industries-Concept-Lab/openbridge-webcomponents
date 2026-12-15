@@ -1,0 +1,32 @@
+name: PR body (base branch's check)
+# pr-body.yml runs the PR's own copy of check-pr-body.ts, which the PR can
+# edit. This runs the base branch's copy, workflow included, so a PR cannot
+# loosen the check that reads it. The PR's commits are fetched as data and
+# never run: nothing here executes a file from the PR.
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened, auto_merge_enabled]
+permissions:
+  contents: read
+jobs:
+  pr-body-base:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch the PR's commits without checking them out
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "+refs/pull/${PR_NUMBER}/head:refs/remotes/pr/head"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      # The script reads the body from the event file. Never interpolate the
+      # body into the command: it is text anyone opening a PR controls.
+      - name: Check the PR body with the base branch's copy of the check
+        run: node packages/openbridge-webcomponents/script/check-pr-body.ts --head refs/remotes/pr/head

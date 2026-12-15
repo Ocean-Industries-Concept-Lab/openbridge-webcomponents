@@ -15,6 +15,10 @@
  * - every story an entry was added for in `__a11y__/baseline.json`;
  * - every stories file that gains a `skip-test`, `skip-a11y` or `!snapshot`
  *   tag;
+ * - every check the PR edits (`CHECK_FILES`, and a check script in a
+ *   `package.json`), since CI runs the PR's own copy of it;
+ * - every spec the PR deletes, or that loses test cases or `expect()` calls;
+ * - every file that gains an `eslint-disable` or `@ts-expect-error`;
  * - no name on the deny-list (`check-deny-list.ts`) in the title, the body,
  *   the branch name, the commit messages or the squash message auto-merge is
  *   armed with, which the squash commit, the changelog and the release notes
@@ -31,6 +35,8 @@
  *
  * In CI it reads the title, the body, the branch, the base branch and the
  * armed squash message from the pull_request event, and skips bots.
+ * `--head <ref>` checks commits that are not checked out: `pr-body-base.yml`
+ * runs the base branch's copy of this file against the PR's head that way.
  */
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
@@ -117,6 +123,144 @@ export function filesAddingOptOuts(diff: string): string[] {
   return [...files];
 }
 
+/**
+ * The files that decide whether a change passes: lint configs and rules, the
+ * check scripts, test thresholds, workflows, hooks and review settings.
+ */
+export const CHECK_FILES: RegExp[] = [
+  /^packages\/[\w-]+\/eslint[\w.-]*\.config\.[cm]?[jt]s$/,
+  /^packages\/[\w-]+\/(vitest|playwright)[\w.-]*\.config\.[cm]?ts$/,
+  /^packages\/[\w-]+\/tsconfig[\w.-]*\.json$/,
+  /^(packages\/[\w-]+\/)?\.prettier(rc[\w.]*|ignore)$/,
+  /^packages\/openbridge-webcomponents\/script\/(check-|eslint-)[\w.-]+\.(ts|mjs)$/,
+  /^packages\/openbridge-webcomponents\/script\/(ci-coverage\.test|session-command-guard|sync-agent-docs|strip-palette-export|a11y-reporter)\.ts$/,
+  /^packages\/openbridge-webcomponents\/fix-imports\.mjs$/,
+  /^packages\/openbridge-webcomponents\/\.storybook\/(a11y-rules|test-pass-annotations|vitest[\w.-]*\.setup)\.ts$/,
+  /^\.github\/workflows\//,
+  /^\.github\/(CODEOWNERS|pull_request_template\.md)$/,
+  /^\.husky\/[^_]/,
+  /^\.claude\/(settings\.json$|agents\/)/,
+  /^\.coderabbit\.ya?ml$/,
+];
+
+/** The changed files that are checks, by file name. */
+export function changedChecks(changedFiles: string[]): string[] {
+  return changedFiles
+    .filter((file) => CHECK_FILES.some((re) => re.test(file)))
+    .map((file) => path.basename(file));
+}
+
+/**
+ * `package.json`, when a unified diff of package.json files adds or removes
+ * a lint, check, test, typecheck or format script.
+ */
+export function filesEditingCheckScripts(diff: string): string[] {
+  return diff
+    .split('\n')
+    .some((line) =>
+      /^[+-]\s*"(lint|check|test|typecheck|format|fix-imports)[\w:.-]*"\s*:/.test(
+        line
+      )
+    )
+    ? ['package.json']
+    : [];
+}
+
+/** The test cases and `expect()` calls in a spec's source. */
+export function testCounts(source: string): {cases: number; expects: number} {
+  const count = (re: RegExp) => source.match(re)?.length ?? 0;
+  return {
+    cases: count(/(?<![\w$.])(?:it|test)(?:\.\w+)*\s*\(/g),
+    expects: count(/(?<![\w$.])expect(?:\.\w+)*\s*\(/g),
+  };
+}
+
+export interface SpecChange {
+  file: string;
+  /** The source at the merge base; absent for a spec the PR adds. */
+  base?: string;
+  /** The source at the head; absent for a spec the PR deletes. */
+  head?: string;
+}
+
+/** Specs deleted, or left with fewer test cases or `expect()` calls. */
+export function weakenedSpecs(changes: SpecChange[]): string[] {
+  return changes
+    .filter(({base, head}) => {
+      if (base === undefined) return false;
+      if (head === undefined) return true;
+      const before = testCounts(base);
+      const after = testCounts(head);
+      return after.cases < before.cases || after.expects < before.expects;
+    })
+    .map(({file}) => path.basename(file));
+}
+
+/**
+ * Files whose added lines carry more lint or type-check suppressions than
+ * their removed lines, from a unified diff. A line suppression that only
+ * moves within a file is not counted; an added block or file-wide one
+ * (`eslint-disable` alone, `@ts-nocheck`) always is.
+ */
+export function filesAddingSuppressions(diff: string): string[] {
+  const balance = new Map<string, number>();
+  const widened = new Set<string>();
+  let file = '';
+  let header = false;
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('diff --git')) {
+      header = true;
+      file = '';
+      continue;
+    }
+    if (header) {
+      const target = /^\+\+\+ b\/(.+)$/.exec(line);
+      if (target) file = target[1];
+      if (line.startsWith('@@')) header = false;
+      continue;
+    }
+    const directive =
+      /(\/\/|\/\*|<!--)\s*(eslint-disable(-next-line|-line)?|@ts-(expect-error|ignore|nocheck))(?![\w-])/.exec(
+        line
+      );
+    if (!directive) continue;
+    const sign = line.startsWith('+') ? 1 : line.startsWith('-') ? -1 : 0;
+    balance.set(file, (balance.get(file) ?? 0) + sign);
+    const wide =
+      directive[2] === 'eslint-disable' || directive[4] === 'nocheck';
+    if (sign > 0 && wide) widened.add(file);
+  }
+  return [...balance]
+    .filter(([name, added]) => name && (added > 0 || widened.has(name)))
+    .map(([name]) => path.basename(name));
+}
+
+/**
+ * The spec files among `git diff --name-status -M` lines, read at both ends
+ * by `show`. A spec renamed to a name no test run collects counts as deleted.
+ */
+export function specChangesFrom(
+  nameStatus: string,
+  show: (side: 'base' | 'head', file: string) => string | undefined
+): SpecChange[] {
+  const isSpec = (file?: string) =>
+    !!file && /\.(spec|test)\.[cm]?[jt]sx?$/.test(file);
+  return nameStatus
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => line.split('\t'))
+    .filter(([, from, to]) => isSpec(from) || isSpec(to))
+    .map(([status, from, to]) => {
+      const now = to ?? from;
+      const gone = status.startsWith('D') || (isSpec(from) && !isSpec(now));
+      return {
+        file: isSpec(now) ? now : from,
+        base: status.startsWith('A') ? undefined : show('base', from),
+        head: gone ? undefined : show('head', now),
+      };
+    });
+}
+
 /** Names the body does not mention. */
 export function unmentioned(body: string, names: string[]): string[] {
   return names.filter((name) => !body.includes(name));
@@ -178,6 +322,9 @@ export interface PrFacts {
   a11yBase: Record<string, string[]>;
   a11yHead: Record<string, string[]>;
   storiesDiff: string;
+  specChanges: SpecChange[];
+  codeDiff: string;
+  packageDiff: string;
 }
 
 export function checkPrBody(
@@ -240,6 +387,32 @@ export function checkPrBody(
   if (optOuts.length) {
     problems.push(
       `Stories files that gain a skip-test, skip-a11y or !snapshot tag, not named in the body: ${optOuts.join(', ')}. Name each one with the reason.`
+    );
+  }
+  const checks = unmentioned(facts.body, [
+    ...new Set([
+      ...changedChecks(facts.changedFiles),
+      ...filesEditingCheckScripts(facts.packageDiff),
+    ]),
+  ]);
+  if (checks.length) {
+    problems.push(
+      `Checks this PR changes, not named in the body: ${checks.join(', ')}. Name each one with what it lets through now that it did not before, or "nothing"; CI runs the PR's own copy of a check.`
+    );
+  }
+  const specs = unmentioned(facts.body, weakenedSpecs(facts.specChanges));
+  if (specs.length) {
+    problems.push(
+      `Specs this PR deletes, or that lose test cases or expect() calls, not named in the body: ${specs.join(', ')}. Name each one with where the assertions went or why they are no longer needed.`
+    );
+  }
+  const suppressions = unmentioned(
+    facts.body,
+    filesAddingSuppressions(facts.codeDiff)
+  );
+  if (suppressions.length) {
+    problems.push(
+      `Files that gain an eslint-disable or @ts-expect-error, not named in the body: ${suppressions.join(', ')}. Name each one with the reason.`
     );
   }
   if (
@@ -309,20 +482,29 @@ function main() {
       branch = '';
     }
   }
-  const range = `${base}...HEAD`;
-  const a11yPath = 'packages/openbridge-webcomponents/__a11y__/baseline.json';
-  const show = (ref: string) => {
+  const head = arg('--head') ?? 'HEAD';
+  const range = `${base}...${head}`;
+  const mergeBase = git(root, 'merge-base', base, head).trim();
+  const showFile = (ref: string, file: string) => {
     try {
-      return git(root, 'show', `${ref}:${a11yPath}`);
+      return git(root, 'show', `${ref}:${file}`);
     } catch {
-      return '';
+      return undefined;
     }
   };
+  const a11yPath = 'packages/openbridge-webcomponents/__a11y__/baseline.json';
+  const show = (ref: string) => showFile(ref, a11yPath) ?? '';
+  const specChanges = specChangesFrom(
+    git(root, 'diff', '--name-status', '-M', range),
+    (side, file) => showFile(side === 'base' ? mergeBase : head, file)
+  );
+  const diff = (...paths: string[]) =>
+    git(root, 'diff', '--unified=0', range, '--', ...paths);
   const problems = checkPrBody({
     title,
     body,
     branch,
-    commitMessages: git(root, 'log', '--format=%B', `${base}..HEAD`),
+    commitMessages: git(root, 'log', '--format=%B', `${base}..${head}`),
     squashMessage,
     template: fs.readFileSync(
       path.join(root, '.github/pull_request_template.md'),
@@ -331,17 +513,13 @@ function main() {
     changedFiles: git(root, 'diff', '--name-only', range)
       .split('\n')
       .filter(Boolean),
-    changelogDiff: git(
-      root,
-      'diff',
-      '--unified=0',
-      range,
-      '--',
-      '*CHANGELOG.md'
-    ),
-    a11yBase: readJson(show(git(root, 'merge-base', base, 'HEAD').trim())),
-    a11yHead: readJson(show('HEAD')),
-    storiesDiff: git(root, 'diff', '--unified=0', range, '--', '*.stories.ts'),
+    changelogDiff: diff('*CHANGELOG.md'),
+    a11yBase: readJson(show(mergeBase)),
+    a11yHead: readJson(show(head)),
+    storiesDiff: diff('*.stories.ts'),
+    specChanges,
+    codeDiff: diff('*.ts', '*.tsx', '*.mts', '*.mjs', '*.js', '*.cjs', '*.vue'),
+    packageDiff: diff('*package.json'),
   });
   for (const problem of problems) console.error(`- ${problem}`);
   if (problems.length) {
@@ -351,7 +529,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    'check-pr-body: the body carries the template and names every baseline it moves.'
+    'check-pr-body: the body carries the template and names every baseline, check and spec the PR moves.'
   );
 }
 

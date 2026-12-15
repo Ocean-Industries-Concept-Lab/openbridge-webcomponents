@@ -3,13 +3,19 @@ import {denyList, digestEntry} from './check-deny-list';
 import {
   addedA11yStories,
   baselineId,
+  changedChecks,
   checkPrBody,
   denyListedParts,
   filesAddingOptOuts,
+  filesAddingSuppressions,
+  filesEditingCheckScripts,
   missingHeadings,
   onlyRewritesDenyListed,
+  specChangesFrom,
   templateHeadings,
+  testCounts,
   untickedDocsBoxes,
+  weakenedSpecs,
 } from './check-pr-body';
 
 // A stand-in for the real list, whose names no test may spell out.
@@ -101,6 +107,158 @@ describe('filesAddingOptOuts', () => {
   });
 });
 
+describe('changedChecks / filesEditingCheckScripts', () => {
+  it('names lint configs, check scripts, thresholds, workflows and hooks', () => {
+    expect(
+      changedChecks([
+        'packages/openbridge-webcomponents/eslint.suppressions.config.mjs',
+        'packages/openbridge-webcomponents/script/check-typography-ramp.ts',
+        'packages/openbridge-webcomponents/script/eslint-comment-rules.mjs',
+        'packages/openbridge-webcomponents/vitest.config.ts',
+        'packages/vue-demo/playwright.config.ts',
+        '.github/workflows/build.yml',
+        '.husky/pre-push',
+        '.claude/settings.json',
+        '.claude/agents/reviewer.md',
+        'packages/openbridge-webcomponents/tsconfig.tooling.json',
+        '.prettierrc.json',
+        'packages/openbridge-webcomponents/.storybook/test-pass-annotations.ts',
+        'packages/openbridge-webcomponents/script/sync-agent-docs.ts',
+        'packages/openbridge-webcomponents/script/convert-icons.ts',
+        'packages/openbridge-webcomponents/src/a/a.ts',
+        '.husky/_/pre-push',
+        '.claude/rules/jsdoc.md',
+      ])
+    ).toEqual([
+      'eslint.suppressions.config.mjs',
+      'check-typography-ramp.ts',
+      'eslint-comment-rules.mjs',
+      'vitest.config.ts',
+      'playwright.config.ts',
+      'build.yml',
+      'pre-push',
+      'settings.json',
+      'reviewer.md',
+      'tsconfig.tooling.json',
+      '.prettierrc.json',
+      'test-pass-annotations.ts',
+      'sync-agent-docs.ts',
+    ]);
+  });
+
+  it('names package.json when a check script changes, not a dependency', () => {
+    expect(
+      filesEditingCheckScripts(
+        '+++ b/package.json\n-    "lint:comments": "eslint x",\n+    "lint:comments": "eslint x || true",'
+      )
+    ).toEqual(['package.json']);
+    expect(
+      filesEditingCheckScripts('+++ b/package.json\n+    "lit": "^3.3.0",')
+    ).toEqual([]);
+  });
+});
+
+describe('testCounts / weakenedSpecs', () => {
+  const spec = `describe('x', () => {
+  it('a', () => { expect(f()).toBe(1); expect.soft(g()).toBe(2); });
+  test.each([1, 2])('b %i', (n) => { expect(n).toBeTruthy(); });
+  const ok = /x/.test(s);
+});`;
+
+  it('counts test cases and expect calls, not regex .test()', () => {
+    expect(testCounts(spec)).toEqual({cases: 2, expects: 3});
+  });
+
+  it('lists specs deleted or left with fewer cases or expect calls', () => {
+    const fewer = spec.replace('expect.soft(g()).toBe(2); ', '');
+    expect(
+      weakenedSpecs([
+        {file: 'src/a/same.spec.ts', base: spec, head: spec},
+        {file: 'src/a/fewer.spec.ts', base: spec, head: fewer},
+        {file: 'src/a/gone.spec.ts', base: spec},
+        {file: 'src/a/new.spec.ts', head: spec},
+        {file: 'src/a/more.spec.ts', base: fewer, head: spec},
+      ])
+    ).toEqual(['fewer.spec.ts', 'gone.spec.ts']);
+  });
+});
+
+const suppressionDiff = [
+  'diff --git a/src/a/a.ts b/src/a/a.ts',
+  '--- a/src/a/a.ts',
+  '+++ b/src/a/a.ts',
+  '@@ -1,0 +2 @@',
+  '+  // eslint-disable-next-line no-console -- debug output',
+  'diff --git a/src/b/b.ts b/src/b/b.ts',
+  '--- a/src/b/b.ts',
+  '+++ b/src/b/b.ts',
+  '@@ -3 +0,0 @@',
+  '-  // @ts-expect-error -- moved below',
+  '@@ -0,0 +9,2 @@',
+  '+  // @ts-expect-error -- moved below',
+  "+  const doc = 'a file that gains an eslint-disable is named';",
+  'diff --git a/src/c/c.ts b/src/c/c.ts',
+  'deleted file mode 100644',
+  '--- a/src/c/c.ts',
+  '+++ /dev/null',
+  '@@ -1 +0,0 @@',
+  '-  // eslint-disable-next-line no-console -- gone with the file',
+].join('\n');
+
+describe('filesAddingSuppressions', () => {
+  it('lists files that gain a suppression, not one that moves or goes', () => {
+    expect(filesAddingSuppressions(suppressionDiff)).toEqual(['a.ts']);
+  });
+
+  it('lists a line suppression widened to a block one, and Vue template ones', () => {
+    const diff = [
+      'diff --git a/src/d/d.ts b/src/d/d.ts',
+      '+++ b/src/d/d.ts',
+      '@@ -4 +4 @@',
+      '-  // eslint-disable-next-line no-console -- debug',
+      '+  /* eslint-disable no-console -- debug */',
+      'diff --git a/src/e/e.vue b/src/e/e.vue',
+      '+++ b/src/e/e.vue',
+      '@@ -0,0 +1 @@',
+      '+<!-- eslint-disable vue/no-v-html -->',
+    ].join('\n');
+    expect(filesAddingSuppressions(diff)).toEqual(['d.ts', 'e.vue']);
+  });
+});
+
+describe('specChangesFrom', () => {
+  it('reads both ends of a spec, and counts a rename out of the pattern as a deletion', () => {
+    const show = (side: 'base' | 'head', file: string) => `${side}:${file}`;
+    expect(
+      specChangesFrom(
+        [
+          'M\tsrc/b.spec.ts',
+          'A\tsrc/d.spec.ts',
+          'D\tsrc/c.spec.ts',
+          'R100\tsrc/a.spec.ts\tsrc/a.ts',
+          'R090\tsrc/f.spec.ts\tsrc/g/f.spec.ts',
+          'M\tsrc/e.ts',
+        ].join('\n'),
+        show
+      )
+    ).toEqual([
+      {
+        file: 'src/b.spec.ts',
+        base: 'base:src/b.spec.ts',
+        head: 'head:src/b.spec.ts',
+      },
+      {file: 'src/d.spec.ts', base: undefined, head: 'head:src/d.spec.ts'},
+      {file: 'src/c.spec.ts', base: 'base:src/c.spec.ts', head: undefined},
+      {file: 'src/a.spec.ts', base: 'base:src/a.spec.ts', head: undefined},
+      {
+        file: 'src/g/f.spec.ts',
+        base: 'base:src/f.spec.ts',
+        head: 'head:src/g/f.spec.ts',
+      },
+    ]);
+  });
+});
+
 describe('denyListedParts', () => {
   it('names the parts of the PR text that carry a listed name', () => {
     expect(
@@ -153,6 +311,9 @@ describe('checkPrBody', () => {
     a11yBase: {},
     a11yHead: {'ui-table--sorted': ['grid-rule']},
     storiesDiff: '',
+    specChanges: [],
+    codeDiff: '',
+    packageDiff: '',
   };
 
   it('passes a body that carries the template and names what moved', () => {
@@ -199,6 +360,32 @@ describe('checkPrBody', () => {
         list
       ).map((p) => p.split(':')[0])
     ).toEqual(['A name on the deny-list, in the squash message']);
+  });
+
+  it('reports a changed check, a weakened spec and a new suppression until the body names them', () => {
+    const weakened = {
+      ...facts,
+      changedFiles: [
+        ...facts.changedFiles,
+        'packages/openbridge-webcomponents/vitest.config.ts',
+      ],
+      specChanges: [{file: 'src/a/a.spec.ts', base: 'expect(1);'}],
+      codeDiff: suppressionDiff,
+    };
+    const named = 'vue-demo/icons moved with develop; ui-table--sorted stays.';
+    expect(
+      checkPrBody({...weakened, body: body(named)}).map((p) => p.split(':')[0])
+    ).toEqual([
+      'Checks this PR changes, not named in the body',
+      'Specs this PR deletes, or that lose test cases or expect() calls, not named in the body',
+      'Files that gain an eslint-disable or @ts-expect-error, not named in the body',
+    ]);
+    expect(
+      checkPrBody({
+        ...weakened,
+        body: body(`${named} vitest.config.ts, a.spec.ts, a.ts`),
+      })
+    ).toEqual([]);
   });
 
   it('takes a CHANGELOG edit that only rewrites lines carrying a listed name', () => {

@@ -92,6 +92,15 @@ staged files and the branch name, and the three whole-package source checks
 (`lint:slots`, `lint:events`, `lint:apg`); the commit-msg hook holds the
 message to the deny-list. Neither hook is the gate.
 
+In a Claude Code session the pre-push hook runs `npm run check` and refuses a
+working tree with uncommitted or untracked files; anyone else opts in with
+`OB_PRE_PUSH_CHECK=1`. The push then takes about two minutes, so give the
+command a longer timeout. `.claude/settings.json` also refuses, before they
+run, the commands that skip a hook or loosen a lock: `--no-verify`,
+`HUSKY=0`, `git add -f`, a force push, a merge without `--auto`, and a write
+to the rulesets (`script/session-command-guard.ts`). Both are speed bumps;
+the rulesets and the required checks are the lock.
+
 ```bash
 (cd ../.. && npm run check)      # translations, analyze, typecheck (+ tooling), the lint chain, format,
                                  # imports, test:rules, every browser spec; then react-demo, vue-demo
@@ -223,6 +232,7 @@ changed in the same PR carry their synced adapters; the comment pass is done.
 
 `pr-body.yml` checks the body on every edit: the template's sections, the Docs
 boxes ticked, every moved baseline, new axe-baseline story and new opt-out tag
+named, every changed check file, weakened spec and file gaining a suppression
 named, no hand edit to `CHANGELOG.md`, and no name on the deny-list in the
 title, the body, the branch, a commit message or the armed squash message
 ([`coding-standards.md` § Deny-list](../../docs/agents/coding-standards.md#deny-list)). Run it on
