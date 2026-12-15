@@ -161,9 +161,10 @@ must be empty:
 ```bash
 (
   set -o pipefail
-  grep -rhoE 'var\(--[a-z0-9-]+' src/icons | sed 's/var(//' | sort -u |
+  declared=$(cat src/palettes/variables.css src/palettes/manual.css | perl -0777 -pe 's{/\*.*?\*/}{}gs') &&
+    grep -rhoE 'var\(--[a-z0-9_-]+' src/icons | sed 's/var(//' | sort -u |
     while read -r v; do
-      grep -qE -- "(^|[^a-z0-9-])$v[[:space:]]*:" src/palettes/variables.css src/palettes/manual.css || echo "$v"
+      grep -qE -- "(^|[^a-z0-9_-])$v[[:space:]]*:" <<<"$declared" || echo "$v"
     done
 ) || echo 'check failed: run it from packages/openbridge-webcomponents'
 ```
