@@ -162,17 +162,14 @@ not have yet. They are AI-made placeholders in
 `src/components/alert-icon/icons/outline-placeholders.ts`, the one sanctioned
 exception to "an icon is never hand-drawn" ([`working-method.md` § Stop](../../docs/agents/working-method.md)):
 
-| Placeholder                   | Draws                                |
-| ----------------------------- | ------------------------------------ |
-| `warningAcknowledgedOutline`  | circle with `!`                      |
-| `lowAcknowledgedOutline`      | rounded square with `!`              |
-| `cautionOutline`              | caution square with `!`, every state |
-| `criticalAcknowledgedOutline` | hexagon with `!`                     |
-| `diagnosticOutline`           | stroked asterisk, every state        |
+| Placeholder                   | Draws                         |
+| ----------------------------- | ----------------------------- |
+| `lowAcknowledgedOutline`      | rounded square with `!`       |
+| `criticalAcknowledgedOutline` | hexagon with `!`              |
+| `diagnosticOutline`           | stroked asterisk, every state |
 
 A replacement must match the 1 px line of the generated `*-outlined` alert
-icons. `obi-warning-google` and `obi-caution-google` draw the same shapes with
-a 2 px line, so they are not used here.
+icons.
 
 When the design team publishes any of them in Figma, it replaces the
 placeholder: run `npm run download:icons` ([`figma-refresh.md`](../../docs/agents/figma-refresh.md)),

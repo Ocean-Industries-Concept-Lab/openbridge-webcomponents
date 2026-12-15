@@ -19,6 +19,8 @@ import '../../icons/icon-caution-badge-outline.js';
 import '../../icons/icon-alarm-acknowledged-iec.js';
 import '../../icons/icon-alarm-acknowledged-outlined.js';
 import '../../icons/icon-warning-acknowledged-iec.js';
+import '../../icons/icon-warning-acknowledged-outlined.js';
+import '../../icons/icon-caution-outlined.js';
 import '../../icons/icon-alarm-rectified-iec.js';
 import '../../icons/icon-warning-rectified-iec.js';
 import '../../icons/icon-alarm-rectified-outlined.js';
@@ -56,11 +58,9 @@ import {lowSilencedA, lowSilencedB} from './icons/icon-low-silenced.js';
 import {lowRectifiedA, lowRectifiedB} from './icons/icon-low-rectified.js';
 import {lowAcknowledged} from './icons/icon-low-acknowledged.js';
 import {
-  cautionOutline,
   criticalAcknowledgedOutline,
   diagnosticOutline,
   lowAcknowledgedOutline,
-  warningAcknowledgedOutline,
 } from './icons/outline-placeholders.js';
 import {FlashingController} from '../../palettes/flashing-controller.js';
 
@@ -374,7 +374,7 @@ export class ObcAlertIcon extends LitElement {
   /** Outline glyphs with no outlined counterpart among the filled ones. */
   private renderOutlineStaticIcon(): TemplateResult | null {
     if (this._effectiveType === AlertType.Caution) {
-      return html`${cautionOutline}`;
+      return html`<obi-caution-outlined usecsscolor></obi-caution-outlined>`;
     }
     if (this._effectiveType === AlertType.LevelDiagnostic) {
       return html`${diagnosticOutline}`;
@@ -394,7 +394,11 @@ export class ObcAlertIcon extends LitElement {
           usecsscolor
         ></obi-alarm-acknowledged-outlined>`;
       case AlertType.Warning:
-        return html`${warningAcknowledgedOutline}`;
+        // TODO(designer): Figma colours this glyph with the on-warning text
+        // colour, dark in dusk and night; the element colour keeps it visible.
+        return html`<obi-warning-acknowledged-outlined
+          style="color: var(--element-active-color);"
+        ></obi-warning-acknowledged-outlined>`;
       default:
         return null;
     }
