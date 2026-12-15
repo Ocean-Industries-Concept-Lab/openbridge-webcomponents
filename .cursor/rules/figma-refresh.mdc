@@ -155,10 +155,13 @@ list the names the icons read that no palette file declares; the output
 must be empty:
 
 ```bash
-grep -rhoE 'var\(--[a-z0-9-]+' src/icons | sed 's/var(//' | sort -u |
-  while read -r v; do
-    grep -qE -- "(^|[^a-z0-9-])$v[[:space:]]*:" src/palettes/variables.css src/palettes/manual.css || echo "$v"
-  done
+(
+  set -o pipefail
+  grep -rhoE 'var\(--[a-z0-9-]+' src/icons | sed 's/var(//' | sort -u |
+    while read -r v; do
+      grep -qE -- "(^|[^a-z0-9-])$v[[:space:]]*:" src/palettes/variables.css src/palettes/manual.css || echo "$v"
+    done
+) || echo 'check failed: run it from packages/openbridge-webcomponents'
 ```
 
 ## Icons
