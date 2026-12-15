@@ -78,11 +78,15 @@ button item and Alert button (#1236).
   `obc-alert-button` forwards its properties to the item, the global counter
   and its `globalCounterType` included (a flat button drops it), and adds the
   silence button and the breakpoints; it never draws a bell of its own.
-- The item's `color` (`ObcAlertButtonColor`) replaces `alertType` when set:
-  it picks the two-tone bell and the `enhanced` fill, and the tempo is
-  `flashingSpeed` alone, `default` meaning steady. The two-tone bells differ
-  only in colour. `obc-alert-button-experimental` sets only `color`
-  ([`alerts.md`](../../docs/agents/alerts.md), #1469).
+- The experimental family takes no `AlertType`. `obc-alert-button-experimental`
+  (bell, count, silence button) and `obc-alert-global-counter-experimental`
+  (counts, neutral bell and total as one button, silence button) draw their
+  own bells, share `alert-button-experimental.css` and the silence button and
+  window width of `alert-button-experimental-parts.ts`, and render no
+  `obc-alert-button-item`. The counts are
+  `obc-alert-counter-item-experimental` entries, each a glyph (`badge`, a
+  shape of `src/alert-shapes.ts`, or a template) in an `AlertPaletteColor`,
+  shown in the order given, 0 included ([`alerts.md`](../../docs/agents/alerts.md), #1473).
 - `globalCounterType` is the counter item's `type`, the Figma Alert counter
   item's `Type` axis: `badges` or `alert-level` (the Unacked type is #1237).
   The shelved count is a neutral badge with the `timer-2` icon in both types,
@@ -110,8 +114,11 @@ button item and Alert button (#1236).
   `AlertBadgeCounts`, the counts plus `combine`.
 - A parent squares the item's end with `data-group-item-not-last` (see Data
   Attributes for Group Styling).
+- `src/alert-shapes.ts` holds the badge shapes; `obc-badge` and the
+  experimental counter both draw from it.
 - Guarded by `alert-button-item.spec.ts`, `alert-counter-item.spec.ts`,
-  `alert-button.spec.ts` and `alert-severity.spec.ts`.
+  `alert-button.spec.ts`, `alert-severity.spec.ts` and the specs of the three
+  experimental elements.
 
 ## Alert lists, menu and page
 

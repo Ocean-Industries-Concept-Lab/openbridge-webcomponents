@@ -17,6 +17,19 @@ export enum AlertType {
 }
 
 /**
+ * `AlertPaletteColor` – One of the palette's alert colours, named by its
+ * tokens (`--alert-<colour>-color`). It says nothing about a standard: the
+ * application picks the colour its standard gives the alerts it shows.
+ */
+export enum AlertPaletteColor {
+  Alarm = 'alarm',
+  Warning = 'warning',
+  Caution = 'caution',
+  Critical = 'critical',
+  Diagnostic = 'diagnostic',
+}
+
+/**
  * Flash tempo of an alert element. `default` resolves per alert type and
  * phase (see `resolveFlashingSpeed` in `alert-severity.ts`); `fixed` never
  * flashes.

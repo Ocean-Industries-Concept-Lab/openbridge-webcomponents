@@ -1,19 +1,21 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {render} from 'vitest-browser-lit';
+import {userEvent} from '@vitest/browser/context';
 import {html, type TemplateResult} from 'lit';
+import '../../main.css';
 import './alert-button-experimental.js';
 import {
-  ObcAlertButtonColor,
+  AlertPaletteColor,
   ObcAlertButtonExperimental,
   ObcAlertButtonType,
 } from './alert-button-experimental.js';
-import type {ObcAlertButtonItem} from '../alert-button-item/alert-button-item.js';
 import {FlashingSpeed} from '../../types.js';
+import {deepActiveElement} from '../../internal/_test-utils.js';
 
 async function setup(
   template: TemplateResult = html`<obc-alert-button-experimental
     .nAlerts=${3}
-    .color=${ObcAlertButtonColor.Alarm}
+    .color=${AlertPaletteColor.Alarm}
     .flashingSpeed=${FlashingSpeed.Fast}
     counter
   ></obc-alert-button-experimental>`
@@ -23,23 +25,26 @@ async function setup(
     'obc-alert-button-experimental'
   ) as ObcAlertButtonExperimental;
   await el.updateComplete;
-  const item = el.shadowRoot!.querySelector(
-    'obc-alert-button-item'
-  ) as ObcAlertButtonItem;
-  await item.updateComplete;
-  return {el, item};
+  return el;
 }
 
-async function settle(
-  el: ObcAlertButtonExperimental,
-  item: ObcAlertButtonItem
-) {
-  await el.updateComplete;
-  await item.updateComplete;
+function bellButtonOf(el: ObcAlertButtonExperimental): HTMLButtonElement {
+  return el.shadowRoot!.querySelector('button.alert-button')!;
 }
 
-function innerButtonOf(item: ObcAlertButtonItem): HTMLButtonElement {
-  return item.shadowRoot!.querySelector('button.alert-button')!;
+function silenceButtonOf(
+  el: ObcAlertButtonExperimental
+): HTMLButtonElement | null {
+  return el.shadowRoot!.querySelector('button.silence-button');
+}
+
+function computedBackgroundOf(cssColor: string): string {
+  const probe = document.createElement('div');
+  probe.style.backgroundColor = cssColor;
+  document.body.append(probe);
+  const computed = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  return computed;
 }
 
 describe('obc-alert-button-experimental', () => {
@@ -47,113 +52,120 @@ describe('obc-alert-button-experimental', () => {
     vi.restoreAllMocks();
   });
 
-  it('passes the colour on to its item and leaves the alert type unset', async () => {
-    const {item} = await setup(
+  it('fills the enhanced bell in its colour', async () => {
+    const el = await setup(
       html`<obc-alert-button-experimental
         .nAlerts=${3}
-        .color=${ObcAlertButtonColor.Critical}
+        .color=${AlertPaletteColor.Warning}
         .type=${ObcAlertButtonType.Enhanced}
-        counter
-        large
       ></obc-alert-button-experimental>`
     );
+    const visibleWrapper = bellButtonOf(el).querySelector('.visible-wrapper')!;
 
-    expect([
-      item.color,
-      item.alertType,
-      item.type,
-      item.nAlerts,
-      item.counter,
-      item.fillHeight,
-    ]).toEqual([
-      ObcAlertButtonColor.Critical,
-      undefined,
-      ObcAlertButtonType.Enhanced,
-      3,
-      true,
-      true,
-    ]);
-    expect(innerButtonOf(item).classList.contains('color-critical')).toBe(true);
+    expect(getComputedStyle(visibleWrapper).backgroundColor).toBe(
+      computedBackgroundOf('var(--warning-enabled-background-color)')
+    );
   });
 
   it('draws the two-tone bell of its colour', async () => {
-    const {item} = await setup(
+    const el = await setup(
       html`<obc-alert-button-experimental
         .nAlerts=${3}
-        .color=${ObcAlertButtonColor.Critical}
+        .color=${AlertPaletteColor.Critical}
       ></obc-alert-button-experimental>`
     );
 
     expect(
-      item.shadowRoot!.querySelector('obi-alerts-critical-twotone')
+      el.shadowRoot!.querySelector('obi-alerts-critical-twotone')
     ).not.toBeNull();
   });
 
-  it('flashes at the tempo it is given, and is steady at fixed', async () => {
-    const {el, item} = await setup();
-    expect(item.resolvedFlashingSpeed).toBe(FlashingSpeed.Fast);
-    expect(item.getAnimations()).toHaveLength(1);
-
-    el.flashingSpeed = FlashingSpeed.Fixed;
-    await settle(el, item);
-
-    expect(item.resolvedFlashingSpeed).toBe(FlashingSpeed.Fixed);
-    expect(item.getAnimations()).toHaveLength(0);
-  });
-
-  it('takes no tempo from the colour', async () => {
-    const {item} = await setup(
+  it('draws the idle bell and no count without alerts', async () => {
+    const el = await setup(
       html`<obc-alert-button-experimental
-        .nAlerts=${3}
-        .color=${ObcAlertButtonColor.Alarm}
+        .nAlerts=${0}
+        .color=${AlertPaletteColor.Alarm}
+        counter
       ></obc-alert-button-experimental>`
     );
 
-    expect(item.resolvedFlashingSpeed).toBe(FlashingSpeed.Fixed);
+    expect(el.shadowRoot!.querySelector('obi-alerts')).not.toBeNull();
+    expect(el.shadowRoot!.querySelector('.count')).toBeNull();
+  });
+
+  it('flashes at the tempo it is given, and is steady at fixed', async () => {
+    const el = await setup();
+    expect(el.resolvedFlashingSpeed).toBe(FlashingSpeed.Fast);
+    expect(el.getAnimations()).toHaveLength(1);
+
+    el.flashingSpeed = FlashingSpeed.Fixed;
+    await el.updateComplete;
+
+    expect(el.resolvedFlashingSpeed).toBe(FlashingSpeed.Fixed);
+    expect(el.getAnimations()).toHaveLength(0);
+  });
+
+  it('takes no tempo from the colour, and never flashes without one', async () => {
+    const el = await setup(
+      html`<obc-alert-button-experimental
+        .nAlerts=${3}
+        .color=${AlertPaletteColor.Alarm}
+      ></obc-alert-button-experimental>`
+    );
+    expect(el.resolvedFlashingSpeed).toBe(FlashingSpeed.Fixed);
+
+    el.color = undefined;
+    el.flashingSpeed = FlashingSpeed.Fast;
+    await el.updateComplete;
+
+    expect(el.resolvedFlashingSpeed).toBe(FlashingSpeed.Fixed);
   });
 
   it('names the bell without a severity word', async () => {
-    const {item} = await setup();
+    const el = await setup();
 
-    expect(innerButtonOf(item).getAttribute('aria-label')).toBe('Alerts, 3');
+    expect(bellButtonOf(el).getAttribute('aria-label')).toBe('Alerts, 3');
+    expect(el.shadowRoot!.querySelector('.announcement')!.textContent).toBe(
+      'Alerts, 3'
+    );
   });
 
   it('turns flat below the breakpoint and then hides the silence button', async () => {
-    const {item, el} = await setup(
+    const el = await setup(
       html`<obc-alert-button-experimental
         .nAlerts=${3}
-        .color=${ObcAlertButtonColor.Alarm}
+        .color=${AlertPaletteColor.Alarm}
         .flatMaxBreakpointPx=${window.innerWidth + 1}
         showSilenceButton
       ></obc-alert-button-experimental>`
     );
 
-    expect(item.type).toBe(ObcAlertButtonType.Flat);
-    expect(el.shadowRoot!.querySelector('.silence-button')).toBeNull();
+    expect(bellButtonOf(el).classList.contains('type-flat')).toBe(true);
+    expect(silenceButtonOf(el)).toBeNull();
   });
 
   it('joins the bell to the silence button', async () => {
-    const {el, item} = await setup(
+    const el = await setup(
       html`<obc-alert-button-experimental
         .nAlerts=${3}
         showSilenceButton
       ></obc-alert-button-experimental>`
     );
-    expect(item.hasAttribute('data-group-item-not-last')).toBe(true);
     expect(
-      el
-        .shadowRoot!.querySelector('.silence-button')!
-        .getAttribute('aria-label')
-    ).toBe('Silence');
+      bellButtonOf(el).classList.contains('joined-to-silence-button')
+    ).toBe(true);
+    expect(silenceButtonOf(el)!.getAttribute('aria-label')).toBe('Silence');
 
     el.showSilenceButton = false;
     await el.updateComplete;
 
-    expect(item.hasAttribute('data-group-item-not-last')).toBe(false);
+    expect(
+      bellButtonOf(el).classList.contains('joined-to-silence-button')
+    ).toBe(false);
   });
 
   it('fires click-alert and click-silence', async () => {
-    const {el, item} = await setup(
+    const el = await setup(
       html`<obc-alert-button-experimental
         .nAlerts=${3}
         showSilenceButton
@@ -163,34 +175,55 @@ describe('obc-alert-button-experimental', () => {
     el.addEventListener('click-alert', () => fired.push('click-alert'));
     el.addEventListener('click-silence', () => fired.push('click-silence'));
 
-    innerButtonOf(item).click();
-    el.shadowRoot!.querySelector<HTMLButtonElement>('.silence-button')!.click();
+    bellButtonOf(el).click();
+    silenceButtonOf(el)!.click();
+
+    expect(fired).toEqual(['click-alert', 'click-silence']);
+  });
+
+  it('is two tab stops with the silence button, activated by Enter and Space', async () => {
+    const el = await setup(
+      html`<obc-alert-button-experimental
+        .nAlerts=${3}
+        showSilenceButton
+      ></obc-alert-button-experimental>`
+    );
+    const fired: string[] = [];
+    el.addEventListener('click-alert', () => fired.push('click-alert'));
+    el.addEventListener('click-silence', () => fired.push('click-silence'));
+
+    await userEvent.tab();
+    expect(deepActiveElement()).toBe(bellButtonOf(el));
+    await userEvent.keyboard('{Enter}');
+    await userEvent.tab();
+    expect(deepActiveElement()).toBe(silenceButtonOf(el));
+    await userEvent.keyboard(' ');
 
     expect(fired).toEqual(['click-alert', 'click-silence']);
   });
 
   it('forwards aria-label and aria-expanded to the bell, absent until set', async () => {
-    const {el, item} = await setup();
-    const button = innerButtonOf(item);
+    const el = await setup();
+    const button = bellButtonOf(el);
     expect(button.getAttribute('aria-label')).toBe('Alerts, 3');
     expect(button.hasAttribute('aria-expanded')).toBe(false);
 
     el.setAttribute('aria-label', 'Bridge alerts');
     el.setAttribute('aria-expanded', 'true');
-    await settle(el, item);
+    await el.updateComplete;
 
     expect(button.getAttribute('aria-label')).toBe('Bridge alerts');
     expect(button.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('reads the window width again when it is connected', async () => {
-    const {el, item} = await setup(
+    const el = await setup(
       html`<obc-alert-button-experimental
         .nAlerts=${3}
         .flatMaxBreakpointPx=${window.innerWidth}
       ></obc-alert-button-experimental>`
     );
-    expect(item.type).toBe(ObcAlertButtonType.Normal);
+    expect(bellButtonOf(el).classList.contains('type-normal')).toBe(true);
     const parent = el.parentElement!;
     el.remove();
 
@@ -198,8 +231,8 @@ describe('obc-alert-button-experimental', () => {
       el.flatMaxBreakpointPx - 1
     );
     parent.append(el);
-    await settle(el, item);
+    await el.updateComplete;
 
-    expect(item.type).toBe(ObcAlertButtonType.Flat);
+    expect(bellButtonOf(el).classList.contains('type-flat')).toBe(true);
   });
 });
