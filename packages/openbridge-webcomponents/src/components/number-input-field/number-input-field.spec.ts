@@ -1,5 +1,5 @@
 import {describe, it, expect, beforeEach, afterEach, vi} from 'vitest';
-import {userEvent} from '@vitest/browser/context';
+import {userEvent} from 'vitest/browser';
 import '../../main.css';
 import './number-input-field.js';
 import {

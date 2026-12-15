@@ -1,4 +1,4 @@
-import {userEvent} from '@vitest/browser/context';
+import {userEvent} from 'vitest/browser';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import './top-bar.js';
 import type {ObcTopBar} from './top-bar.js';

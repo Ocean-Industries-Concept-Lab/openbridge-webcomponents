@@ -304,11 +304,11 @@ export const AckAllTest: Story = {
 };
 
 export const MakeEmptyTest: Story = {
+  ...OneItem,
   tags: ['skip-test'],
   args: {
     selectedMode: AlertListMode.UNACKED,
   },
-  ...OneItem,
   play: async ({canvasElement}) => {
     const alertListPageSmall = canvasElement.querySelector(
       'obc-alert-list-page-small'
