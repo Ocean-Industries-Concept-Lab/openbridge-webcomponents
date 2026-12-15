@@ -152,6 +152,17 @@ exists in `variables.css` or `manual.css`. The key anatomy and the recovery
 when a re-sync changes every key are in
 [`generated-code.md` § VariableID anatomy](generated-code.md#variableid-anatomy--why-a-refresh-can-lose-every-icon-colour).
 
+A palette rename that keeps the variable's id is never reported: the map
+still resolves the id to the old name, the icons are written with it, and
+`lint:variables` reads CSS files only. After a refresh that renames tokens,
+list the names the icons read that no palette file declares; the output
+must be empty:
+
+```bash
+grep -rhoE 'var\(--[a-z0-9-]+' src/icons | sed 's/var(//' | sort -u |
+  while read -r v; do grep -q -- "$v:" src/palettes/variables.css src/palettes/manual.css || echo "$v"; done
+```
+
 ## Icons
 
 Inputs:
