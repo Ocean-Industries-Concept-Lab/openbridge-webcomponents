@@ -160,7 +160,9 @@ must be empty:
 
 ```bash
 grep -rhoE 'var\(--[a-z0-9-]+' src/icons | sed 's/var(//' | sort -u |
-  while read -r v; do grep -q -- "$v:" src/palettes/variables.css src/palettes/manual.css || echo "$v"; done
+  while read -r v; do
+    grep -qE -- "(^|[^a-z0-9-])$v[[:space:]]*:" src/palettes/variables.css src/palettes/manual.css || echo "$v"
+  done
 ```
 
 ## Icons
