@@ -160,5 +160,43 @@ describe('obc-textarea-field', () => {
         el.shadowRoot!.querySelector('.input-field')
       );
     });
+
+    it('moves focus once the field is shown when recording starts while it is hidden', async () => {
+      el.style.display = 'none';
+      el.showVoiceRecording = true;
+      el.recording = true;
+      await el.updateComplete;
+      await afterFrame();
+
+      const firstAction = el.shadowRoot!.querySelector(
+        '.action-container obc-icon-button'
+      )!;
+      expect(containsDeep(firstAction, deepActiveElement())).toBe(false);
+
+      el.style.removeProperty('display');
+      await afterFrame();
+      await afterFrame();
+
+      expect(containsDeep(firstAction, deepActiveElement())).toBe(true);
+    });
+
+    it('moves focus only to the latest target when recording starts and ends while hidden', async () => {
+      el.style.display = 'none';
+      el.showVoiceRecording = true;
+      el.recording = true;
+      await el.updateComplete;
+      await afterFrame();
+      el.recording = false;
+      await el.updateComplete;
+      await afterFrame();
+
+      el.style.removeProperty('display');
+      await afterFrame();
+      await afterFrame();
+
+      expect(deepActiveElement()).toBe(
+        el.shadowRoot!.querySelector('.input-field')
+      );
+    });
   });
 });

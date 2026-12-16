@@ -33,7 +33,7 @@
   align-self: center;
 }
 
-.block-icon obi-input-right,
+.block-icon obi-setpoint-right,
 .block-icon obi-notification-advice,
 .block-icon ::slotted(*) {
   display: block;

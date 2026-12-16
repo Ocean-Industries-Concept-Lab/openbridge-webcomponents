@@ -101,7 +101,7 @@ export const IntegrationHoverUsesIntegrationColors: Story = {
           rule.selectorText === '.wrapper.integration:hover'
       );
 
-    expect(hoverRule?.style.backgroundColor).toContain(
+    await expect(hoverRule?.style.backgroundColor).toContain(
       '--integration-flat-hover-background-color'
     );
   },

@@ -216,7 +216,9 @@ Tools and access:
   the seat does not have — no design reading from screenshots or memory;
   ask for access or for the node's export.
 - `FIGMA_TOKEN` is unset — `npm run download:icons` cannot run; an icon is
-  never hand-drawn or copied from a screenshot.
+  never hand-drawn or copied from a screenshot. The one exception is the
+  alert-icon outline placeholders
+  ([`generated-code.md`](../../docs/agents/generated-code.md#placeholder-alert-icon-outlines)).
 - `OPENAI_API_KEY` is unset — `script/docgen` cannot run; do not draft the
   JSDoc "by hand instead" without saying so.
 - `gh` is missing or unauthenticated — the tracker check (§ History) and the
