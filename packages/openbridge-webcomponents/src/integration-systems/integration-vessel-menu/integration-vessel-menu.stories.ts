@@ -5,7 +5,7 @@ import './integration-vessel-menu.js';
 import '../../icons/icon-placeholder.js';
 import {ObcAlertMenuItemStatus} from '../../components/alert-menu-item/alert-menu-item.js';
 import '../../components/alert-menu-item/alert-menu-item.js';
-import '../../icons/icon-caution-color-iec.js';
+import '../../icons/icon-caution-acknowledged.js';
 
 const handleAck = (event: Event) => {
   const alertItem = event.currentTarget as HTMLElement;
@@ -83,10 +83,10 @@ const renderAlarms = () => html`
     description="HFO temperature approaching lower limit: 115°C"
     time="09:17:20"
   >
-    <obi-caution-color-iec
+    <obi-caution-acknowledged
       useCssColor
       slot="alert-icon"
-    ></obi-caution-color-iec>
+    ></obi-caution-acknowledged>
   </obc-alert-menu-item>
   <obc-alert-menu-item
     slot="alarms"
@@ -95,10 +95,10 @@ const renderAlarms = () => html`
     description="No. 3 Port ballast tank level below recommended trim: 45%"
     time="09:17:45"
   >
-    <obi-caution-color-iec
+    <obi-caution-acknowledged
       useCssColor
       slot="alert-icon"
-    ></obi-caution-color-iec>
+    ></obi-caution-acknowledged>
   </obc-alert-menu-item>
 `;
 

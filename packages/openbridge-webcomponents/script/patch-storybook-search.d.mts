@@ -18,6 +18,8 @@ export function trimHighlights<T extends HighlightedResult>(
 
 export function patchSearch(managerSource: string): string;
 
+export function findSearchChunk(managerDir: string): string;
+
 export interface DevServer {
   use(
     route: string,
@@ -33,5 +35,5 @@ export interface DevServer {
 
 export function servePatchedSearch(
   app: DevServer,
-  readManager?: () => string
+  readManager?: () => {file: string; source: string}
 ): void;

@@ -1483,8 +1483,8 @@ export class ObcWatch extends LitElement {
       adviceMask(
         0,
         180,
-        'var(--instrument-starboard-frame-primary)',
-        'var(--instrument-starboard-frame-primary)'
+        'var(--instrument-starboard-frame-primary-color)',
+        'var(--instrument-starboard-frame-primary-color)'
       ),
       adviceMask(
         180,

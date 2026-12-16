@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 import {render} from 'vitest-browser-lit';
-import {userEvent} from '@vitest/browser/context';
+import {userEvent} from 'vitest/browser';
 import {html} from 'lit';
 import '../../main.css';
 import './tree-navigation.js';

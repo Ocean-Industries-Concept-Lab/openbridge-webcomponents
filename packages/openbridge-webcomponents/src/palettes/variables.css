@@ -2578,7 +2578,7 @@
     --global-size-spacing-nav-item-and-menus-margin-vertical-context-menu
   );
   --ui-components-indicator-dot-dot-size: 8px;
-  --ui-components-indicator-dot-padding: 10px;
+  --ui-components-indicator-dot-padding: 8px;
   --ui-components-indicator-dot-silhouette-stroke-weight: 2px;
   --global-typography-general-xs-font-size: var(
     --typography-primitives-font-size-071
@@ -2828,7 +2828,7 @@
   --infographic-components-trend-bar-width-regular: 24px;
   --instrument-components-watchface-frame-main-track-size-indication: 12px;
   --infographic-components-trend-point-mark-size: 8px;
-  --infographic-components-trend-poin-mark-stroke-width: 2px;
+  --infographic-components-trend-point-mark-stroke-width: 2px;
   --infographic-components-trend-point-margin-min: 6px;
   --instrument-components-watchface-scale-center: 6px;
   --instrument-components-watchface-frame-main-track-size-point: 12px;
@@ -5495,7 +5495,7 @@
   --infographic-components-trend-bar-width-regular: 48px;
   --instrument-components-watchface-frame-main-track-size-indication: 24px;
   --infographic-components-trend-point-mark-size: 16px;
-  --infographic-components-trend-poin-mark-stroke-width: 4px;
+  --infographic-components-trend-point-mark-stroke-width: 4px;
   --infographic-components-trend-point-margin-min: 12px;
   --instrument-components-watchface-scale-center: 12px;
   --instrument-components-watchface-frame-main-track-size-point: 24px;
@@ -8154,7 +8154,7 @@
     --frame-track-size
   );
   --infographic-components-trend-point-mark-size: 32px;
-  --infographic-components-trend-poin-mark-stroke-width: 32px;
+  --infographic-components-trend-point-mark-stroke-width: 32px;
   --infographic-components-trend-point-margin-min: 32px;
   --instrument-components-watchface-scale-center: 24px;
   --instrument-components-watchface-frame-main-track-size-point: 32px;
@@ -10831,7 +10831,7 @@
     --frame-track-size
   );
   --infographic-components-trend-point-mark-size: 48px;
-  --infographic-components-trend-poin-mark-stroke-width: 48px;
+  --infographic-components-trend-point-mark-stroke-width: 48px;
   --infographic-components-trend-point-margin-min: 48px;
   --instrument-components-watchface-scale-center: 48px;
   --instrument-components-watchface-frame-main-track-size-point: var(
@@ -11514,6 +11514,17 @@
   --primitive-alarm-700: rgb(71, 0, 0);
   --primitive-alarm-150: rgb(255, 187, 177);
   --primitive-running-700: rgb(0, 37, 0);
+  --primitive-cyan-350: rgb(0, 138, 174);
+  --primitive-mint-350: rgb(17, 144, 103);
+  --primitive-orange-350: rgb(180, 111, 43);
+  --primitive-yellow-350: rgb(136, 129, 21);
+  --primitive-brown-350: rgb(143, 124, 101);
+  --primitive-green-350: rgb(91, 139, 62);
+  --primitive-blue-350: rgb(75, 129, 197);
+  --primitive-neutral-350: rgb(127, 127, 127);
+  --primitive-critical-550: rgb(119, 19, 120);
+  --primitive-critical-650: rgb(73, 23, 73);
+  --primitive-critical-300: rgb(214, 93, 214);
   --element-active-color: var(--primitive-neutral-700);
   --element-neutral-color: var(--primitive-neutral-500);
   --element-inactive-color: var(--primitive-neutral-400);
@@ -11716,20 +11727,20 @@
   --base-blue-200: var(--primitive-blue-200);
   --base-blue-400: var(--primitive-blue-400);
   --base-blue-500: var(--primitive-blue-500);
-  --automation-medium-acid-alkalis: var(--primitive-purple-200);
-  --automation-medium-fire-fighting: var(--primitive-red-400);
-  --automation-medium-flammable-gas: var(--primitive-red-200);
-  --automation-medium-fresh-water: var(--primitive-cyan-200);
-  --automation-medium-sea-water: var(--primitive-mint-200);
-  --automation-medium-fuel: var(--primitive-orange-200);
-  --automation-medium-oil: var(--primitive-yellow-200);
-  --automation-medium-masses: var(--primitive-brown-200);
-  --automation-medium-non-flammable-gas: var(--primitive-green-200);
-  --automation-medium-steam: var(--primitive-blue-200);
-  --automation-medium-air-ventilation: var(--primitive-neutral-200);
-  --automation-medium-waste: var(--primitive-indigo-200);
-  --automation-medium-hot: var(--primitive-red-200);
-  --automation-medium-cold: var(--primitive-cyan-200);
+  --automation-medium-acid-alkalis-color: var(--primitive-purple-200);
+  --automation-medium-fire-fighting-color: var(--primitive-red-400);
+  --automation-medium-flammable-gas-color: var(--primitive-red-200);
+  --automation-medium-fresh-water-color: var(--primitive-cyan-200);
+  --automation-medium-sea-water-color: var(--primitive-mint-200);
+  --automation-medium-fuel-color: var(--primitive-orange-200);
+  --automation-medium-oil-color: var(--primitive-yellow-200);
+  --automation-medium-masses-color: var(--primitive-brown-200);
+  --automation-medium-non-flammable-gas-color: var(--primitive-green-200);
+  --automation-medium-steam-color: var(--primitive-blue-200);
+  --automation-medium-air-ventilation-color: var(--primitive-neutral-200);
+  --automation-medium-waste-color: var(--primitive-indigo-200);
+  --automation-medium-hot-color: var(--primitive-red-200);
+  --automation-medium-cold-color: var(--primitive-cyan-200);
   --base-cyan-050: var(--primitive-cyan-050);
   --base-cyan-100: var(--primitive-cyan-100);
   --base-cyan-200: var(--primitive-cyan-200);
@@ -11881,12 +11892,6 @@
   --base-indigo-500: var(--primitive-indigo-500);
   --base-indigo-600: var(--primitive-indigo-600);
   --alert-alarm-outline-color: var(--primitive-alarm-500);
-  --eco-enhanced: var(--primitive-mint-500);
-  --eco-eco-400: var(--primitive-mint-400);
-  --eco-eco-300: var(--primitive-mint-300);
-  --eco-eco-200: var(--primitive-mint-200);
-  --eco-disabled: var(--primitive-mint-100);
-  --eco-tinted: var(--primitive-mint-050);
   --alert-running-outline-color: var(--primitive-running-500);
   --base-running-050: var(--primitive-running-050);
   --base-running-100: var(--primitive-running-100);
@@ -12106,7 +12111,7 @@
   );
   --overlay-automation-pipe-tertiary-color: var(--primitive-neutral-300);
   --overlay-navigation-green-primary-color: var(--primitive-mint-200);
-  --overlay-navigation-green-on-primary-color: var(--primitive-mint-500);
+  --overlay-navigation-green-on-primary-color: var(--primitive-mint-600);
   --overlay-navigation-green-secondary-color: var(--primitive-mint-300);
   --overlay-element-active-inverted-color: var(--primitive-neutral-1000);
   --overlay-element-neutral-inverted-color: var(
@@ -12116,19 +12121,19 @@
   --overlay-navigation-yellow-primary-color: var(--primitive-yellow-200);
   --overlay-navigation-yellow-secondary-color: var(--primitive-yellow-300);
   --overlay-navigation-yellow-inactive-color: var(--primitive-yellow-100);
-  --overlay-navigation-yellow-on-primary-color: var(--primitive-yellow-500);
+  --overlay-navigation-yellow-on-primary-color: var(--primitive-yellow-600);
   --overlay-navigation-red-primary-color: var(--primitive-red-200);
   --overlay-navigation-red-secondary-color: var(--primitive-red-300);
   --overlay-navigation-red-inactive-color: var(--primitive-red-100);
-  --overlay-navigation-red-on-primary-color: var(--primitive-red-500);
+  --overlay-navigation-red-on-primary-color: var(--primitive-red-600);
   --container-image-color: var(--primitive-neutral-1000);
   --overlay-container-backdrop-color: var(
     --primitive-neutral-inverted-transparent-550
   );
   --overlay-border-silhouette-color: var(--primitive-neutral-transparent-400);
   --border-image-color: var(--primitive-neutral-1000);
-  --instrument-tick-mark-label-primary-color: var(--primitive-neutral-600);
-  --instrument-tick-mark-label-secondary-color: var(--primitive-neutral-400);
+  --instrument-label-primary-color: var(--primitive-neutral-600);
+  --instrument-label-secondary-color: var(--primitive-neutral-400);
   --integration-border-menu-outline-color: var(
     --primitive-neutral-inverted-000
   );
@@ -12286,9 +12291,6 @@
   --integration-amplified-focused-border-color: rgb(255, 255, 255, 0);
   --integration-amplified-disabled-background-color: rgb(255, 255, 255, 0);
   --integration-amplified-disabled-border-color: rgb(255, 255, 255, 0);
-  --automation-medium-base-blue-primary-color: var(--primitive-blue-100);
-  --automation-medium-base-blue-secondary-color: var(--primitive-blue-300);
-  --automation-medium-base-blue-tertiary-color: var(--primitive-blue-500);
   --integration-on-normal-inactive-color: var(--primitive-neutral-inverted-500);
   --integration-on-flat-inactive-color: var(--primitive-neutral-inverted-500);
   --integration-on-indent-inactive-color: var(--primitive-neutral-inverted-500);
@@ -12485,10 +12487,10 @@
   --base-automation-running-500: var(--primitive-running-500);
   --base-automation-running-600: var(--primitive-running-600);
   --base-automation-running-050-tint: var(--primitive-running-050-tint);
-  --automation-medium-running-background: var(--primitive-running-400);
-  --automation-medium-running-border: var(--primitive-running-500);
-  --automation-medium-enhanced-background: var(--primitive-blue-300);
-  --automation-medium-enhanced-border: var(--primitive-blue-500);
+  --automation-medium-running-background-color: var(--primitive-running-400);
+  --automation-medium-running-border-color: var(--primitive-running-500);
+  --automation-medium-enhanced-background-color: var(--primitive-blue-300);
+  --automation-medium-enhanced-border-color: var(--primitive-blue-500);
   --base-automation-enhanced-050: var(--primitive-blue-050);
   --base-automation-enhanced-100: var(--primitive-blue-100);
   --base-automation-enhanced-200: var(--primitive-blue-200);
@@ -12651,10 +12653,38 @@
   --on-safety-neutral-inverted-color: var(--primitive-running-600);
   --instrument-starboard-primary-color: var(--primitive-mint-600);
   --instrument-port-primary-color: var(--primitive-red-600);
-  --instrument-starboard-frame-primary: var(--primitive-mint-100);
-  --instrument-starboard-frame-tertiary: var(--primitive-mint-300);
+  --instrument-starboard-frame-primary-color: var(--primitive-mint-100);
+  --instrument-starboard-frame-tertiary-color: var(--primitive-mint-300);
   --instrument-port-frame-primary-color: var(--primitive-red-100);
   --instrument-port-frame-tertiary-color: var(--primitive-red-300);
+  --automation-medium-acid-alkalis-border-color: var(--primitive-purple-350);
+  --automation-medium-fire-fighting-border-color: var(--primitive-red-500);
+  --automation-medium-flammable-gas-border-color: var(--primitive-red-350);
+  --automation-medium-fresh-water-border-color: var(--primitive-cyan-350);
+  --automation-medium-sea-water-border-color: var(--primitive-mint-350);
+  --automation-medium-fuel-border-color: var(--primitive-orange-350);
+  --automation-medium-oil-border-color: var(--primitive-yellow-350);
+  --automation-medium-masses-border-color: var(--primitive-brown-350);
+  --automation-medium-non-flammable-gas-border-color: var(
+    --primitive-green-350
+  );
+  --automation-medium-steam-border-color: var(--primitive-blue-350);
+  --automation-medium-air-ventilation-border-color: var(
+    --primitive-neutral-350
+  );
+  --automation-medium-waste-border-color: var(--primitive-indigo-350);
+  --automation-medium-hot-border-color: var(--primitive-red-350);
+  --automation-medium-cold-border-color: var(--primitive-cyan-350);
+  --critical-enabled-background-color: var(--primitive-critical-500);
+  --critical-enabled-border-color: var(--primitive-critical-550);
+  --critical-hover-background-color: var(--primitive-critical-550);
+  --critical-hover-border-color: var(--primitive-critical-600);
+  --critical-pressed-background-color: var(--primitive-critical-600);
+  --critical-pressed-border-color: var(--primitive-critical-650);
+  --critical-focused-background-color: var(--primitive-critical-500);
+  --critical-focused-border-color: var(--primitive-critical-500);
+  --critical-disabled-background-color: var(--primitive-critical-300);
+  --critical-disabled-border-color: var(--primitive-critical-300);
 }
 
 :root[data-obc-theme="dusk"] {
@@ -12732,7 +12762,6 @@
   --primitive-neutral-transparent-1000: rgb(255, 255, 255);
   --primitive-neutral-030: rgb(38, 38, 38);
   --primitive-purple-200: rgb(93, 67, 95);
-  --primitive-alarm-100: rgb(96, 18, 19);
   --primitive-cyan-200: rgb(37, 81, 97);
   --primitive-orange-200: rgb(98, 70, 46);
   --primitive-yellow-200: rgb(82, 76, 39);
@@ -12762,6 +12791,7 @@
   --primitive-running-350: rgb(50, 143, 32);
   --primitive-running-250: rgb(0, 108, 0);
   --primitive-purple-300: rgb(135, 97, 137);
+  --primitive-enhanced-050: rgb(25, 37, 51);
   --primitive-mint-050: rgb(21, 40, 32);
   --primitive-mint-100: rgb(28, 53, 42);
   --primitive-mint-500: rgb(105, 191, 156);
@@ -12823,6 +12853,7 @@
   --primitive-running-150: rgb(19, 72, 17);
   --primitive-caution-100: rgb(61, 47, 1);
   --primitive-warning-100: rgb(80, 36, 0);
+  --primitive-alarm-100: rgb(96, 18, 19);
   --primitive-caution-300: rgb(138, 105, 0);
   --primitive-alarm-200: rgb(156, 0, 9);
   --primitive-primitives-dusk-red-100: rgb(73, 46, 43);
@@ -12846,11 +12877,24 @@
   --primitive-enhanced-400: rgb(106, 142, 189);
   --primitive-enhanced-450: rgb(118, 158, 210);
   --primitive-critical-050-tint: rgb(255, 14, 255, 0.17000000178813934);
+  --primitive-critical-500: rgb(232, 143, 230);
   --primitive-enhanced-500: rgb(132, 178, 235);
   --primitive-alarm-500: rgb(255, 143, 131);
   --primitive-alarm-150: rgb(129, 8, 17);
   --primitive-running-550: rgb(157, 203, 149);
   --primitive-alarm-550: rgb(255, 169, 157);
+  --primitive-purple-350: rgb(154, 110, 156);
+  --primitive-red-350: rgb(172, 107, 111);
+  --primitive-cyan-350: rgb(58, 133, 160);
+  --primitive-mint-350: rgb(68, 137, 109);
+  --primitive-orange-350: rgb(161, 115, 71);
+  --primitive-yellow-350: rgb(134, 126, 64);
+  --primitive-brown-350: rgb(138, 122, 103);
+  --primitive-green-350: rgb(99, 134, 84);
+  --primitive-indigo-350: rgb(121, 119, 175);
+  --primitive-critical-350: rgb(202, 63, 202);
+  --primitive-critical-400: rgb(213, 89, 212);
+  --primitive-critical-250: rgb(165, 4, 166);
   --element-active-color: var(--primitive-neutral-700);
   --element-neutral-color: var(--primitive-neutral-500);
   --element-inactive-color: var(--primitive-neutral-400);
@@ -13053,20 +13097,20 @@
   --base-blue-200: var(--primitive-blue-200);
   --base-blue-400: var(--primitive-blue-400);
   --base-blue-500: var(--primitive-blue-500);
-  --automation-medium-acid-alkalis: var(--primitive-purple-200);
-  --automation-medium-fire-fighting: var(--primitive-alarm-100);
-  --automation-medium-flammable-gas: var(--primitive-red-200);
-  --automation-medium-fresh-water: var(--primitive-cyan-200);
-  --automation-medium-sea-water: var(--primitive-mint-200);
-  --automation-medium-fuel: var(--primitive-orange-200);
-  --automation-medium-oil: var(--primitive-yellow-200);
-  --automation-medium-masses: var(--primitive-brown-200);
-  --automation-medium-non-flammable-gas: var(--primitive-green-200);
-  --automation-medium-steam: var(--primitive-blue-200);
-  --automation-medium-air-ventilation: var(--primitive-neutral-200);
-  --automation-medium-waste: var(--primitive-indigo-200);
-  --automation-medium-hot: var(--primitive-red-200);
-  --automation-medium-cold: var(--primitive-cyan-200);
+  --automation-medium-acid-alkalis-color: var(--primitive-purple-200);
+  --automation-medium-fire-fighting-color: var(--primitive-red-200);
+  --automation-medium-flammable-gas-color: var(--primitive-red-200);
+  --automation-medium-fresh-water-color: var(--primitive-cyan-200);
+  --automation-medium-sea-water-color: var(--primitive-mint-200);
+  --automation-medium-fuel-color: var(--primitive-orange-200);
+  --automation-medium-oil-color: var(--primitive-yellow-200);
+  --automation-medium-masses-color: var(--primitive-brown-200);
+  --automation-medium-non-flammable-gas-color: var(--primitive-green-200);
+  --automation-medium-steam-color: var(--primitive-blue-200);
+  --automation-medium-air-ventilation-color: var(--primitive-neutral-200);
+  --automation-medium-waste-color: var(--primitive-indigo-200);
+  --automation-medium-hot-color: var(--primitive-red-200);
+  --automation-medium-cold-color: var(--primitive-cyan-200);
   --base-cyan-050: var(--primitive-cyan-050);
   --base-cyan-100: var(--primitive-cyan-100);
   --base-cyan-200: var(--primitive-cyan-200);
@@ -13142,7 +13186,7 @@
   --notification-focused-border-color: var(--primitive-blue-500);
   --notification-disabled-background-color: var(--primitive-neutral-100);
   --notification-disabled-border-color: var(--primitive-neutral-100);
-  --on-notification-active-color: var(--primitive-neutral-1000);
+  --on-notification-active-color: var(--primitive-enhanced-050);
   --on-notification-neutral-color: var(--primitive-blue-100);
   --on-notification-disabled-color: var(--primitive-blue-200);
   --shadow-flat-x: 0px;
@@ -13218,12 +13262,6 @@
   --base-indigo-500: var(--primitive-indigo-500);
   --base-indigo-600: var(--primitive-indigo-600);
   --alert-alarm-outline-color: var(--primitive-alarm-300);
-  --eco-enhanced: rgb(255, 255, 255);
-  --eco-eco-400: rgb(255, 255, 255);
-  --eco-eco-300: rgb(255, 255, 255);
-  --eco-eco-200: rgb(255, 255, 255);
-  --eco-disabled: rgb(255, 255, 255);
-  --eco-tinted: rgb(255, 255, 255);
   --alert-running-outline-color: var(--primitive-running-300);
   --base-running-050: var(--primitive-running-050);
   --base-running-100: var(--primitive-running-100);
@@ -13432,8 +13470,8 @@
     --primitive-neutral-inverted-transparent-400
   );
   --border-image-color: var(--primitive-neutral-000);
-  --instrument-tick-mark-label-primary-color: var(--primitive-neutral-600);
-  --instrument-tick-mark-label-secondary-color: var(--primitive-neutral-400);
+  --instrument-label-primary-color: var(--primitive-neutral-600);
+  --instrument-label-secondary-color: var(--primitive-neutral-400);
   --integration-border-menu-outline-color: var(--primitive-neutral-000);
   --integration-normal-focused-border-color: var(
     --primitive-neutral-transparent-000
@@ -13588,9 +13626,6 @@
   --integration-amplified-disabled-border-color: var(
     --primitive-neutral-transparent-000
   );
-  --automation-medium-base-blue-primary-color: var(--primitive-blue-500);
-  --automation-medium-base-blue-secondary-color: var(--primitive-blue-300);
-  --automation-medium-base-blue-tertiary-color: var(--primitive-blue-500);
   --integration-on-normal-inactive-color: var(--primitive-neutral-500);
   --integration-on-flat-inactive-color: var(--primitive-neutral-500);
   --integration-on-indent-inactive-color: var(--primitive-neutral-500);
@@ -13780,10 +13815,10 @@
   --base-automation-running-500: var(--primitive-running-100);
   --base-automation-running-600: var(--primitive-running-050);
   --base-automation-running-050-tint: var(--primitive-running-050-tint);
-  --automation-medium-running-background: var(--primitive-running-400);
-  --automation-medium-running-border: var(--primitive-running-400);
-  --automation-medium-enhanced-background: var(--primitive-blue-400);
-  --automation-medium-enhanced-border: var(--primitive-blue-400);
+  --automation-medium-running-background-color: var(--primitive-running-400);
+  --automation-medium-running-border-color: var(--primitive-running-400);
+  --automation-medium-enhanced-background-color: var(--primitive-blue-400);
+  --automation-medium-enhanced-border-color: var(--primitive-blue-400);
   --base-automation-enhanced-050: var(--primitive-blue-600);
   --base-automation-enhanced-100: var(--primitive-blue-500);
   --base-automation-enhanced-200: var(--primitive-blue-400);
@@ -13822,8 +13857,8 @@
   --on-critical-color: var(--primitive-neutral-1000);
   --alert-critical-tint-color: var(--primitive-critical-050-tint);
   --on-critical-active-color: var(--primitive-neutral-transparent-1000);
-  --on-critical-neutral-color: rgb(255, 255, 255);
-  --on-critical-disabled-color: rgb(255, 255, 255);
+  --on-critical-neutral-color: var(--primitive-critical-500);
+  --on-critical-disabled-color: var(--primitive-critical-300);
   --container-canvas-color: var(--primitive-surface-100);
   --automation-connector-no-flow-background-color: var(--primitive-neutral-100);
   --automation-connector-no-flow-border-color: var(--primitive-neutral-300);
@@ -13928,10 +13963,38 @@
   --on-safety-neutral-inverted-color: var(--primitive-running-100);
   --instrument-starboard-primary-color: var(--primitive-mint-600);
   --instrument-port-primary-color: var(--primitive-red-600);
-  --instrument-starboard-frame-primary: var(--primitive-mint-100);
-  --instrument-starboard-frame-tertiary: var(--primitive-mint-300);
+  --instrument-starboard-frame-primary-color: var(--primitive-mint-100);
+  --instrument-starboard-frame-tertiary-color: var(--primitive-mint-300);
   --instrument-port-frame-primary-color: var(--primitive-red-100);
   --instrument-port-frame-tertiary-color: var(--primitive-red-300);
+  --automation-medium-acid-alkalis-border-color: var(--primitive-purple-350);
+  --automation-medium-fire-fighting-border-color: var(--primitive-red-350);
+  --automation-medium-flammable-gas-border-color: var(--primitive-red-350);
+  --automation-medium-fresh-water-border-color: var(--primitive-cyan-350);
+  --automation-medium-sea-water-border-color: var(--primitive-mint-350);
+  --automation-medium-fuel-border-color: var(--primitive-orange-350);
+  --automation-medium-oil-border-color: var(--primitive-yellow-350);
+  --automation-medium-masses-border-color: var(--primitive-brown-350);
+  --automation-medium-non-flammable-gas-border-color: var(
+    --primitive-green-350
+  );
+  --automation-medium-steam-border-color: var(--primitive-blue-350);
+  --automation-medium-air-ventilation-border-color: var(
+    --primitive-neutral-350
+  );
+  --automation-medium-waste-border-color: var(--primitive-indigo-350);
+  --automation-medium-hot-border-color: var(--primitive-red-350);
+  --automation-medium-cold-border-color: var(--primitive-cyan-350);
+  --critical-enabled-background-color: var(--primitive-critical-300);
+  --critical-enabled-border-color: var(--primitive-critical-350);
+  --critical-hover-background-color: var(--primitive-critical-350);
+  --critical-hover-border-color: var(--primitive-critical-400);
+  --critical-pressed-background-color: var(--primitive-critical-250);
+  --critical-pressed-border-color: var(--primitive-critical-300);
+  --critical-focused-background-color: var(--primitive-critical-300);
+  --critical-focused-border-color: var(--primitive-critical-350);
+  --critical-disabled-background-color: var(--primitive-critical-100);
+  --critical-disabled-border-color: var(--primitive-critical-300);
 }
 
 :root[data-obc-theme="night"] {
@@ -14055,6 +14118,8 @@
   --primitive-running-250: rgb(4, 88, 0);
   --primitive-running-200: rgb(19, 72, 17);
   --primitive-purple-300: rgb(109, 79, 111);
+  --primitive-enhanced-550: rgb(102, 181, 148);
+  --primitive-enhanced-450: rgb(82, 146, 119);
   --primitive-neutral-150: rgb(64, 44, 32);
   --primitive-mint-050: rgb(13, 28, 21);
   --primitive-mint-200: rgb(36, 68, 54);
@@ -14153,12 +14218,29 @@
   --primitive-warning-050-tint: rgb(255, 87, 0, 0.17000000178813934);
   --primitive-caution-050-tint: rgb(255, 170, 8, 0.12999999523162842);
   --primitive-critical-050-tint: rgb(255, 68, 255, 0.1599999964237213);
+  --primitive-critical-600: rgb(235, 154, 233);
+  --primitive-critical-500: rgb(219, 106, 218);
+  --primitive-critical-350: rgb(181, 24, 182);
   --primitive-running-150: rgb(23, 55, 21);
   --primitive-alarm-150: rgb(96, 18, 19);
   --primitive-alarm-650: rgb(255, 179, 169);
   --primitive-alarm-550: rgb(255, 129, 116);
   --primitive-alarm-500: rgb(255, 97, 87);
   --primitive-running-550: rgb(118, 181, 106);
+  --primitive-purple-350: rgb(128, 92, 130);
+  --primitive-red-350: rgb(144, 89, 93);
+  --primitive-dusk-cyan-350: rgb(58, 133, 160);
+  --primitive-dusk-mint-350: rgb(68, 137, 109);
+  --primitive-dusk-orange-350: rgb(161, 115, 71);
+  --primitive-dusk-yellow-350: rgb(134, 126, 64);
+  --primitive-brown-350: rgb(116, 102, 86);
+  --primitive-dusk-green-350: rgb(99, 134, 84);
+  --primitive-dusk-blue-350: rgb(90, 127, 175);
+  --primitive-dusk-neutral-350: rgb(124, 124, 124);
+  --primitive-dusk-indigo-350: rgb(121, 119, 175);
+  --primitive-critical-400: rgb(197, 53, 198);
+  --primitive-critical-250: rgb(134, 12, 135);
+  --primitive-critical-050: rgb(43, 11, 43);
   --element-active-color: var(--primitive-neutral-600);
   --element-neutral-color: var(--primitive-neutral-500);
   --element-inactive-color: var(--primitive-neutral-400);
@@ -14367,20 +14449,20 @@
   --base-blue-200: var(--primitive-blue-200);
   --base-blue-400: var(--primitive-blue-400);
   --base-blue-500: var(--primitive-blue-500);
-  --automation-medium-acid-alkalis: var(--primitive-purple-200);
-  --automation-medium-fire-fighting: var(--primitive-red-200);
-  --automation-medium-flammable-gas: var(--primitive-red-200);
-  --automation-medium-fresh-water: var(--primitive-dusk-cyan-200);
-  --automation-medium-sea-water: var(--primitive-dusk-mint-200);
-  --automation-medium-fuel: var(--primitive-dusk-orange-200);
-  --automation-medium-oil: var(--primitive-dusk-yellow-200);
-  --automation-medium-masses: var(--primitive-brown-200);
-  --automation-medium-non-flammable-gas: var(--primitive-dusk-green-200);
-  --automation-medium-steam: var(--primitive-dusk-blue-200);
-  --automation-medium-air-ventilation: var(--primitive-dusk-neutral-200);
-  --automation-medium-waste: var(--primitive-dusk-indigo-200);
-  --automation-medium-hot: var(--primitive-red-200);
-  --automation-medium-cold: var(--primitive-dusk-cyan-200);
+  --automation-medium-acid-alkalis-color: var(--primitive-purple-200);
+  --automation-medium-fire-fighting-color: var(--primitive-red-200);
+  --automation-medium-flammable-gas-color: var(--primitive-red-200);
+  --automation-medium-fresh-water-color: var(--primitive-dusk-cyan-200);
+  --automation-medium-sea-water-color: var(--primitive-dusk-mint-200);
+  --automation-medium-fuel-color: var(--primitive-dusk-orange-200);
+  --automation-medium-oil-color: var(--primitive-dusk-yellow-200);
+  --automation-medium-masses-color: var(--primitive-brown-200);
+  --automation-medium-non-flammable-gas-color: var(--primitive-dusk-green-200);
+  --automation-medium-steam-color: var(--primitive-dusk-blue-200);
+  --automation-medium-air-ventilation-color: var(--primitive-dusk-neutral-200);
+  --automation-medium-waste-color: var(--primitive-dusk-indigo-200);
+  --automation-medium-hot-color: var(--primitive-red-200);
+  --automation-medium-cold-color: var(--primitive-dusk-cyan-200);
   --base-cyan-050: var(--primitive-cyan-050);
   --base-cyan-100: var(--primitive-cyan-100);
   --base-cyan-200: var(--primitive-cyan-200);
@@ -14448,19 +14530,19 @@
   --alert-caution-outline-color: var(--primitive-caution-300);
   --alert-warning-outline-color: var(--primitive-warning-400);
   --instrument-regular-secondary-dif-color: var(--primitive-neutral-300);
-  --notification-enabled-background-color: var(--primitive-enhanced-300);
-  --notification-enabled-border-color: var(--primitive-enhanced-100);
-  --notification-hover-background-color: var(--primitive-enhanced-300);
-  --notification-hover-border-color: rgb(0, 0, 0, 0.10000000149011612);
-  --notification-pressed-background-color: rgb(0, 56, 23);
-  --notification-pressed-border-color: rgb(0, 0, 0, 0.20000000298023224);
-  --notification-focused-background-color: rgb(0, 77, 32);
-  --notification-focused-border-color: rgb(0, 51, 21, 0.5);
-  --notification-disabled-background-color: rgb(0, 76, 32);
-  --notification-disabled-border-color: rgb(0, 0, 0, 0);
-  --on-notification-active-color: rgb(0, 0, 0);
-  --on-notification-neutral-color: rgb(0, 0, 0, 0.6000000238418579);
-  --on-notification-disabled-color: rgb(0, 0, 0, 0.20000000298023224);
+  --notification-enabled-background-color: var(--primitive-enhanced-500);
+  --notification-enabled-border-color: var(--primitive-enhanced-550);
+  --notification-hover-background-color: var(--primitive-enhanced-450);
+  --notification-hover-border-color: var(--primitive-enhanced-550);
+  --notification-pressed-background-color: var(--primitive-enhanced-400);
+  --notification-pressed-border-color: var(--primitive-enhanced-500);
+  --notification-focused-background-color: var(--primitive-enhanced-500);
+  --notification-focused-border-color: var(--primitive-enhanced-550);
+  --notification-disabled-background-color: var(--primitive-enhanced-100);
+  --notification-disabled-border-color: var(--primitive-enhanced-100);
+  --on-notification-active-color: var(--primitive-enhanced-050);
+  --on-notification-neutral-color: var(--primitive-enhanced-100);
+  --on-notification-disabled-color: var(--primitive-enhanced-300);
   --shadow-flat-x: 0px;
   --shadow-flat-y: 0px;
   --shadow-flat-blur: 0px;
@@ -14534,12 +14616,6 @@
   --base-indigo-500: var(--primitive-indigo-500);
   --base-indigo-600: var(--primitive-indigo-600);
   --alert-alarm-outline-color: var(--primitive-alarm-300);
-  --eco-enhanced: rgb(255, 255, 255);
-  --eco-eco-400: rgb(255, 255, 255);
-  --eco-eco-300: rgb(255, 255, 255);
-  --eco-eco-200: rgb(255, 255, 255);
-  --eco-disabled: rgb(255, 255, 255);
-  --eco-tinted: rgb(255, 255, 255);
   --alert-running-outline-color: var(--primitive-running-300);
   --base-running-050: var(--primitive-running-050);
   --base-running-100: var(--primitive-running-100);
@@ -14730,8 +14806,8 @@
   --overlay-container-backdrop-color: rgb(0, 0, 0, 0.75);
   --overlay-border-silhouette-color: var(--primitive-neutral-inverted-600);
   --border-image-color: var(--primitive-neutral-inverted-600);
-  --instrument-tick-mark-label-primary-color: var(--primitive-neutral-600);
-  --instrument-tick-mark-label-secondary-color: var(--primitive-neutral-400);
+  --instrument-label-primary-color: var(--primitive-neutral-600);
+  --instrument-label-secondary-color: var(--primitive-neutral-400);
   --integration-border-menu-outline-color: var(
     --primitive-neutral-inverted-050
   );
@@ -14896,9 +14972,6 @@
   --integration-amplified-disabled-border-color: var(
     --primitive-neutral-transparent-000
   );
-  --automation-medium-base-blue-primary-color: var(--primitive-blue-300);
-  --automation-medium-base-blue-secondary-color: var(--primitive-blue-200);
-  --automation-medium-base-blue-tertiary-color: var(--primitive-blue-400);
   --integration-on-normal-inactive-color: var(--primitive-neutral-500);
   --integration-on-flat-inactive-color: var(--primitive-neutral-500);
   --integration-on-indent-inactive-color: rgb(255, 255, 255);
@@ -15096,10 +15169,10 @@
   --base-automation-running-500: var(--primitive-running-100);
   --base-automation-running-600: var(--primitive-running-050);
   --base-automation-running-050-tint: var(--primitive-running-050-tint);
-  --automation-medium-running-background: var(--primitive-running-400);
-  --automation-medium-running-border: var(--primitive-running-200);
-  --automation-medium-enhanced-background: var(--primitive-blue-400);
-  --automation-medium-enhanced-border: var(--primitive-blue-200);
+  --automation-medium-running-background-color: var(--primitive-running-400);
+  --automation-medium-running-border-color: var(--primitive-running-200);
+  --automation-medium-enhanced-background-color: var(--primitive-blue-400);
+  --automation-medium-enhanced-border-color: var(--primitive-blue-200);
   --base-automation-enhanced-050: var(--primitive-blue-600);
   --base-automation-enhanced-100: var(--primitive-blue-500);
   --base-automation-enhanced-200: var(--primitive-blue-400);
@@ -15137,9 +15210,9 @@
   --alert-critical-outline-color: var(--primitive-critical-300);
   --on-critical-color: var(--primitive-neutral-inverted-transparent-1000);
   --alert-critical-tint-color: var(--primitive-critical-050-tint);
-  --on-critical-active-color: rgb(0, 0, 0);
-  --on-critical-neutral-color: rgb(255, 255, 255);
-  --on-critical-disabled-color: rgb(255, 255, 255);
+  --on-critical-active-color: var(--primitive-critical-600);
+  --on-critical-neutral-color: var(--primitive-critical-500);
+  --on-critical-disabled-color: var(--primitive-critical-350);
   --container-canvas-color: var(--primitive-surface-100);
   --automation-connector-no-flow-background-color: var(--primitive-neutral-100);
   --automation-connector-no-flow-border-color: var(--primitive-neutral-300);
@@ -15244,10 +15317,38 @@
   --on-safety-neutral-inverted-color: var(--primitive-running-100);
   --instrument-starboard-primary-color: var(--primitive-mint-500);
   --instrument-port-primary-color: var(--primitive-red-500);
-  --instrument-starboard-frame-primary: var(--primitive-mint-100);
-  --instrument-starboard-frame-tertiary: var(--primitive-mint-300);
+  --instrument-starboard-frame-primary-color: var(--primitive-mint-100);
+  --instrument-starboard-frame-tertiary-color: var(--primitive-mint-300);
   --instrument-port-frame-primary-color: var(--primitive-red-100);
   --instrument-port-frame-tertiary-color: var(--primitive-red-200);
+  --automation-medium-acid-alkalis-border-color: var(--primitive-purple-350);
+  --automation-medium-fire-fighting-border-color: var(--primitive-red-350);
+  --automation-medium-flammable-gas-border-color: var(--primitive-red-350);
+  --automation-medium-fresh-water-border-color: var(--primitive-dusk-cyan-350);
+  --automation-medium-sea-water-border-color: var(--primitive-dusk-mint-350);
+  --automation-medium-fuel-border-color: var(--primitive-dusk-orange-350);
+  --automation-medium-oil-border-color: var(--primitive-dusk-yellow-350);
+  --automation-medium-masses-border-color: var(--primitive-brown-350);
+  --automation-medium-non-flammable-gas-border-color: var(
+    --primitive-dusk-green-350
+  );
+  --automation-medium-steam-border-color: var(--primitive-dusk-blue-350);
+  --automation-medium-air-ventilation-border-color: var(
+    --primitive-dusk-neutral-350
+  );
+  --automation-medium-waste-border-color: var(--primitive-dusk-indigo-350);
+  --automation-medium-hot-border-color: var(--primitive-red-350);
+  --automation-medium-cold-border-color: var(--primitive-dusk-cyan-350);
+  --critical-enabled-background-color: var(--primitive-critical-300);
+  --critical-enabled-border-color: var(--primitive-critical-350);
+  --critical-hover-background-color: var(--primitive-critical-350);
+  --critical-hover-border-color: var(--primitive-critical-400);
+  --critical-pressed-background-color: var(--primitive-critical-250);
+  --critical-pressed-border-color: var(--primitive-critical-300);
+  --critical-focused-background-color: var(--primitive-critical-300);
+  --critical-focused-border-color: var(--primitive-critical-350);
+  --critical-disabled-background-color: var(--primitive-critical-050);
+  --critical-disabled-border-color: var(--primitive-critical-300);
 }
 
 :root[data-obc-theme="bright"] {
@@ -15280,13 +15381,13 @@
   --primitive-neutral-inverted-200: rgb(110, 110, 110);
   --primitive-running-300: rgb(20, 126, 0);
   --primitive-neutral-000: rgb(255, 255, 255);
-  --primitive-orange-500: rgb(85, 40, 0);
-  --primitive-teal-500: rgb(0, 59, 59);
-  --primitive-indigo-500: rgb(52, 45, 97);
+  --primitive-blue-400: rgb(32, 80, 139);
+  --primitive-orange-400: rgb(123, 64, 0);
+  --primitive-teal-400: rgb(0, 89, 89);
+  --primitive-indigo-400: rgb(79, 70, 138);
   --primitive-neutral-050: rgb(211, 211, 211);
   --primitive-blue-600: rgb(7, 35, 70);
   --primitive-blue-700: rgb(2, 18, 40);
-  --primitive-blue-400: rgb(32, 80, 139);
   --primitive-blue-050: rgb(192, 214, 242);
   --primitive-blue-200: rgb(89, 138, 203);
   --primitive-blue-300: rgb(57, 109, 176);
@@ -15304,10 +15405,8 @@
   --primitive-caution-100: rgb(231, 179, 0);
   --primitive-caution-200: rgb(172, 130, 0);
   --primitive-caution-500: rgb(69, 49, 0);
-  --primitive-orange-400: rgb(123, 64, 0);
   --primitive-orange-100: rgb(222, 178, 141);
   --primitive-neutral-400: rgb(79, 79, 80);
-  --primitive-teal-400: rgb(0, 89, 89);
   --primitive-neutral-transparent-200: rgb(0, 0, 0, 0.45098039507865906);
   --primitive-neutral-transparent-150: rgb(0, 0, 0, 0.3607843220233917);
   --primitive-neutral-transparent-300: rgb(0, 0, 0, 0.5607843399047852);
@@ -15335,11 +15434,13 @@
   --primitive-red-600: rgb(66, 19, 26);
   --primitive-orange-050: rgb(235, 206, 183);
   --primitive-orange-300: rgb(159, 92, 14);
+  --primitive-orange-500: rgb(85, 40, 0);
   --primitive-orange-600: rgb(60, 26, 0);
   --primitive-teal-050: rgb(186, 218, 217);
   --primitive-teal-100: rgb(146, 196, 195);
   --primitive-teal-200: rgb(62, 149, 148);
   --primitive-teal-300: rgb(0, 121, 120);
+  --primitive-teal-500: rgb(0, 59, 59);
   --primitive-teal-600: rgb(0, 40, 40);
   --primitive-running-400: rgb(0, 93, 0);
   --primitive-running-600: rgb(0, 42, 0);
@@ -15365,7 +15466,7 @@
   --primitive-indigo-050: rgb(209, 208, 242);
   --primitive-indigo-100: rgb(184, 182, 233);
   --primitive-indigo-300: rgb(108, 98, 177);
-  --primitive-indigo-400: rgb(79, 70, 138);
+  --primitive-indigo-500: rgb(52, 45, 97);
   --primitive-indigo-600: rgb(35, 29, 69);
   --primitive-running-050: rgb(187, 222, 180);
   --primitive-running-100: rgb(144, 201, 135);
@@ -15434,11 +15535,24 @@
   --primitive-critical-300: rgb(186, 32, 187);
   --primitive-critical-400: rgb(142, 7, 143);
   --primitive-critical-050-tint: rgb(219, 0, 210, 0.21176470816135406);
+  --primitive-neutral-inverted-1000: rgb(255, 255, 255);
+  --primitive-critical-050: rgb(245, 196, 243);
+  --primitive-critical-450: rgb(114, 21, 115);
   --primitive-enhanced-500: rgb(15, 52, 97);
   --primitive-running-700: rgb(0, 22, 0);
   --primitive-alarm-700: rgb(46, 0, 0);
   --primitive-alarm-050: rgb(255, 199, 191);
   --primitive-running-150: rgb(101, 177, 88);
+  --primitive-cyan-350: rgb(0, 101, 131);
+  --primitive-orange-350: rgb(141, 77, 0);
+  --primitive-yellow-350: rgb(113, 91, 0);
+  --primitive-brown-350: rgb(107, 91, 69);
+  --primitive-green-250: rgb(85, 132, 56);
+  --primitive-blue-350: rgb(43, 94, 158);
+  --primitive-neutral-350: rgb(93, 93, 94);
+  --primitive-critical-350: rgb(166, 5, 168);
+  --primitive-critical-550: rgb(72, 22, 72);
+  --primitive-critical-100: rgb(237, 160, 234);
   --element-active-color: var(--primitive-neutral-1000);
   --element-neutral-color: var(--primitive-neutral-600);
   --element-inactive-color: var(--primitive-neutral-500);
@@ -15476,10 +15590,10 @@
   --element-disabled-inverted-color: var(--primitive-neutral-inverted-200);
   --alert-running-color: var(--primitive-running-300);
   --normal-enabled-background-color: var(--primitive-neutral-000);
-  --data-categorical-qualitative-01: var(--primitive-blue-500);
-  --data-categorical-qualitative-02: var(--primitive-orange-500);
-  --data-categorical-qualitative-03: var(--primitive-teal-500);
-  --data-categorical-qualitative-04: var(--primitive-indigo-500);
+  --data-categorical-qualitative-01: var(--primitive-blue-400);
+  --data-categorical-qualitative-02: var(--primitive-orange-400);
+  --data-categorical-qualitative-03: var(--primitive-teal-400);
+  --data-categorical-qualitative-04: var(--primitive-indigo-400);
   --normal-enabled-border-color: var(--primitive-neutral-300);
   --normal-hover-background-color: var(--primitive-neutral-050);
   --normal-hover-border-color: var(--primitive-neutral-300);
@@ -15639,20 +15753,20 @@
   --base-blue-200: var(--primitive-blue-200);
   --base-blue-400: var(--primitive-blue-400);
   --base-blue-500: var(--primitive-blue-500);
-  --automation-medium-acid-alkalis: var(--primitive-purple-200);
-  --automation-medium-fire-fighting: var(--primitive-red-200);
-  --automation-medium-flammable-gas: var(--primitive-red-200);
-  --automation-medium-fresh-water: var(--primitive-cyan-200);
-  --automation-medium-sea-water: var(--primitive-mint-200);
-  --automation-medium-fuel: var(--primitive-orange-200);
-  --automation-medium-oil: var(--primitive-yellow-200);
-  --automation-medium-masses: var(--primitive-brown-200);
-  --automation-medium-non-flammable-gas: var(--primitive-green-200);
-  --automation-medium-steam: var(--primitive-blue-200);
-  --automation-medium-air-ventilation: var(--primitive-neutral-200);
-  --automation-medium-waste: var(--primitive-indigo-200);
-  --automation-medium-hot: var(--primitive-red-200);
-  --automation-medium-cold: var(--primitive-cyan-200);
+  --automation-medium-acid-alkalis-color: var(--primitive-purple-200);
+  --automation-medium-fire-fighting-color: var(--primitive-red-200);
+  --automation-medium-flammable-gas-color: var(--primitive-red-200);
+  --automation-medium-fresh-water-color: var(--primitive-cyan-200);
+  --automation-medium-sea-water-color: var(--primitive-mint-200);
+  --automation-medium-fuel-color: var(--primitive-orange-200);
+  --automation-medium-oil-color: var(--primitive-yellow-200);
+  --automation-medium-masses-color: var(--primitive-brown-200);
+  --automation-medium-non-flammable-gas-color: var(--primitive-green-200);
+  --automation-medium-steam-color: var(--primitive-blue-200);
+  --automation-medium-air-ventilation-color: var(--primitive-neutral-200);
+  --automation-medium-waste-color: var(--primitive-indigo-200);
+  --automation-medium-hot-color: var(--primitive-red-200);
+  --automation-medium-cold-color: var(--primitive-cyan-200);
   --base-cyan-050: var(--primitive-cyan-050);
   --base-cyan-100: var(--primitive-cyan-100);
   --base-cyan-200: var(--primitive-cyan-200);
@@ -15720,9 +15834,9 @@
   --instrument-regular-secondary-dif-color: var(--primitive-neutral-300);
   --notification-enabled-background-color: var(--primitive-blue-600);
   --notification-enabled-border-color: var(--primitive-blue-600);
-  --notification-hover-background-color: rgb(38, 69, 115);
-  --notification-hover-border-color: rgb(36, 69, 117);
-  --notification-pressed-background-color: var(--primitive-blue-600);
+  --notification-hover-background-color: var(--primitive-blue-700);
+  --notification-hover-border-color: var(--primitive-blue-600);
+  --notification-pressed-background-color: var(--primitive-blue-500);
   --notification-pressed-border-color: var(--primitive-blue-600);
   --notification-focused-background-color: var(--primitive-blue-600);
   --notification-focused-border-color: var(--primitive-blue-600);
@@ -15804,12 +15918,6 @@
   --base-indigo-500: var(--primitive-indigo-500);
   --base-indigo-600: var(--primitive-indigo-600);
   --alert-alarm-outline-color: var(--primitive-alarm-400);
-  --eco-enhanced: rgb(255, 255, 255);
-  --eco-eco-400: rgb(255, 255, 255);
-  --eco-eco-300: rgb(255, 255, 255);
-  --eco-eco-200: rgb(255, 255, 255);
-  --eco-disabled: rgb(255, 255, 255);
-  --eco-tinted: rgb(255, 255, 255);
   --alert-running-outline-color: var(--primitive-running-400);
   --base-running-050: var(--primitive-running-050);
   --base-running-100: var(--primitive-running-100);
@@ -15877,11 +15985,11 @@
   --data-scales-monochrome-060: var(--primitive-blue-500);
   --data-scales-monochrome-080: var(--primitive-blue-600);
   --data-scales-monochrome-100: var(--primitive-blue-700);
-  --data-categorical-qualitative-05: var(--primitive-red-500);
-  --data-categorical-qualitative-06: var(--primitive-cyan-500);
-  --data-categorical-qualitative-07: var(--primitive-yellow-500);
-  --data-categorical-qualitative-08: var(--primitive-purple-500);
-  --data-categorical-qualitative-09: var(--primitive-mint-500);
+  --data-categorical-qualitative-05: var(--primitive-red-400);
+  --data-categorical-qualitative-06: var(--primitive-cyan-400);
+  --data-categorical-qualitative-07: var(--primitive-yellow-400);
+  --data-categorical-qualitative-08: var(--primitive-purple-400);
+  --data-categorical-qualitative-09: var(--primitive-mint-400);
   --data-categorical-operational-01: var(--primitive-blue-400);
   --data-categorical-operational-02: var(--primitive-orange-400);
   --data-categorical-operational-03: var(--primitive-teal-400);
@@ -16023,8 +16131,8 @@
   --overlay-container-backdrop-color: rgb(224, 224, 224, 0.800000011920929);
   --overlay-border-silhouette-color: rgb(0, 0, 0, 0.6000000238418579);
   --border-image-color: var(--primitive-surface-000);
-  --instrument-tick-mark-label-primary-color: var(--primitive-neutral-300);
-  --instrument-tick-mark-label-secondary-color: var(--primitive-neutral-300);
+  --instrument-label-primary-color: var(--primitive-neutral-300);
+  --instrument-label-secondary-color: var(--primitive-neutral-300);
   --integration-border-menu-outline-color: var(--primitive-neutral-1000);
   --integration-normal-focused-border-color: var(
     --primitive-neutral-inverted-transparent-000
@@ -16171,9 +16279,6 @@
   --integration-amplified-focused-border-color: rgb(255, 255, 255, 0);
   --integration-amplified-disabled-background-color: rgb(255, 255, 255, 0);
   --integration-amplified-disabled-border-color: rgb(255, 255, 255, 0);
-  --automation-medium-base-blue-primary-color: var(--primitive-blue-500);
-  --automation-medium-base-blue-secondary-color: var(--primitive-blue-400);
-  --automation-medium-base-blue-tertiary-color: var(--primitive-blue-500);
   --integration-on-normal-inactive-color: var(--primitive-neutral-inverted-500);
   --integration-on-flat-inactive-color: var(--primitive-neutral-inverted-500);
   --integration-on-indent-inactive-color: rgb(255, 255, 255);
@@ -16361,10 +16466,10 @@
   --base-automation-running-500: var(--primitive-running-500);
   --base-automation-running-600: var(--primitive-running-600);
   --base-automation-running-050-tint: var(--primitive-running-050-tint);
-  --automation-medium-running-background: var(--primitive-running-400);
-  --automation-medium-running-border: var(--primitive-running-600);
-  --automation-medium-enhanced-background: var(--primitive-blue-400);
-  --automation-medium-enhanced-border: var(--primitive-blue-600);
+  --automation-medium-running-background-color: var(--primitive-running-400);
+  --automation-medium-running-border-color: var(--primitive-running-600);
+  --automation-medium-enhanced-background-color: var(--primitive-blue-400);
+  --automation-medium-enhanced-border-color: var(--primitive-blue-600);
   --base-automation-enhanced-050: var(--primitive-blue-050);
   --base-automation-enhanced-100: var(--primitive-blue-100);
   --base-automation-enhanced-200: var(--primitive-blue-200);
@@ -16402,9 +16507,9 @@
   --alert-critical-outline-color: var(--primitive-critical-400);
   --on-critical-color: var(--primitive-neutral-inverted-700);
   --alert-critical-tint-color: var(--primitive-critical-050-tint);
-  --on-critical-active-color: var(--primitive-neutral-inverted-700);
-  --on-critical-neutral-color: rgb(255, 255, 255);
-  --on-critical-disabled-color: rgb(255, 255, 255);
+  --on-critical-active-color: var(--primitive-neutral-inverted-1000);
+  --on-critical-neutral-color: var(--primitive-critical-050);
+  --on-critical-disabled-color: var(--primitive-critical-450);
   --container-canvas-color: var(--primitive-surface-100);
   --automation-connector-no-flow-background-color: var(--primitive-neutral-050);
   --automation-connector-no-flow-border-color: var(--primitive-neutral-400);
@@ -16513,10 +16618,38 @@
   --on-safety-neutral-inverted-color: var(--primitive-running-600);
   --instrument-starboard-primary-color: var(--primitive-mint-600);
   --instrument-port-primary-color: var(--primitive-red-600);
-  --instrument-starboard-frame-primary: var(--primitive-mint-100);
-  --instrument-starboard-frame-tertiary: var(--primitive-mint-300);
+  --instrument-starboard-frame-primary-color: var(--primitive-mint-100);
+  --instrument-starboard-frame-tertiary-color: var(--primitive-mint-300);
   --instrument-port-frame-primary-color: var(--primitive-red-100);
   --instrument-port-frame-tertiary-color: var(--primitive-red-300);
+  --automation-medium-acid-alkalis-border-color: var(--primitive-purple-350);
+  --automation-medium-fire-fighting-border-color: var(--primitive-red-350);
+  --automation-medium-flammable-gas-border-color: var(--primitive-red-350);
+  --automation-medium-fresh-water-border-color: var(--primitive-cyan-350);
+  --automation-medium-sea-water-border-color: var(--primitive-mint-350);
+  --automation-medium-fuel-border-color: var(--primitive-orange-350);
+  --automation-medium-oil-border-color: var(--primitive-yellow-350);
+  --automation-medium-masses-border-color: var(--primitive-brown-350);
+  --automation-medium-non-flammable-gas-border-color: var(
+    --primitive-green-250
+  );
+  --automation-medium-steam-border-color: var(--primitive-blue-350);
+  --automation-medium-air-ventilation-border-color: var(
+    --primitive-neutral-350
+  );
+  --automation-medium-waste-border-color: var(--primitive-indigo-350);
+  --automation-medium-hot-border-color: var(--primitive-red-350);
+  --automation-medium-cold-border-color: var(--primitive-cyan-350);
+  --critical-enabled-background-color: var(--primitive-critical-300);
+  --critical-enabled-border-color: var(--primitive-critical-350);
+  --critical-hover-background-color: var(--primitive-critical-400);
+  --critical-hover-border-color: var(--primitive-critical-450);
+  --critical-pressed-background-color: var(--primitive-critical-500);
+  --critical-pressed-border-color: var(--primitive-critical-550);
+  --critical-focused-background-color: var(--primitive-critical-300);
+  --critical-focused-border-color: var(--primitive-critical-350);
+  --critical-disabled-background-color: var(--primitive-critical-100);
+  --critical-disabled-border-color: var(--primitive-critical-300);
 }
 
 :root,
@@ -16544,7 +16677,7 @@
   --base-categorical-500: var(--categorical-shade-500);
   --base-categorical-600: var(--categorical-shade-600);
   --base-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-background: var(--categorical-shade-200);
+  --automation-medium-generic-background-color: var(--categorical-shade-200);
   --base-automation-categorical-050: var(--categorical-shade-050);
   --base-automation-categorical-100: var(--categorical-shade-100);
   --base-automation-categorical-200: var(--categorical-shade-200);
@@ -16553,7 +16686,7 @@
   --base-automation-categorical-500: var(--categorical-shade-500);
   --base-automation-categorical-600: var(--categorical-shade-600);
   --base-automation-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-border: var(--categorical-shade-600);
+  --automation-medium-generic-border-color: var(--categorical-shade-600);
   --automation-connector-medium-background-color: var(--categorical-shade-200);
   --automation-connector-medium-border-color: var(--categorical-shade-600);
   --automation-connector-medium-generic-tint-background-color: var(
@@ -16585,14 +16718,14 @@
 :root[data-obc-theme="dusk"],
 :root[data-obc-theme="dusk"] .obc-categorical-color-neutral,
 :root[data-obc-theme="dusk"].obc-categorical-color-neutral {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-400);
+  --automation-medium-generic-border-color: var(--categorical-shade-400);
   --automation-connector-medium-generic-tint-border-color: var(
     --categorical-shade-400
   );
@@ -16604,14 +16737,14 @@
 :root[data-obc-theme="night"],
 :root[data-obc-theme="night"] .obc-categorical-color-neutral,
 :root[data-obc-theme="night"].obc-categorical-color-neutral {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-050);
+  --automation-medium-generic-border-color: var(--categorical-shade-050);
   --automation-connector-medium-generic-tint-background-color: var(
     --categorical-shade-100
   );
@@ -16689,7 +16822,7 @@
   --base-categorical-500: var(--categorical-shade-500);
   --base-categorical-600: var(--categorical-shade-600);
   --base-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-background: var(--categorical-shade-200);
+  --automation-medium-generic-background-color: var(--categorical-shade-200);
   --base-automation-categorical-050: var(--categorical-shade-050);
   --base-automation-categorical-100: var(--categorical-shade-100);
   --base-automation-categorical-200: var(--categorical-shade-200);
@@ -16698,7 +16831,7 @@
   --base-automation-categorical-500: var(--categorical-shade-500);
   --base-automation-categorical-600: var(--categorical-shade-600);
   --base-automation-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-border: var(--categorical-shade-600);
+  --automation-medium-generic-border-color: var(--categorical-shade-600);
   --automation-connector-medium-background-color: var(--categorical-shade-200);
   --automation-connector-medium-border-color: var(--categorical-shade-600);
   --automation-connector-medium-generic-tint-background-color: var(
@@ -16729,14 +16862,14 @@
 
 :root[data-obc-theme="dusk"] .obc-categorical-color-blue,
 :root[data-obc-theme="dusk"].obc-categorical-color-blue {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-400);
+  --automation-medium-generic-border-color: var(--categorical-shade-400);
   --automation-connector-medium-generic-tint-border-color: var(
     --categorical-shade-400
   );
@@ -16747,14 +16880,14 @@
 
 :root[data-obc-theme="night"] .obc-categorical-color-blue,
 :root[data-obc-theme="night"].obc-categorical-color-blue {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-050);
+  --automation-medium-generic-border-color: var(--categorical-shade-050);
   --automation-connector-medium-generic-tint-background-color: var(
     --categorical-shade-100
   );
@@ -16831,7 +16964,7 @@
   --base-categorical-500: var(--categorical-shade-500);
   --base-categorical-600: var(--categorical-shade-600);
   --base-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-background: var(--categorical-shade-200);
+  --automation-medium-generic-background-color: var(--categorical-shade-200);
   --base-automation-categorical-050: var(--categorical-shade-050);
   --base-automation-categorical-100: var(--categorical-shade-100);
   --base-automation-categorical-200: var(--categorical-shade-200);
@@ -16840,7 +16973,7 @@
   --base-automation-categorical-500: var(--categorical-shade-500);
   --base-automation-categorical-600: var(--categorical-shade-600);
   --base-automation-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-border: var(--categorical-shade-600);
+  --automation-medium-generic-border-color: var(--categorical-shade-600);
   --automation-connector-medium-background-color: var(--categorical-shade-200);
   --automation-connector-medium-border-color: var(--categorical-shade-600);
   --automation-connector-medium-generic-tint-background-color: var(
@@ -16871,14 +17004,14 @@
 
 :root[data-obc-theme="dusk"] .obc-categorical-color-cyan,
 :root[data-obc-theme="dusk"].obc-categorical-color-cyan {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-400);
+  --automation-medium-generic-border-color: var(--categorical-shade-400);
   --automation-connector-medium-generic-tint-border-color: var(
     --categorical-shade-400
   );
@@ -16889,14 +17022,14 @@
 
 :root[data-obc-theme="night"] .obc-categorical-color-cyan,
 :root[data-obc-theme="night"].obc-categorical-color-cyan {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-050);
+  --automation-medium-generic-border-color: var(--categorical-shade-050);
   --automation-connector-medium-generic-tint-background-color: var(
     --categorical-shade-100
   );
@@ -16973,7 +17106,7 @@
   --base-categorical-500: var(--categorical-shade-500);
   --base-categorical-600: var(--categorical-shade-600);
   --base-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-background: var(--categorical-shade-200);
+  --automation-medium-generic-background-color: var(--categorical-shade-200);
   --base-automation-categorical-050: var(--categorical-shade-050);
   --base-automation-categorical-100: var(--categorical-shade-100);
   --base-automation-categorical-200: var(--categorical-shade-200);
@@ -16982,7 +17115,7 @@
   --base-automation-categorical-500: var(--categorical-shade-500);
   --base-automation-categorical-600: var(--categorical-shade-600);
   --base-automation-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-border: var(--categorical-shade-600);
+  --automation-medium-generic-border-color: var(--categorical-shade-600);
   --automation-connector-medium-background-color: var(--categorical-shade-200);
   --automation-connector-medium-border-color: var(--categorical-shade-600);
   --automation-connector-medium-generic-tint-background-color: var(
@@ -17013,14 +17146,14 @@
 
 :root[data-obc-theme="dusk"] .obc-categorical-color-teal,
 :root[data-obc-theme="dusk"].obc-categorical-color-teal {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-400);
+  --automation-medium-generic-border-color: var(--categorical-shade-400);
   --automation-connector-medium-generic-tint-border-color: var(
     --categorical-shade-400
   );
@@ -17031,14 +17164,14 @@
 
 :root[data-obc-theme="night"] .obc-categorical-color-teal,
 :root[data-obc-theme="night"].obc-categorical-color-teal {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-050);
+  --automation-medium-generic-border-color: var(--categorical-shade-050);
   --automation-connector-medium-generic-tint-background-color: var(
     --categorical-shade-100
   );
@@ -17115,7 +17248,7 @@
   --base-categorical-500: var(--categorical-shade-500);
   --base-categorical-600: var(--categorical-shade-600);
   --base-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-background: var(--categorical-shade-200);
+  --automation-medium-generic-background-color: var(--categorical-shade-200);
   --base-automation-categorical-050: var(--categorical-shade-050);
   --base-automation-categorical-100: var(--categorical-shade-100);
   --base-automation-categorical-200: var(--categorical-shade-200);
@@ -17124,7 +17257,7 @@
   --base-automation-categorical-500: var(--categorical-shade-500);
   --base-automation-categorical-600: var(--categorical-shade-600);
   --base-automation-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-border: var(--categorical-shade-600);
+  --automation-medium-generic-border-color: var(--categorical-shade-600);
   --automation-connector-medium-background-color: var(--categorical-shade-200);
   --automation-connector-medium-border-color: var(--categorical-shade-600);
   --automation-connector-medium-generic-tint-background-color: var(
@@ -17155,14 +17288,14 @@
 
 :root[data-obc-theme="dusk"] .obc-categorical-color-green,
 :root[data-obc-theme="dusk"].obc-categorical-color-green {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-400);
+  --automation-medium-generic-border-color: var(--categorical-shade-400);
   --automation-connector-medium-generic-tint-border-color: var(
     --categorical-shade-400
   );
@@ -17173,14 +17306,14 @@
 
 :root[data-obc-theme="night"] .obc-categorical-color-green,
 :root[data-obc-theme="night"].obc-categorical-color-green {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-050);
+  --automation-medium-generic-border-color: var(--categorical-shade-050);
   --automation-connector-medium-generic-tint-background-color: var(
     --categorical-shade-100
   );
@@ -17257,7 +17390,7 @@
   --base-categorical-500: var(--categorical-shade-500);
   --base-categorical-600: var(--categorical-shade-600);
   --base-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-background: var(--categorical-shade-200);
+  --automation-medium-generic-background-color: var(--categorical-shade-200);
   --base-automation-categorical-050: var(--categorical-shade-050);
   --base-automation-categorical-100: var(--categorical-shade-100);
   --base-automation-categorical-200: var(--categorical-shade-200);
@@ -17266,7 +17399,7 @@
   --base-automation-categorical-500: var(--categorical-shade-500);
   --base-automation-categorical-600: var(--categorical-shade-600);
   --base-automation-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-border: var(--categorical-shade-600);
+  --automation-medium-generic-border-color: var(--categorical-shade-600);
   --automation-connector-medium-background-color: var(--categorical-shade-200);
   --automation-connector-medium-border-color: var(--categorical-shade-600);
   --automation-connector-medium-generic-tint-background-color: var(
@@ -17297,14 +17430,14 @@
 
 :root[data-obc-theme="dusk"] .obc-categorical-color-yellow,
 :root[data-obc-theme="dusk"].obc-categorical-color-yellow {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-400);
+  --automation-medium-generic-border-color: var(--categorical-shade-400);
   --automation-connector-medium-generic-tint-border-color: var(
     --categorical-shade-400
   );
@@ -17315,14 +17448,14 @@
 
 :root[data-obc-theme="night"] .obc-categorical-color-yellow,
 :root[data-obc-theme="night"].obc-categorical-color-yellow {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-050);
+  --automation-medium-generic-border-color: var(--categorical-shade-050);
   --automation-connector-medium-generic-tint-background-color: var(
     --categorical-shade-100
   );
@@ -17399,7 +17532,7 @@
   --base-categorical-500: var(--categorical-shade-500);
   --base-categorical-600: var(--categorical-shade-600);
   --base-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-background: var(--categorical-shade-200);
+  --automation-medium-generic-background-color: var(--categorical-shade-200);
   --base-automation-categorical-050: var(--categorical-shade-050);
   --base-automation-categorical-100: var(--categorical-shade-100);
   --base-automation-categorical-200: var(--categorical-shade-200);
@@ -17408,7 +17541,7 @@
   --base-automation-categorical-500: var(--categorical-shade-500);
   --base-automation-categorical-600: var(--categorical-shade-600);
   --base-automation-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-border: var(--categorical-shade-600);
+  --automation-medium-generic-border-color: var(--categorical-shade-600);
   --automation-connector-medium-background-color: var(--categorical-shade-200);
   --automation-connector-medium-border-color: var(--categorical-shade-600);
   --automation-connector-medium-generic-tint-background-color: var(
@@ -17439,14 +17572,14 @@
 
 :root[data-obc-theme="dusk"] .obc-categorical-color-orange,
 :root[data-obc-theme="dusk"].obc-categorical-color-orange {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-400);
+  --automation-medium-generic-border-color: var(--categorical-shade-400);
   --automation-connector-medium-generic-tint-border-color: var(
     --categorical-shade-400
   );
@@ -17457,14 +17590,14 @@
 
 :root[data-obc-theme="night"] .obc-categorical-color-orange,
 :root[data-obc-theme="night"].obc-categorical-color-orange {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-050);
+  --automation-medium-generic-border-color: var(--categorical-shade-050);
   --automation-connector-medium-generic-tint-background-color: var(
     --categorical-shade-100
   );
@@ -17541,7 +17674,7 @@
   --base-categorical-500: var(--categorical-shade-500);
   --base-categorical-600: var(--categorical-shade-600);
   --base-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-background: var(--categorical-shade-200);
+  --automation-medium-generic-background-color: var(--categorical-shade-200);
   --base-automation-categorical-050: var(--categorical-shade-050);
   --base-automation-categorical-100: var(--categorical-shade-100);
   --base-automation-categorical-200: var(--categorical-shade-200);
@@ -17550,7 +17683,7 @@
   --base-automation-categorical-500: var(--categorical-shade-500);
   --base-automation-categorical-600: var(--categorical-shade-600);
   --base-automation-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-border: var(--categorical-shade-600);
+  --automation-medium-generic-border-color: var(--categorical-shade-600);
   --automation-connector-medium-background-color: var(--categorical-shade-200);
   --automation-connector-medium-border-color: var(--categorical-shade-600);
   --automation-connector-medium-generic-tint-background-color: var(
@@ -17581,14 +17714,14 @@
 
 :root[data-obc-theme="dusk"] .obc-categorical-color-red,
 :root[data-obc-theme="dusk"].obc-categorical-color-red {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-400);
+  --automation-medium-generic-border-color: var(--categorical-shade-400);
   --automation-connector-medium-generic-tint-border-color: var(
     --categorical-shade-400
   );
@@ -17599,14 +17732,14 @@
 
 :root[data-obc-theme="night"] .obc-categorical-color-red,
 :root[data-obc-theme="night"].obc-categorical-color-red {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-050);
+  --automation-medium-generic-border-color: var(--categorical-shade-050);
   --automation-connector-medium-generic-tint-background-color: var(
     --categorical-shade-100
   );
@@ -17683,7 +17816,7 @@
   --base-categorical-500: var(--categorical-shade-500);
   --base-categorical-600: var(--categorical-shade-600);
   --base-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-background: var(--categorical-shade-200);
+  --automation-medium-generic-background-color: var(--categorical-shade-200);
   --base-automation-categorical-050: var(--categorical-shade-050);
   --base-automation-categorical-100: var(--categorical-shade-100);
   --base-automation-categorical-200: var(--categorical-shade-200);
@@ -17692,7 +17825,7 @@
   --base-automation-categorical-500: var(--categorical-shade-500);
   --base-automation-categorical-600: var(--categorical-shade-600);
   --base-automation-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-border: var(--categorical-shade-600);
+  --automation-medium-generic-border-color: var(--categorical-shade-600);
   --automation-connector-medium-background-color: var(--categorical-shade-200);
   --automation-connector-medium-border-color: var(--categorical-shade-600);
   --automation-connector-medium-generic-tint-background-color: var(
@@ -17723,14 +17856,14 @@
 
 :root[data-obc-theme="dusk"] .obc-categorical-color-purple,
 :root[data-obc-theme="dusk"].obc-categorical-color-purple {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-400);
+  --automation-medium-generic-border-color: var(--categorical-shade-400);
   --automation-connector-medium-generic-tint-border-color: var(
     --categorical-shade-400
   );
@@ -17741,14 +17874,14 @@
 
 :root[data-obc-theme="night"] .obc-categorical-color-purple,
 :root[data-obc-theme="night"].obc-categorical-color-purple {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-050);
+  --automation-medium-generic-border-color: var(--categorical-shade-050);
   --automation-connector-medium-generic-tint-background-color: var(
     --categorical-shade-100
   );
@@ -17825,7 +17958,7 @@
   --base-categorical-500: var(--categorical-shade-500);
   --base-categorical-600: var(--categorical-shade-600);
   --base-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-background: var(--categorical-shade-200);
+  --automation-medium-generic-background-color: var(--categorical-shade-200);
   --base-automation-categorical-050: var(--categorical-shade-050);
   --base-automation-categorical-100: var(--categorical-shade-100);
   --base-automation-categorical-200: var(--categorical-shade-200);
@@ -17834,7 +17967,7 @@
   --base-automation-categorical-500: var(--categorical-shade-500);
   --base-automation-categorical-600: var(--categorical-shade-600);
   --base-automation-categorical-050-tint: var(--categorical-shade-050-tint);
-  --automation-medium-generic-border: var(--categorical-shade-600);
+  --automation-medium-generic-border-color: var(--categorical-shade-600);
   --automation-connector-medium-background-color: var(--categorical-shade-200);
   --automation-connector-medium-border-color: var(--categorical-shade-600);
   --automation-connector-medium-generic-tint-background-color: var(
@@ -17865,14 +17998,14 @@
 
 :root[data-obc-theme="dusk"] .obc-categorical-color-indigo,
 :root[data-obc-theme="dusk"].obc-categorical-color-indigo {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-400);
+  --automation-medium-generic-border-color: var(--categorical-shade-400);
   --automation-connector-medium-generic-tint-border-color: var(
     --categorical-shade-400
   );
@@ -17883,14 +18016,14 @@
 
 :root[data-obc-theme="night"] .obc-categorical-color-indigo,
 :root[data-obc-theme="night"].obc-categorical-color-indigo {
-  --automation-medium-generic-background: var(--categorical-shade-400);
+  --automation-medium-generic-background-color: var(--categorical-shade-400);
   --base-automation-categorical-050: var(--categorical-shade-600);
   --base-automation-categorical-100: var(--categorical-shade-500);
   --base-automation-categorical-200: var(--categorical-shade-400);
   --base-automation-categorical-400: var(--categorical-shade-200);
   --base-automation-categorical-500: var(--categorical-shade-100);
   --base-automation-categorical-600: var(--categorical-shade-050);
-  --automation-medium-generic-border: var(--categorical-shade-050);
+  --automation-medium-generic-border-color: var(--categorical-shade-050);
   --automation-connector-medium-generic-tint-background-color: var(
     --categorical-shade-100
   );

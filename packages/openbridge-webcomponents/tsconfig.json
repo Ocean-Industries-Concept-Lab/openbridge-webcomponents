@@ -18,6 +18,9 @@
     "noImplicitAny": true,
     "noImplicitThis": true,
     "moduleResolution": "node",
+    "paths": {
+      "vitest/browser": ["../../node_modules/@vitest/browser/context.d.ts"]
+    },
     "ignoreDeprecations": "6.0",
     "allowSyntheticDefaultImports": true,
     "experimentalDecorators": true,

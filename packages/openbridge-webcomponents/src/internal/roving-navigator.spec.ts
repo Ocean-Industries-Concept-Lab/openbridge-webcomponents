@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {render} from 'vitest-browser-lit';
-import {userEvent} from '@vitest/browser/context';
+import {userEvent} from 'vitest/browser';
 import {html} from 'lit';
 import {RovingNavigator, type RovingOptions} from './roving-navigator.js';
 import {deepActiveElement} from './_test-utils.js';

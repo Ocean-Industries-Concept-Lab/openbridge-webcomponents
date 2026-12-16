@@ -18,5 +18,5 @@ svg {
   font-size: calc(
     var(--global-typography-ui-label-font-size) / var(--scale, 1)
   );
-  fill: var(--instrument-tick-mark-label-secondary-color);
+  fill: var(--instrument-label-secondary-color);
 }

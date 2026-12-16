@@ -1,6 +1,8 @@
 import type {Preview} from '@storybook/html-vite'
+import {visAnnotations} from 'storybook-addon-vis'
 
 const preview: Preview = {
+  ...visAnnotations,
   tags: ['autodocs', 'snapshot'],
 
   parameters: {

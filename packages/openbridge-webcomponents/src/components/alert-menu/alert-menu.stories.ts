@@ -4,7 +4,7 @@ import './alert-menu.js';
 import '../alert-icon/alert-icon.js';
 import '../../icons/icon-alarm-unacknowledged-iec.js';
 import '../../icons/icon-warning-unacknowledged-iec.js';
-import '../../icons/icon-caution-color-iec.js';
+import '../../icons/icon-caution-acknowledged.js';
 
 import {html} from 'lit';
 import {
@@ -190,10 +190,10 @@ const meta: Meta<typeof ObcAlertMenu> = {
         description="HFO temperature approaching lower limit: 115°C"
         time="09:17:20"
       >
-        <obi-caution-color-iec
+        <obi-caution-acknowledged
           useCssColor
           slot="alert-icon"
-        ></obi-caution-color-iec>
+        ></obi-caution-acknowledged>
       </obc-alert-menu-item>
 
       <!-- Shelved Alerts -->
@@ -245,10 +245,10 @@ export const OneItem: Story = {
         description="Port main engine temperature exceeds normal operating range"
         time="09:12:34"
       >
-        <obi-caution-color-iec
+        <obi-caution-acknowledged
           useCssColor
           slot="alert-icon"
-        ></obi-caution-color-iec>
+        ></obi-caution-acknowledged>
       </obc-alert-menu-item>
     </obc-alert-menu>`;
   },

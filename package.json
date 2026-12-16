@@ -16,7 +16,7 @@
   "license": "AGPL-3.0-only",
   "devDependencies": {
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.0"
+    "lint-staged": "^17.7.0"
   },
   "overrides": {
     "@firebase/firestore": {
@@ -41,6 +41,12 @@
     "packages/openbridge-webcomponents/*.{ts,mts,mjs}": [
       "eslint --config packages/openbridge-webcomponents/eslint.config.mjs --max-warnings=0",
       "prettier --write"
+    ],
+    "{*.md,docs/agents/*.md,.github/**/*.md}": [
+      "prettier --write"
+    ],
+    "packages/vue-demo/src/**": [
+      "prettier --write --ignore-unknown"
     ]
   }
 }
