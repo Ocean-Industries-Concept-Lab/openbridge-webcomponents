@@ -262,7 +262,7 @@ CI fails on what a check can see; the rest is the reviewer's, and yours.
   PR's copy. So the body also names every check file the PR changes
   (`CHECK_FILES` in `check-pr-body.ts`), every spec it deletes or leaves
   with fewer test cases or `expect()` calls, and every file that gains a
-  suppression. `pr-body-base.yml` runs the base branch's copy of that check,
+  suppression. `pr-body-base.yml` runs the default branch's copy of that check,
   which the PR cannot edit.
 - No check sees the tracker, the family, the Figma node, the APG pattern's
   roles and states, the focus ring in four themes, a screen reader or a

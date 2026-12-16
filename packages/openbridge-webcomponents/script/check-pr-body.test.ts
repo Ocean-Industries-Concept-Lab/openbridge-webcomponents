@@ -14,6 +14,7 @@ import {
   specChangesFrom,
   templateHeadings,
   testCounts,
+  unnamedFiles,
   untickedDocsBoxes,
   weakenedSpecs,
 } from './check-pr-body';
@@ -181,6 +182,19 @@ describe('testCounts / weakenedSpecs', () => {
     expect(testCounts(spec)).toEqual({cases: 2, expects: 3});
   });
 
+  it('leaves out comments and the text of strings, templates and regexes', () => {
+    const source = [
+      "// it('gone', () => { expect(1).toBe(1); });",
+      '/* expect(2) */',
+      'const fixture = "it(\'x\', () => expect(3))";',
+      'const tpl = `expect(4)`;',
+      'const re = /[\'"]/;',
+      "it('http://x', () => expect(re).toBeTruthy());",
+      "const pick = (xs) => xs.filter((x) => /\\'/.test(x));",
+    ].join('\n');
+    expect(testCounts(source)).toEqual({cases: 1, expects: 1});
+  });
+
   it('lists specs deleted or left with fewer cases or expect calls', () => {
     const fewer = spec.replace('expect.soft(g()).toBe(2); ', '');
     expect(
@@ -192,6 +206,13 @@ describe('testCounts / weakenedSpecs', () => {
         {file: 'src/a/more.spec.ts', base: fewer, head: spec},
       ])
     ).toEqual(['fewer.spec.ts', 'gone.spec.ts']);
+  });
+
+  it('counts a commented-out test as gone', () => {
+    const commented = spec.replace("  it('a'", "  // it('a'");
+    expect(
+      weakenedSpecs([{file: 'src/a/c.spec.ts', base: spec, head: commented}])
+    ).toEqual(['c.spec.ts']);
   });
 });
 
@@ -235,6 +256,35 @@ describe('filesAddingSuppressions', () => {
       '+<!-- eslint-disable vue/no-v-html -->',
     ].join('\n');
     expect(filesAddingSuppressions(diff)).toEqual(['d.ts', 'e.vue']);
+  });
+
+  it('lists a suppression that turns off more rules, not one reordered or reworded', () => {
+    const diff = [
+      'diff --git a/src/f/f.ts b/src/f/f.ts',
+      '+++ b/src/f/f.ts',
+      '@@ -4 +4 @@',
+      '-  // eslint-disable-next-line no-console -- debug',
+      '+  // eslint-disable-next-line no-console, @typescript-eslint/no-explicit-any -- debug',
+      'diff --git a/src/g/g.ts b/src/g/g.ts',
+      '+++ b/src/g/g.ts',
+      '@@ -4 +4 @@',
+      '-  // eslint-disable-next-line b, a -- old reason',
+      '+  // eslint-disable-next-line a, b -- new reason',
+      '-  // @ts-expect-error -- old reason',
+      '+  // @ts-expect-error -- new reason',
+    ].join('\n');
+    expect(filesAddingSuppressions(diff)).toEqual(['f.ts']);
+  });
+});
+
+describe('unnamedFiles', () => {
+  it('needs the whole file name, alone or at the end of a path', () => {
+    expect(
+      unnamedFiles(
+        '`data.spec.ts`, src/b/b.spec.ts, c.spec.ts.snap and pre-push-ci',
+        ['a.spec.ts', 'b.spec.ts', 'c.spec.ts', 'pre-push', 'data.spec.ts']
+      )
+    ).toEqual(['a.spec.ts', 'c.spec.ts', 'pre-push']);
   });
 });
 

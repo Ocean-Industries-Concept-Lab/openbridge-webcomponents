@@ -1,11 +1,22 @@
 # OB_PRE_PUSH_CHECK=1 runs the gate before the push. A coding agent's push
 # carries it: session-command-guard.ts refuses one without it. The gate checks
-# the working tree, not the pushed commits, so a tree with uncommitted or
-# untracked files is refused instead.
+# the checked-out tree, so it refuses uncommitted or untracked files, and a
+# push of any commit other than HEAD.
 if [ "$OB_PRE_PUSH_CHECK" = 1 ]; then
   if [ -n "$(git status --porcelain)" ]; then
     echo "pre-push: commit, stash or remove the files git status lists; the check runs on the working tree." >&2
     exit 1
   fi
+  head=$(git rev-parse HEAD)
+  while read -r local_ref local_oid _remote_ref _remote_oid; do
+    case $local_oid in
+      *[!0]*) ;;
+      *) continue ;; # a deletion pushes no commit
+    esac
+    if [ "$(git rev-parse "$local_oid^{commit}")" != "$head" ]; then
+      echo "pre-push: $local_ref is not the checked-out commit. Check it out and push from there; the check runs on the working tree." >&2
+      exit 1
+    fi
+  done
   npm run check
 fi

@@ -1,18 +1,30 @@
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
-import {commandFrom, refusal, stripMessages} from './session-command-guard';
+import {commandFrom, refusal, simpleCommands} from './session-command-guard';
 
-describe('stripMessages', () => {
-  it('drops heredoc bodies and quoted text with spaces, keeps quoted words', () => {
+describe('simpleCommands', () => {
+  it('drops heredoc bodies and reads quoted text with spaces as a message', () => {
     expect(
-      stripMessages(
+      simpleCommands(
         `git commit -F - <<'EOF'\nchore: refuse --no-verify\nEOF\ngit log -1`
       )
-    ).toBe('git commit -F - <<EOF\ngit log -1');
+    ).toEqual([
+      ['git', 'commit', '-F', '-', '<<EOF'],
+      ['git', 'log', '-1'],
+    ]);
     expect(
-      stripMessages(`git commit -m "fix: it's -n here" "--no-verify"`)
-    ).toBe('git commit -m "" --no-verify');
+      simpleCommands(`git commit -m "fix: it's -n here" "--no-verify"`)
+    ).toEqual([['git', 'commit', '-m', '""', '--no-verify']]);
+  });
+
+  it('splits on separators outside quotes only', () => {
+    expect(simpleCommands('cd a && (git push; echo "x; y") | cat')).toEqual([
+      ['cd', 'a'],
+      ['git', 'push'],
+      ['echo', '""'],
+      ['cat'],
+    ]);
   });
 });
 
@@ -50,6 +62,11 @@ describe('refusal', () => {
     ['OB_PRE_PUSH_CHECK=0 git push'],
     ['git -C /workspaces/ob push origin fix/x'],
     ["sh -c 'git push origin fix/x'"],
+    ['OB_PRE_PUSH_CHECK=1 true && git push origin fix/x'],
+    ['OB_PRE_PUSH_CHECK=1; git push origin fix/x'],
+    ['git push origin HEAD:fix/x :fix/old'],
+    ['git push origin :'],
+    ['$env:HUSKY=0; git commit -m wip'],
     [
       `gh api graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'`,
     ],
@@ -84,6 +101,19 @@ describe('refusal', () => {
     ['git log --no-verify-signatures'],
     ['gh pr merge --help'],
     ['gh api repos/o/r/pulls/12/merge'],
+    ['echo git push'],
+    ['printf "%s\\n" git push'],
+    ['echo gh pr merge 12'],
+    [`git commit -m 'docs: block bash -c "git push --force"'`],
+    [`git commit -m "docs: explain sh -c 'git push origin fix/x'"`],
+    [
+      'git commit -m "chore: say why gh api graphql mergePullRequest is refused"',
+    ],
+    ['$env:OB_PRE_PUSH_CHECK=1; git push origin fix/x'],
+    ['$env:OB_PRE_PUSH_CHECK = "1"; git push origin fix/x'],
+    ["OB_PRE_PUSH_CHECK=1 sh -c 'git push origin fix/x'"],
+    ['env OB_PRE_PUSH_CHECK=1 git push origin fix/x'],
+    ['git push origin :fix/old :fix/older'],
   ])('lets %s run', (command) => {
     expect(refusal(command)).toBeNull();
   });

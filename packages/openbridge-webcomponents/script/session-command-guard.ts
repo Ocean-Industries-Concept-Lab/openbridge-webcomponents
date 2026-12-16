@@ -25,19 +25,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-/**
- * The command without heredoc bodies and without quoted text that holds a
- * space, so a commit message that mentions a flag does not trip a rule.
- * A quoted single word stays, unquoted: `"--no-verify"` is still the flag.
- */
-export function stripMessages(command: string): string {
-  return withoutHeredocs(command).replace(
-    /'([^']*)'|"((?:[^"\\]|\\.)*)"/g,
-    (_, single, double) => {
-      const text: string = single ?? double;
-      return /\s/.test(text) ? '""' : text;
-    }
-  );
+/** One word of a command: its text without the quotes, and whether any of it was quoted. */
+interface Word {
+  text: string;
+  quoted: boolean;
 }
 
 /** The command without the bodies of its heredocs. */
@@ -56,24 +47,124 @@ function withoutHeredocs(command: string): string {
   return kept.join('\n');
 }
 
-/** The command split into simple commands, each as its words. */
-function simpleCommands(command: string): string[][] {
-  return stripMessages(command)
-    .replace(/\$\(|[()`]/g, ' ')
-    .split(/&&|\|\||[;|&\n]/)
-    .map((part) => part.trim().split(/\s+/).filter(Boolean))
-    .filter((words) => words.length);
+/**
+ * The command split into simple commands, each as its words, the way a shell
+ * splits it: quotes hold a word together, and `;`, `&`, `|`, a newline, a
+ * parenthesis or a command substitution ends a command.
+ */
+function parse(command: string): Word[][] {
+  const commands: Word[][] = [];
+  let words: Word[] = [];
+  let word: Word | null = null;
+  const add = (text: string, quoted = false) => {
+    word ??= {text: '', quoted: false};
+    word.text += text;
+    word.quoted ||= quoted;
+  };
+  const endWord = () => {
+    if (word) words.push(word);
+    word = null;
+  };
+  const endCommand = () => {
+    endWord();
+    if (words.length) commands.push(words);
+    words = [];
+  };
+  const source = withoutHeredocs(command);
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    if (c === "'") {
+      const end = source.indexOf("'", i + 1);
+      const stop = end < 0 ? source.length : end;
+      add(source.slice(i + 1, stop), true);
+      i = stop;
+    } else if (c === '"') {
+      let text = '';
+      for (i++; i < source.length && source[i] !== '"'; i++) {
+        const next = source[i + 1];
+        if (
+          source[i] === '\\' &&
+          next !== undefined &&
+          '$`"\\\n'.includes(next)
+        ) {
+          i++;
+        }
+        text += source[i];
+      }
+      add(text, true);
+    } else if (c === '\\') {
+      if (source[i + 1] !== '\n') add(source[i + 1] ?? '');
+      i++;
+    } else if (c === ' ' || c === '\t') {
+      endWord();
+    } else if (c === '$' && source[i + 1] === '(') {
+      endCommand();
+      i++;
+    } else if (';&|\n()`'.includes(c)) {
+      endCommand();
+    } else {
+      add(c);
+    }
+  }
+  endCommand();
+  return commands;
 }
 
-/** The subcommand and its arguments when the words call git or gh. */
+/**
+ * The simple commands as the rules read them. Quoted text that holds a space
+ * is a message and reads as `""`, so a commit message that mentions a flag
+ * does not trip a rule; a quoted single word is still the word.
+ */
+export function simpleCommands(command: string): string[][] {
+  return parse(command).map((words) =>
+    words.map((w) => (w.quoted && /\s/.test(w.text) ? '""' : w.text))
+  );
+}
+
+/** The programs that run the command after them. */
+const WRAPPERS = ['env', 'command', 'exec', 'nohup', 'time', 'sudo'];
+
+const programName = (word: string) =>
+  path.basename(word).replace(/\.exe$/i, '');
+
+/**
+ * Where the program of a simple command sits, past its variable assignments
+ * and wrappers such as `env`, and the variables it runs with.
+ */
+function programOf(words: string[]): {at: number; env: string[]} {
+  const env: string[] = [];
+  let i = 0;
+  for (;;) {
+    while (i < words.length && /^[A-Za-z_]\w*=/.test(words[i])) {
+      env.push(words[i++]);
+    }
+    if (i >= words.length || !WRAPPERS.includes(programName(words[i]))) {
+      return {at: i, env};
+    }
+    for (i++; i < words.length && words[i].startsWith('-'); i++);
+  }
+}
+
+/** The variables a command sets for the commands after it: `export`, or PowerShell's `$env:`. */
+function exported(words: string[]): string[] {
+  if (words[0] === 'export') {
+    return words.slice(1).filter((w) => /^[A-Za-z_]\w*=/.test(w));
+  }
+  const powershell = /^\$env:(\w+)(=.*)?$/i.exec(words[0] ?? '');
+  if (!powershell) return [];
+  const rest = [powershell[2] ?? '', ...words.slice(1)].join(' ').trim();
+  const value = /^=\s*(\S*)/.exec(rest)?.[1] ?? '';
+  return [`${powershell[1].toUpperCase()}=${value}`];
+}
+
+/** The subcommand and its arguments when the simple command runs git or gh. */
 function call(
   words: string[],
   program: 'git' | 'gh'
 ): {sub: string; args: string[]} | null {
-  const at = words.findIndex((w) => w === program || w.endsWith(`/${program}`));
-  if (at < 0) return null;
-  let i = at + 1;
-  while (i < words.length && words[i].startsWith('-')) {
+  let i = programOf(words).at;
+  if (i >= words.length || programName(words[i]) !== program) return null;
+  for (i++; i < words.length && words[i].startsWith('-'); i++) {
     if (
       ['-C', '-c', '--git-dir', '--work-tree', '-R', '--repo'].includes(
         words[i]
@@ -81,7 +172,6 @@ function call(
     ) {
       i++;
     }
-    i++;
   }
   return {sub: words[i] ?? '', args: words.slice(i + 1)};
 }
@@ -104,25 +194,24 @@ function apiMethod(args: string[]): string {
   return sendsFields ? 'POST' : 'GET';
 }
 
-/** The variables a simple command sets for itself, `export` and `env` included. */
-function assignments(words: string[]): string[] {
-  const lead = ['export', 'env'].includes(words[0]) ? words.slice(1) : words;
-  const set: string[] = [];
-  for (const word of lead) {
-    if (!/^[A-Za-z_]\w*=/.test(word)) break;
-    set.push(word);
-  }
-  return set;
+/** The script a simple command hands to `sh -c`, `bash -c` or `eval`, which runs as commands too. */
+function nestedScript(words: string[]): string | null {
+  const {at} = programOf(words);
+  const program = programName(words[at] ?? '');
+  if (program === 'eval') return words.slice(at + 1).join(' ');
+  if (!['sh', 'bash', 'dash', 'zsh'].includes(program)) return null;
+  const flag = words.findIndex((w, i) => i > at && /^-\w*c\w*$/.test(w));
+  return flag < 0 ? null : (words[flag + 1] ?? null);
 }
 
-/** The scripts handed to `sh -c`, `bash -c` or `eval`, which run as commands too. */
-function nestedScripts(command: string): string[] {
-  return Array.from(
-    command.matchAll(
-      /\b(?:(?:ba|da|z)?sh\s+-\w*c|eval)\s+(['"])((?:\\[\s\S]|(?!\1)[^\\])*)\1/g
-    ),
-    (m) => m[2]
-  );
+/**
+ * Whether a push only deletes remote refs: `--delete`, or every refspec
+ * `:name`. A bare `:` pushes the matching branches, so it is not a deletion.
+ */
+function deletesOnly(args: string[]): boolean {
+  if (args.some((a) => a === '--delete' || shortFlag('d')(a))) return true;
+  const refspecs = args.filter((a) => !a.startsWith('-')).slice(1);
+  return refspecs.length > 0 && refspecs.every((r) => /^:./.test(r));
 }
 
 /** The git subcommands whose hooks `--no-verify` skips. */
@@ -133,30 +222,39 @@ const PUSH_CHECK = 'OB_PRE_PUSH_CHECK=1';
 const MERGE =
   "Merging is a person's step. Arm auto-merge with gh pr merge --auto when the PR is complete, or leave the merge to the reviewer.";
 
-/** Why the command is refused, or null when it may run. */
-export function refusal(command: string): string | null {
-  const script = withoutHeredocs(command);
-  for (const nested of nestedScripts(script)) {
-    const inner = refusal(nested);
+/**
+ * Why the command is refused, or null when it may run. `pushChecked` says
+ * that the shell running it already exports `OB_PRE_PUSH_CHECK=1`.
+ */
+export function refusal(command: string, pushChecked = false): string | null {
+  const raw = parse(command).map((words) => words.map((w) => w.text));
+  const commands = simpleCommands(command);
+  const checked = commands.map(
+    (_, i) =>
+      pushChecked ||
+      commands.slice(0, i).some((w) => exported(w).includes(PUSH_CHECK))
+  );
+  for (const [i, words] of raw.entries()) {
+    const nested = nestedScript(words);
+    const inner =
+      nested &&
+      refusal(nested, checked[i] || programOf(words).env.includes(PUSH_CHECK));
     if (inner) return inner;
   }
-  if (/(^|\s)-c\s*core\.hookspath=/i.test(stripMessages(command))) {
-    return `Setting core.hooksPath ${HOOKS_OFF}`;
-  }
-  if (
-    /\bgh\s+api\s+graphql\b/.test(script) &&
-    /\b(mergePullRequest|(create|update|delete)(BranchProtectionRule|RepositoryRuleset))\b/.test(
-      script
-    )
-  ) {
-    return 'Merges, rulesets and branch protection are not changed from a session.';
-  }
-  const commands = simpleCommands(command);
-  const pushChecked = commands.some((w) => assignments(w).includes(PUSH_CHECK));
-  for (const words of commands) {
-    if (assignments(words).includes('HUSKY=0')) return `HUSKY=0 ${HOOKS_OFF}`;
+  for (const [i, words] of commands.entries()) {
+    const env = [...programOf(words).env, ...exported(words)];
+    if (env.includes('HUSKY=0')) return `HUSKY=0 ${HOOKS_OFF}`;
     const git = call(words, 'git');
     if (git) {
+      if (
+        words.some(
+          (w, at) =>
+            /^-ccore\.hookspath=/i.test(w) ||
+            (w === '-c' && /^core\.hookspath=/i.test(words[at + 1] ?? ''))
+        )
+      ) {
+        return `Setting core.hooksPath ${HOOKS_OFF}`;
+      }
       const end = git.args.indexOf('--');
       const options = end < 0 ? git.args : git.args.slice(0, end);
       if (
@@ -198,20 +296,25 @@ export function refusal(command: string): string | null {
       }
       if (
         git.sub === 'push' &&
-        !pushChecked &&
-        !options.some(
-          (a) =>
-            a === '--help' ||
-            a === '--delete' ||
-            shortFlag('d')(a) ||
-            a.startsWith(':')
-        )
+        !checked[i] &&
+        !programOf(words).env.includes(PUSH_CHECK) &&
+        !options.includes('--help') &&
+        !deletesOnly(options)
       ) {
-        return `Push with ${PUSH_CHECK} in front (${PUSH_CHECK} git push …), so the pre-push hook runs npm run check first, and give the command a timeout of 5 minutes (docs/agents/development-cycle.md § 5).`;
+        return `Push with ${PUSH_CHECK} in front of git push, or after $env:OB_PRE_PUSH_CHECK=1; in PowerShell, so the pre-push hook runs npm run check first, and give the command a timeout of 5 minutes (docs/agents/development-cycle.md § 5).`;
       }
     }
     const gh = call(words, 'gh');
     if (!gh || gh.args.some((a) => a === '--help' || a === '-h')) continue;
+    if (
+      gh.sub === 'api' &&
+      gh.args[0] === 'graphql' &&
+      /\b(mergePullRequest|(create|update|delete)(BranchProtectionRule|RepositoryRuleset))\b/.test(
+        raw[i].join(' ')
+      )
+    ) {
+      return 'Merges, rulesets and branch protection are not changed from a session.';
+    }
     if (gh.sub === 'pr' && gh.args[0] === 'merge') {
       if (gh.args.includes('--admin')) {
         return `gh pr merge --admin bypasses the ruleset. ${MERGE}`;

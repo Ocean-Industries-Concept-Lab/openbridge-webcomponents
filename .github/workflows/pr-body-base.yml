@@ -1,8 +1,10 @@
-name: PR body (base branch's check)
+name: PR body (default branch's check)
 # pr-body.yml runs the PR's own copy of check-pr-body.ts, which the PR can
-# edit. This runs the base branch's copy, workflow included, so a PR cannot
-# loosen the check that reads it. The PR's commits are fetched as data and
-# never run: nothing here executes a file from the PR.
+# edit. pull_request_target takes the workflow and the checkout from the
+# default branch, so a PR cannot loosen the check that reads it. The PR's
+# commits are fetched as data and never run: nothing here executes a file
+# from the PR. Public repositories block the event unless an Actions policy
+# allows it for this file (Settings → Actions → Policies).
 on:
   pull_request_target:
     types: [opened, edited, synchronize, reopened, auto_merge_enabled]
@@ -28,5 +30,5 @@ jobs:
 
       # The script reads the body from the event file. Never interpolate the
       # body into the command: it is text anyone opening a PR controls.
-      - name: Check the PR body with the base branch's copy of the check
+      - name: Check the PR body with the default branch's copy of the check
         run: node packages/openbridge-webcomponents/script/check-pr-body.ts --head refs/remotes/pr/head

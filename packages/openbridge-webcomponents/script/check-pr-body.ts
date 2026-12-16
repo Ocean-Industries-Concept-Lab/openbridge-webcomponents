@@ -36,7 +36,7 @@
  * In CI it reads the title, the body, the branch, the base branch and the
  * armed squash message from the pull_request event, and skips bots.
  * `--head <ref>` checks commits that are not checked out: `pr-body-base.yml`
- * runs the base branch's copy of this file against the PR's head that way.
+ * runs the default branch's copy of this file against the PR's head that way.
  */
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
@@ -170,9 +170,59 @@ export function filesEditingCheckScripts(diff: string): string[] {
     : [];
 }
 
-/** The test cases and `expect()` calls in a spec's source. */
+/**
+ * The source with its comments removed and the text of its string, template
+ * and regex literals left out, so a commented-out test, or test code inside a
+ * fixture string, is not counted.
+ */
+export function codeOnly(source: string): string {
+  let out = '';
+  let last = '';
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    const next = source[i + 1];
+    if (c === '/' && next === '/') {
+      const end = source.indexOf('\n', i);
+      i = (end < 0 ? source.length : end) - 1;
+      continue;
+    }
+    if (c === '/' && next === '*') {
+      const end = source.indexOf('*/', i + 2);
+      i = end < 0 ? source.length : end + 1;
+      out += ' ';
+      continue;
+    }
+    const regex = c === '/' && /^$|[(,=:[!&|?{};+\-*%<>~^]$/.test(last);
+    if (c === '"' || c === "'" || c === '`' || regex) {
+      let j = i + 1;
+      let inClass = false;
+      for (; j < source.length; j++) {
+        const d = source[j];
+        if (d === '\\') {
+          j++;
+        } else if (d === '\n' && c !== '`') {
+          break;
+        } else if (regex && (d === '[' || d === ']')) {
+          inClass = d === '[';
+        } else if (d === c && !inClass) {
+          break;
+        }
+      }
+      out += c + c;
+      last = c;
+      i = j;
+      continue;
+    }
+    out += c;
+    if (!/\s/.test(c)) last = c;
+  }
+  return out;
+}
+
+/** The test cases and `expect()` calls a spec runs. */
 export function testCounts(source: string): {cases: number; expects: number} {
-  const count = (re: RegExp) => source.match(re)?.length ?? 0;
+  const code = codeOnly(source);
+  const count = (re: RegExp) => code.match(re)?.length ?? 0;
   return {
     cases: count(/(?<![\w$.])(?:it|test)(?:\.\w+)*\s*\(/g),
     expects: count(/(?<![\w$.])expect(?:\.\w+)*\s*\(/g),
@@ -201,13 +251,32 @@ export function weakenedSpecs(changes: SpecChange[]): string[] {
 }
 
 /**
- * Files whose added lines carry more lint or type-check suppressions than
- * their removed lines, from a unified diff. A line suppression that only
- * moves within a file is not counted; an added block or file-wide one
- * (`eslint-disable` alone, `@ts-nocheck`) always is.
+ * A suppression as the checks see it: the directive and the rules it turns
+ * off, sorted, without its reason. Two equal ones suppress the same thing.
+ */
+function suppressionSignature(
+  line: string,
+  directive: RegExpExecArray
+): string {
+  if (directive[2].startsWith('@ts-')) return directive[2];
+  const rest = line.slice(directive.index + directive[0].length);
+  const rules = rest
+    .split(/--|\*\/|-->/)[0]
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .sort();
+  return [directive[2], ...rules].join(' ');
+}
+
+/**
+ * Files that gain a lint or type-check suppression, from a unified diff. A
+ * suppression that moves within a file, or only changes its reason, is not
+ * counted; one that turns off more rules than before is, and so is any added
+ * block or file-wide one (`eslint-disable` alone, `@ts-nocheck`).
  */
 export function filesAddingSuppressions(diff: string): string[] {
-  const balance = new Map<string, number>();
+  const added = new Map<string, string[]>();
+  const removed = new Map<string, string[]>();
   const widened = new Set<string>();
   let file = '';
   let header = false;
@@ -227,15 +296,25 @@ export function filesAddingSuppressions(diff: string): string[] {
       /(\/\/|\/\*|<!--)\s*(eslint-disable(-next-line|-line)?|@ts-(expect-error|ignore|nocheck))(?![\w-])/.exec(
         line
       );
-    if (!directive) continue;
-    const sign = line.startsWith('+') ? 1 : line.startsWith('-') ? -1 : 0;
-    balance.set(file, (balance.get(file) ?? 0) + sign);
+    if (!directive || !file || !/^[+-]/.test(line)) continue;
+    const side = line.startsWith('+') ? added : removed;
+    side.set(file, [
+      ...(side.get(file) ?? []),
+      suppressionSignature(line, directive),
+    ]);
     const wide =
       directive[2] === 'eslint-disable' || directive[4] === 'nocheck';
-    if (sign > 0 && wide) widened.add(file);
+    if (line.startsWith('+') && wide) widened.add(file);
   }
-  return [...balance]
-    .filter(([name, added]) => name && (added > 0 || widened.has(name)))
+  return [...added]
+    .filter(([name, signatures]) => {
+      const left = [...signatures];
+      for (const gone of removed.get(name) ?? []) {
+        const at = left.indexOf(gone);
+        if (at >= 0) left.splice(at, 1);
+      }
+      return left.length > 0 || widened.has(name);
+    })
     .map(([name]) => path.basename(name));
 }
 
@@ -268,6 +347,17 @@ export function specChangesFrom(
 /** Names the body does not mention. */
 export function unmentioned(body: string, names: string[]): string[] {
   return names.filter((name) => !body.includes(name));
+}
+
+/**
+ * File names the body does not carry whole: `data.spec.ts` does not name
+ * `a.spec.ts`. A path names the file at its end.
+ */
+export function unnamedFiles(body: string, names: string[]): string[] {
+  return names.filter((name) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return !new RegExp(`(?<![\\w.-])${escaped}(?![\\w-]|\\.\\w)`).test(body);
+  });
 }
 
 /** The parts of the PR text that carry a name on the deny-list. */
@@ -393,7 +483,7 @@ export function checkPrBody(
       `Stories files that gain a skip-test, skip-a11y or !snapshot tag, not named in the body: ${optOuts.join(', ')}. Name each one with the reason.`
     );
   }
-  const checks = unmentioned(facts.body, [
+  const checks = unnamedFiles(facts.body, [
     ...new Set([
       ...changedChecks(facts.changedFiles),
       ...filesEditingCheckScripts(facts.packageDiff),
@@ -404,13 +494,13 @@ export function checkPrBody(
       `Checks this PR changes, not named in the body: ${checks.join(', ')}. Name each one with what it lets through now that it did not before, or "nothing"; CI runs the PR's own copy of a check.`
     );
   }
-  const specs = unmentioned(facts.body, weakenedSpecs(facts.specChanges));
+  const specs = unnamedFiles(facts.body, weakenedSpecs(facts.specChanges));
   if (specs.length) {
     problems.push(
       `Specs this PR deletes, or that lose test cases or expect() calls, not named in the body: ${specs.join(', ')}. Name each one with where the assertions went or why they are no longer needed.`
     );
   }
-  const suppressions = unmentioned(
+  const suppressions = unnamedFiles(
     facts.body,
     filesAddingSuppressions(facts.codeDiff)
   );
