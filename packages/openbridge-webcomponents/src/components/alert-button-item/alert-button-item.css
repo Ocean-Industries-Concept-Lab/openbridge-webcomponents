@@ -112,7 +112,8 @@
   @mixin style style=normal visibleWrapperClass=.blink;
 }
 
-.type-enhanced.alert-type-alarm {
+.type-enhanced.alert-type-alarm,
+.type-enhanced.color-alarm {
   @mixin style style=normal visibleWrapperClass=.blink;
   @mixin style style=alarm visibleWrapperClass=.visible-wrapper;
   & .visible-wrapper {
@@ -120,7 +121,8 @@
   }
 }
 
-.type-enhanced.alert-type-warning {
+.type-enhanced.alert-type-warning,
+.type-enhanced.color-warning {
   @mixin style style=normal visibleWrapperClass=.blink;
   @mixin style style=warning visibleWrapperClass=.visible-wrapper;
   & .visible-wrapper {
@@ -128,7 +130,8 @@
   }
 }
 
-.type-enhanced.alert-type-caution {
+.type-enhanced.alert-type-caution,
+.type-enhanced.color-caution {
   @mixin style style=normal visibleWrapperClass=.blink;
   @mixin style style=caution visibleWrapperClass=.visible-wrapper;
   & .visible-wrapper {
@@ -136,7 +139,8 @@
   }
 }
 
-.type-enhanced.alert-type-level-critical {
+.type-enhanced.alert-type-level-critical,
+.type-enhanced.color-critical {
   @mixin style style=normal visibleWrapperClass=.blink;
   @mixin style style=critical visibleWrapperClass=.visible-wrapper;
   & .visible-wrapper {
@@ -168,7 +172,8 @@
   }
 }
 
-.type-enhanced.alert-type-level-diagnostic {
+.type-enhanced.alert-type-level-diagnostic,
+.type-enhanced.color-diagnostic {
   @mixin style style=normal visibleWrapperClass=.blink;
   @mixin style style=notification visibleWrapperClass=.visible-wrapper;
   & .visible-wrapper {

@@ -5,7 +5,11 @@ import {html} from 'lit';
 import '../../main.css';
 import './alert-button-item.js';
 import '../../icons/icon-placeholder.js';
-import {ObcAlertButtonItem, ObcAlertButtonType} from './alert-button-item.js';
+import {
+  ObcAlertButtonColor,
+  ObcAlertButtonItem,
+  ObcAlertButtonType,
+} from './alert-button-item.js';
 import {
   ObcAlertCounterItemType,
   type ObcAlertCounterItem,
@@ -409,5 +413,43 @@ describe('obc-alert-button-item icon slot and activated', () => {
       getComputedStyle(probe).backgroundColor
     );
     probe.remove();
+  });
+});
+
+describe('obc-alert-button-item colour instead of alert type', () => {
+  it('draws the bell and the enhanced fill in the colour, ignoring alertType', async () => {
+    const el = await setup({type: ObcAlertButtonType.Enhanced});
+    el.color = ObcAlertButtonColor.Warning;
+    await el.updateComplete;
+    const probe = document.createElement('div');
+    probe.style.backgroundColor = 'var(--warning-enabled-background-color)';
+    document.body.append(probe);
+    const wrapper = el.shadowRoot!.querySelector('.visible-wrapper')!;
+
+    expect(button(el).classList.contains('color-warning')).toBe(true);
+    expect(button(el).classList.contains('alert-type-alarm')).toBe(false);
+    expect(getComputedStyle(wrapper).backgroundColor).toBe(
+      getComputedStyle(probe).backgroundColor
+    );
+    probe.remove();
+  });
+
+  it('flashes only at an explicit flashingSpeed', async () => {
+    const el = await setup({blinking: true});
+    el.color = ObcAlertButtonColor.Alarm;
+    await el.updateComplete;
+    expect(el.resolvedFlashingSpeed).toBe(FlashingSpeed.Fixed);
+
+    el.flashingSpeed = FlashingSpeed.VerySlow;
+    await el.updateComplete;
+    expect(el.resolvedFlashingSpeed).toBe(FlashingSpeed.VerySlow);
+  });
+
+  it('leaves the severity word out of the name', async () => {
+    const el = await setup();
+    el.color = ObcAlertButtonColor.Alarm;
+    await el.updateComplete;
+
+    expect(button(el).getAttribute('aria-label')).toBe('Alerts, 3');
   });
 });
