@@ -288,7 +288,7 @@ export class ObcCompassIndicator extends LitElement {
         <text
           x="24"
           y="11"
-          fill="var(--instrument-tick-mark-label-secondary-color)"
+          fill="var(--instrument-label-secondary-color)"
           font-family="var(--global-typography-font-family)"
           font-size="var(--global-typography-instrument-tick-mark-active-font-size)"
           font-style="normal"
