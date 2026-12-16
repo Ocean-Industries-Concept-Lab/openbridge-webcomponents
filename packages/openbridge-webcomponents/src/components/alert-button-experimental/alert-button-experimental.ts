@@ -67,7 +67,8 @@ export {AlertPaletteColor, ObcAlertButtonType};
  * - The bell's spoken name is "Alerts" and the count, with no severity word:
  *   a colour has no name to read out. A visually hidden polite live region
  *   repeats that name, so a change of count is announced without the button
- *   holding focus.
+ *   holding focus. An `aria-label` renames the button, never the region, so
+ *   the count is still announced.
  * - A native button, so Enter and Space activate it (APG button pattern).
  *
  * ---
@@ -153,14 +154,15 @@ export class ObcAlertButtonExperimental extends LitElement {
     );
   }
 
-  private get accessibleName(): string {
-    if (this.ariaLabel) {
-      return this.ariaLabel;
-    }
+  private get nameGeneratedFromTheCount(): string {
     if (this.nAlerts > 0) {
       return `${msg('Alerts')}, ${this.nAlerts}`;
     }
     return msg('Alerts');
+  }
+
+  private get accessibleName(): string {
+    return this.ariaLabel || this.nameGeneratedFromTheCount;
   }
 
   private renderTwotoneBell() {
@@ -198,13 +200,14 @@ export class ObcAlertButtonExperimental extends LitElement {
     if (this.nAlerts === 0) {
       return html`<obi-alerts class="icon"></obi-alerts>`;
     }
-    const isEnhanced = type === ObcAlertButtonType.Enhanced;
+    const isFilledInItsColor =
+      type === ObcAlertButtonType.Enhanced && this.color !== undefined;
     if (isFlashingLayer) {
-      return isEnhanced
+      return isFilledInItsColor
         ? this.renderTwotoneBell()
         : html`<obi-alerts class="icon"></obi-alerts>`;
     }
-    return isEnhanced
+    return isFilledInItsColor
       ? html`<obi-alerts-active class="icon"></obi-alerts-active>`
       : this.renderTwotoneBell();
   }
@@ -274,7 +277,7 @@ export class ObcAlertButtonExperimental extends LitElement {
         }
       </div>
       <span class="announcement" aria-live="polite" aria-atomic="true"
-        >${this.accessibleName}</span
+        >${this.nameGeneratedFromTheCount}</span
       >
     `;
   }

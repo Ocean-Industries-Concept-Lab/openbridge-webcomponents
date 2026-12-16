@@ -107,6 +107,17 @@ describe('obc-alert-global-counter-experimental', () => {
     expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('still announces a change of counts under an aria-label', async () => {
+    const el = await setup();
+    el.setAttribute('aria-label', 'Bridge alerts');
+    el.nAlerts = 13;
+    await el.updateComplete;
+
+    expect(el.shadowRoot!.querySelector('.announcement')!.textContent).toBe(
+      'Alerts, 13, 2 Alarm, 0 Warning'
+    );
+  });
+
   it('joins the counter button to the silence button, and hides it below the breakpoint', async () => {
     const el = await setup();
     expect(

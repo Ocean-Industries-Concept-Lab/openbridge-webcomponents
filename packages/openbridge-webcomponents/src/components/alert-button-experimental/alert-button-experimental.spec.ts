@@ -67,6 +67,20 @@ describe('obc-alert-button-experimental', () => {
     );
   });
 
+  it('draws an enhanced bell without a colour as a normal one, in caution', async () => {
+    const el = await setup(
+      html`<obc-alert-button-experimental
+        .nAlerts=${3}
+        .type=${ObcAlertButtonType.Enhanced}
+      ></obc-alert-button-experimental>`
+    );
+
+    expect(
+      el.shadowRoot!.querySelector('obi-alerts-caution-twotone')
+    ).not.toBeNull();
+    expect(el.shadowRoot!.querySelector('obi-alerts-active')).toBeNull();
+  });
+
   it('draws the two-tone bell of its colour', async () => {
     const el = await setup(
       html`<obc-alert-button-experimental
@@ -214,6 +228,17 @@ describe('obc-alert-button-experimental', () => {
 
     expect(button.getAttribute('aria-label')).toBe('Bridge alerts');
     expect(button.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('still announces a change of count under an aria-label', async () => {
+    const el = await setup();
+    el.setAttribute('aria-label', 'Bridge alerts');
+    el.nAlerts = 4;
+    await el.updateComplete;
+
+    expect(el.shadowRoot!.querySelector('.announcement')!.textContent).toBe(
+      'Alerts, 4'
+    );
   });
 
   it('reads the window width again when it is connected', async () => {

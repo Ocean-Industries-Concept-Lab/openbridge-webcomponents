@@ -51,8 +51,9 @@ export {AlertPaletteColor, ObcAlertCounterGlyph, type ObcAlertCounterEntry};
  * - Keep `nAlerts` and the entries consistent; the counter shows both as
  *   given.
  * - The generated name reads e.g. "Alerts, 12, 2 Alarm, 4 Warning"; an
- *   `aria-label` on the host replaces it. A visually hidden polite live region
- *   repeats that name, so a change of counts is announced without the button
+ *   `aria-label` on the host replaces it on the button. A visually hidden
+ *   polite live region repeats the generated name, also under an
+ *   `aria-label`, so a change of counts is announced without the button
  *   holding focus.
  * - Native buttons, so Enter and Space activate them (APG button pattern).
  * - **TODO(designer):** the Figma file has no flat global counter, so there is
@@ -117,9 +118,10 @@ export class ObcAlertGlobalCounterExperimental extends LitElement {
   }
 
   private get accessibleName(): string {
-    if (this.ariaLabel) {
-      return this.ariaLabel;
-    }
+    return this.ariaLabel || this.nameGeneratedFromTheCounts;
+  }
+
+  private get nameGeneratedFromTheCounts(): string {
     const parts = [msg('Alerts'), String(this.nAlerts)];
     if (this.entries.length > 0) {
       parts.push(alertCounterEntriesLabel(this.entries));
@@ -178,7 +180,7 @@ export class ObcAlertGlobalCounterExperimental extends LitElement {
         }
       </div>
       <span class="announcement" aria-live="polite" aria-atomic="true"
-        >${this.accessibleName}</span
+        >${this.nameGeneratedFromTheCounts}</span
       >
     `;
   }
