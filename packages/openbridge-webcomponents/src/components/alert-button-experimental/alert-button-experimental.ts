@@ -20,8 +20,8 @@ export {ObcAlertButtonColor, ObcAlertButtonType};
  *
  * The same bell, counter, silence button and breakpoints as `obc-alert-button`,
  * without `AlertType`: the application gives the bell a palette `color` and a
- * `flashingSpeed`, taken from the alert standard it follows, so nothing in it
- * has to translate a criticality back into alarm, warning or caution (#1469).
+ * `flashingSpeed`, so nothing in it has to translate a criticality back into
+ * alarm, warning or caution. The button reads no alert standard (#1469).
  *
  * ---
  *
@@ -47,15 +47,18 @@ export {ObcAlertButtonColor, ObcAlertButtonType};
  * - Use it where the application sets an alert standard
  *   (`setAlertStandard()`); `obc-alert-button` stays for applications on
  *   `AlertType`.
- * - Pick `color` and `flashingSpeed` from the most severe alert the button
- *   stands for, as the standard draws it.
+ * - Set both from the most severe alert the button stands for. Its state
+ *   definition gives `flashingSpeed` (`findAlertStateDefinition()`); a
+ *   standard defines no colour, so the application maps each criticality to
+ *   a `color` itself.
  * - The per-severity global counter of `obc-alert-button` is left out: its
  *   counts are keyed by `AlertType`, and how counts are drawn by a standard is
  *   open (#1473).
  * - The bell is `obc-alert-button-item`, which the stable `obc-alert-button`
  *   also renders; the item reads `color` in place of `alertType`.
  * - The bell's spoken name is "Alerts" and the count, with no severity word:
- *   a colour has no name to read out. *
+ *   a colour has no name to read out.
+ *
  * ---
  *
  * ### Example
