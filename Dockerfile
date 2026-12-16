@@ -16,7 +16,6 @@ COPY package-lock.json ./
 COPY package.json ./
 WORKDIR /app/packages/openbridge-webcomponents
 COPY packages/openbridge-webcomponents/package.json ./
-COPY packages/openbridge-webcomponents/*.tgz ./
 RUN npm ci --ignore-scripts && \
     chown -R pwuser:pwuser /app
 COPY packages/openbridge-webcomponents ./

@@ -106,4 +106,49 @@ describe('obc-alert-menu-item-experimental', () => {
     await el.updateComplete;
     expect(actionButtonLabels(messageItem)).toEqual(['', '']);
   });
+
+  it('leaves the action column empty without showActions, whatever the state offers', async () => {
+    const {el, messageItem} = await setup(
+      isa182AlertStandard,
+      'high',
+      'unacknowledged'
+    );
+    el.showActions = false;
+    await el.updateComplete;
+    expect(actionButtonLabels(messageItem)).toEqual(['', '']);
+    expect(messageItem.hasTrailingIcon).toBe(false);
+
+    el.state = 'returned-to-normal-unacknowledged';
+    el.criticality = 'high';
+    await el.updateComplete;
+    expect(actionButtonLabels(messageItem)).toEqual(['', '']);
+  });
+
+  it('shows no glyph without showActions where the state offers no action', async () => {
+    const {el, messageItem} = await setup(
+      iec62923AlertStandard,
+      'warning',
+      'active-unacknowledged-acknowledge-not-allowed'
+    );
+    el.showActions = false;
+    await el.updateComplete;
+    expect(messageItem.hasTrailingIcon).toBe(false);
+    expect(
+      el.shadowRoot!.querySelector('.glyph-shown-instead-of-actions')
+    ).toBeNull();
+  });
+
+  it('fires no action-click without showActions', async () => {
+    const {el, messageItem} = await setup(
+      isa182AlertStandard,
+      'high',
+      'unacknowledged'
+    );
+    el.showActions = false;
+    await el.updateComplete;
+    let fired = 0;
+    el.addEventListener('action-click', () => fired++);
+    messageItem.dispatchEvent(new CustomEvent('primary-action-click'));
+    expect(fired).toBe(0);
+  });
 });

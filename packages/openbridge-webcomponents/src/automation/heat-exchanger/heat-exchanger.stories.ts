@@ -9,10 +9,10 @@ import {
 import type {SpecialtyTankStory} from '../specialty-tank/specialty-tank-story-meta.js';
 
 const meta: Meta<ObcHeatExchanger> = {
+  ...specialtyTankMeta(literal`obc-heat-exchanger`),
   title: 'Automation/Tanks/Heat Exchanger',
   tags: ['autodocs', '6.1', 'beta'],
   component: 'obc-heat-exchanger',
-  ...specialtyTankMeta(literal`obc-heat-exchanger`),
 } satisfies Meta<ObcHeatExchanger>;
 
 export default meta;

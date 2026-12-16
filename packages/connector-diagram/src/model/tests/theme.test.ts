@@ -82,10 +82,10 @@ describe('themeFromCss — OB automation variables → full pipe theme', () => {
         '--automation-connector-on-background-color': 'rgb(2, 2, 2)',
         '--automation-connector-no-flow-border-color': 'rgb(3, 3, 3)',
         '--automation-connector-no-flow-background-color': 'rgb(4, 4, 4)',
-        '--automation-medium-enhanced-border': 'rgb(5, 5, 5)',
-        '--automation-medium-enhanced-background': 'rgb(6, 6, 6)',
-        '--automation-medium-running-border': 'rgb(7, 7, 7)',
-        '--automation-medium-running-background': 'rgb(8, 8, 8)',
+        '--automation-medium-enhanced-border-color': 'rgb(5, 5, 5)',
+        '--automation-medium-enhanced-background-color': 'rgb(6, 6, 6)',
+        '--automation-medium-running-border-color': 'rgb(7, 7, 7)',
+        '--automation-medium-running-background-color': 'rgb(8, 8, 8)',
         '--border-silhouette-color': 'rgb(9, 9, 9)',
       })
     )

@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {page} from '@vitest/browser/context';
+import {page} from 'vitest/browser';
 import {render} from 'vitest-browser-lit';
 import {html} from 'lit';
 import './app-button.js';

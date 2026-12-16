@@ -1,7 +1,7 @@
 import {LitElement, html, css, TemplateResult, nothing} from 'lit';
 import {property} from 'lit/decorators.js';
 import {classMap} from 'lit/directives/class-map.js';
-import '../../icons/icon-caution-color-iec.js';
+import '../../icons/icon-caution-acknowledged.js';
 import {customElement} from '../../decorator.js';
 import {
   AlertType,
@@ -17,7 +17,10 @@ import '../../icons/icon-alarm-badge-outline.js';
 import '../../icons/icon-warning-badge-outline.js';
 import '../../icons/icon-caution-badge-outline.js';
 import '../../icons/icon-alarm-acknowledged-iec.js';
+import '../../icons/icon-alarm-acknowledged-outlined.js';
 import '../../icons/icon-warning-acknowledged-iec.js';
+import '../../icons/icon-warning-acknowledged-outlined.js';
+import '../../icons/icon-caution-outlined.js';
 import '../../icons/icon-alarm-rectified-iec.js';
 import '../../icons/icon-warning-rectified-iec.js';
 import '../../icons/icon-alarm-rectified-outlined.js';
@@ -54,6 +57,11 @@ import {
 import {lowSilencedA, lowSilencedB} from './icons/icon-low-silenced.js';
 import {lowRectifiedA, lowRectifiedB} from './icons/icon-low-rectified.js';
 import {lowAcknowledged} from './icons/icon-low-acknowledged.js';
+import {
+  criticalAcknowledgedOutline,
+  diagnosticOutline,
+  lowAcknowledgedOutline,
+} from './icons/outline-placeholders.js';
 import {FlashingController} from '../../palettes/flashing-controller.js';
 
 enum AlertIconState {
@@ -163,6 +171,7 @@ const mapping = {
  * - **Flashing:** Two SVG layers alternate at the design tempo (fast for critical/alarm/high, slow for warning/medium, very slow for low and for every rectified alert); acknowledged icons are steady.
  * - **Adaptive Styling:** Applies different CSS variables for alarm and warning types to allow for distinct visual cues (e.g., color, blink timing).
  * - **Scalable:** Designed to fit any container size; scales with its parent element.
+ * - **Outline:** `outline` draws every type and state as an unfilled shape in the neutral element color; an outline icon never flashes.
  *
  * ## Usage Guidelines
  * Use `obc-alert-icon` to visually represent the status of alarms or warnings in notification panels, alert lists, or system status areas. The blinking effect is intended to draw user attention to active or recent alert conditions. Select the appropriate `name` value to match the alert state you wish to indicate.
@@ -186,6 +195,9 @@ const mapping = {
  * @property flashingSpeed - Flash tempo: `default` resolves from the alert type and state,
  *   `fast`, `slow`, `very-slow` force a tempo, `fixed` never flashes. Acknowledged icons are
  *   always steady.
+ * @property outline - Draws the icon as an unfilled outline in the neutral element color
+ *   instead of the filled alert color. Every type and state has an outline form, and an
+ *   outline icon is always steady, whatever `flashingSpeed` says.
  * @availableWhen acknowledged type in [Alarm, Warning, LevelCritical, LevelHigh, LevelMedium, LevelLow]
  * @availableWhen active type in [Alarm, Warning, LevelCritical, LevelHigh, LevelMedium, LevelLow]
  * @stable
@@ -198,6 +210,7 @@ export class ObcAlertIcon extends LitElement {
   @property({type: Boolean}) acknowledged?: boolean;
   @property({type: Boolean}) active?: boolean;
   @property({type: Boolean}) silenced?: boolean;
+  @property({type: Boolean}) outline = false;
 
   @property({type: String}) flashingSpeed: FlashingSpeed =
     FlashingSpeed.Default;
@@ -209,7 +222,7 @@ export class ObcAlertIcon extends LitElement {
 
   get resolvedFlashingSpeed(): ResolvedFlashingSpeed {
     // Caution and diagnostic have no flashing glyph pair, whatever the speed.
-    if (this.acknowledged || !this.icon) {
+    if (this.acknowledged || this.outline || !this.icon) {
       return FlashingSpeed.Fixed;
     }
     return resolveFlashingSpeed(
@@ -294,9 +307,17 @@ export class ObcAlertIcon extends LitElement {
   }
 
   private renderStaticIcon(): TemplateResult | typeof nothing {
+    if (this.outline) {
+      const steady = this.renderOutlineStaticIcon();
+      if (steady) {
+        return html`${steady}`;
+      }
+    }
     // Caution and diagnostic always show a fixed symbol, regardless of state.
     if (this._effectiveType === AlertType.Caution) {
-      return html`<obi-caution-color-iec usecsscolor></obi-caution-color-iec>`;
+      return html`<obi-caution-acknowledged
+        usecsscolor
+      ></obi-caution-acknowledged>`;
     }
     if (this._effectiveType === AlertType.LevelDiagnostic) {
       return html`<obi-diagnostic-badge
@@ -343,7 +364,44 @@ export class ObcAlertIcon extends LitElement {
       }
     }
     // Steady but still owed an ACK, such as with a `fixed` flashing speed.
-    return this.icon ? html`${this.icon.a}` : nothing;
+    if (!this.icon) {
+      return nothing;
+    }
+    // Layer b of each filled pair is its outline glyph.
+    return html`${this.outline ? this.icon.b : this.icon.a}`;
+  }
+
+  /** Outline glyphs with no outlined counterpart among the filled ones. */
+  private renderOutlineStaticIcon(): TemplateResult | null {
+    if (this._effectiveType === AlertType.Caution) {
+      return html`<obi-caution-outlined usecsscolor></obi-caution-outlined>`;
+    }
+    if (this._effectiveType === AlertType.LevelDiagnostic) {
+      return html`${diagnosticOutline}`;
+    }
+    if (this._effectiveState !== AlertIconState.Acknowledged) {
+      return null;
+    }
+    if (this._effectiveType === AlertType.LevelCritical) {
+      return html`${criticalAcknowledgedOutline}`;
+    }
+    if (this._effectiveType === AlertType.LevelLow) {
+      return html`${lowAcknowledgedOutline}`;
+    }
+    switch (this.bamType) {
+      case AlertType.Alarm:
+        return html`<obi-alarm-acknowledged-outlined
+          usecsscolor
+        ></obi-alarm-acknowledged-outlined>`;
+      case AlertType.Warning:
+        // TODO(designer): Figma colours this glyph with the on-warning text
+        // colour, dark in dusk and night; the element colour keeps it visible.
+        return html`<obi-warning-acknowledged-outlined
+          style="color: var(--element-active-color);"
+        ></obi-warning-acknowledged-outlined>`;
+      default:
+        return null;
+    }
   }
 
   override render() {

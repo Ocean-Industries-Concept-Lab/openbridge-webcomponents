@@ -374,15 +374,40 @@ export class ObcTextareaField extends LitElement {
     });
   }
 
+  private _pendingFocus?: ResizeObserver;
+  private _focusRequestId = 0;
+
   /**
-   * Safely focuses an element after a frame, checking that the component is still connected.
+   * Focuses an element after a frame, or once it is shown if it is hidden then.
+   * A hidden element ignores `focus()`, so a field that starts recording inside
+   * a closed panel would otherwise never hand focus over. Only the latest call counts.
    */
   private safeFocus(element: HTMLElement | undefined) {
+    this._pendingFocus?.disconnect();
+    this._pendingFocus = undefined;
+    const requestId = ++this._focusRequestId;
     requestAnimationFrame(() => {
-      if (this.isConnected && element) {
+      if (requestId !== this._focusRequestId) return;
+      if (!this.isConnected || !element) return;
+      if (element.checkVisibility()) {
         element.focus();
+        return;
       }
+      const observer = new ResizeObserver(() => {
+        if (!element.checkVisibility()) return;
+        observer.disconnect();
+        this._pendingFocus = undefined;
+        if (this.isConnected) element.focus();
+      });
+      this._pendingFocus = observer;
+      observer.observe(element);
     });
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this._pendingFocus?.disconnect();
+    this._pendingFocus = undefined;
   }
 
   private get isMessageType(): boolean {

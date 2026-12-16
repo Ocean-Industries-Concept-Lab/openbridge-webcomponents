@@ -1576,7 +1576,7 @@ function generateLabels(config: ExternalScaleConfig): SVGTemplateResult[] {
   if (!config.labels) return [];
 
   const fontFamily = 'var(--font-family-main)';
-  const fontColor = 'var(--instrument-tick-mark-label-secondary-color)';
+  const fontColor = 'var(--instrument-label-secondary-color)';
   const fontSize =
     'calc(var(--global-typography-ui-label-font-size) / var(--scale, 1))';
 

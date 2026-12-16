@@ -1,8 +1,6 @@
-import {setProjectAnnotations} from '@storybook/web-components-vite';
 import {afterEach, beforeEach} from 'vitest';
-import {commands} from 'vitest/browser';
-import * as projectAnnotations from './preview.js';
-import {vis, visAnnotations} from 'storybook-addon-vis/vitest-setup';
+import {vis} from 'storybook-addon-vis/vitest-setup';
+import {allAnimations} from './animations.js';
 
 // Disable all animations and transitions to prevent flaky visual tests
 const style = document.createElement('style');
@@ -16,29 +14,18 @@ style.textContent = `
 `;
 document.head.appendChild(style);
 
-// This is an important step to apply the right configuration when testing your
-// stories.
-// More info at:
-// https://storybook.js.org/docs/api/portable-stories/portable-stories-vitest#setprojectannotations
-setProjectAnnotations([projectAnnotations, visAnnotations]);
-
 // storybook-addon-vis captures and compares the screenshot in an afterEach hook.
-vis.setup();
+// fullPage keeps a story taller than the 900 px viewport whole instead of blank below it.
+vis.setup({fullPage: true});
 
-// Chromium hovers whatever sits under the pointer's starting point, (0, 0).
-// @storybook/addon-vitest registers this command to move the pointer off the
-// page, but only calls it when browser mode is on in the root config, not here.
-const storybookCommands = commands as typeof commands & {
-  resetMousePosition: () => Promise<void>;
-};
-beforeEach(() => storybookCommands.resetMousePosition());
-
-// Web Animations ignore the zeroed CSS durations above. Park every animation
-// 100 ms into its cycle, inside the on phase of all alert flash tempos, so a
-// snapshot never lands in an off phase. Registered after vis.setup(): Vitest
-// runs afterEach hooks last-registered first, so this precedes the capture.
-afterEach(() => {
-  for (const animation of document.getAnimations()) {
+// Parks every animation 100 ms in, inside the on phase of every flash tempo, after
+// two frames so a late re-render's animation is caught too. Registered after
+// vis.setup(): afterEach hooks run last-registered first, so this precedes the capture.
+afterEach(async () => {
+  for (let frame = 0; frame < 2; frame++) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+  for (const animation of allAnimations()) {
     animation.currentTime = 100;
     animation.pause();
   }

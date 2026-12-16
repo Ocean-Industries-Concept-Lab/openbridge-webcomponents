@@ -13,6 +13,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 // One pass covers every theme: with colour contrast off, the rules that
 // remain give the same answer in all four.
 export default defineConfig({
+  // Selects this pass's annotations in .storybook/test-pass-annotations.ts.
+  define: {__OBC_TEST_PASS__: JSON.stringify('a11y')},
   plugins: [
     storybookTest({
       configDir: path.join(dirname, '.storybook'),
