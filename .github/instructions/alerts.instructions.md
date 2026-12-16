@@ -163,12 +163,18 @@ in `iec-62923-alert-glyphs.ts`, apart from the IEC 62923 standard.
 
 ## The components
 
+- `obc-alert-button-experimental` is `obc-alert-button` without `AlertType`
+  and without the global counter: a palette `color` and an explicit
+  `flashingSpeed`, which the application takes from its standard. It reads
+  no standard itself (#1469); counters by criticality are #1473.
 - `obc-alert-icon-experimental` cross-fades the two frames of a glyph through
   `FlashingController`. It fills the box it sits in, like the stable
   `obc-alert-icon`: its host stays inline, and a spec pins it.
 - `obc-alert-menu-item-experimental` takes `criticality` and
   `state`, draws the icon itself, shows the first two offered actions as
-  buttons and fires `action-click` with the action's id.
+  buttons and fires `action-click` with the action's id. `showActions`
+  `false` leaves the action column empty, the glyph included, for a list
+  that only shows alerts (#1469).
 - `obc-alert-list-experimental` filters its slotted items by `filterId` and
   owns their `hidden` attribute; a host that gives slotted items
   `display: block` adds `::slotted([hidden]) { display: none; }`.
