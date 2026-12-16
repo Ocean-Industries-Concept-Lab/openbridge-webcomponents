@@ -1,7 +1,7 @@
 import {LitElement, html, css, TemplateResult, nothing} from 'lit';
 import {property} from 'lit/decorators.js';
 import {classMap} from 'lit/directives/class-map.js';
-import '../../icons/icon-caution-color-iec.js';
+import '../../icons/icon-caution-acknowledged.js';
 import {customElement} from '../../decorator.js';
 import {
   AlertType,
@@ -296,7 +296,9 @@ export class ObcAlertIcon extends LitElement {
   private renderStaticIcon(): TemplateResult | typeof nothing {
     // Caution and diagnostic always show a fixed symbol, regardless of state.
     if (this._effectiveType === AlertType.Caution) {
-      return html`<obi-caution-color-iec usecsscolor></obi-caution-color-iec>`;
+      return html`<obi-caution-acknowledged
+        usecsscolor
+      ></obi-caution-acknowledged>`;
     }
     if (this._effectiveType === AlertType.LevelDiagnostic) {
       return html`<obi-diagnostic-badge
