@@ -137,7 +137,6 @@ export const InCommandWithSilhouette = {
 } satisfies Story;
 
 export const NotInCommand = {
-  name: 'Not In Command',
   args: {
     storyState: MainEngineStoryState.notInCommand,
     rpmValue: 0.34,
@@ -157,7 +156,6 @@ export const NotInCommandWithSilhouette = {
 } satisfies Story;
 
 export const ReverseThrust = {
-  name: 'Reverse Thrust',
   args: {
     storyState: MainEngineStoryState.inCommand,
     rpmValue: 0.42,
@@ -167,7 +165,6 @@ export const ReverseThrust = {
 } satisfies Story;
 
 export const LowAhead = {
-  name: 'Low Ahead',
   args: {
     storyState: MainEngineStoryState.inCommand,
     rpmValue: 0.34,
@@ -177,7 +174,6 @@ export const LowAhead = {
 } satisfies Story;
 
 export const LowAstern = {
-  name: 'Low Astern',
   args: {
     storyState: MainEngineStoryState.inCommand,
     rpmValue: 0.34,

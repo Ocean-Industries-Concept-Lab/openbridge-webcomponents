@@ -34,12 +34,15 @@ export type ObcAlertMenuItemExperimentalActionClickEvent = CustomEvent<{
  *   defines for that, such as the IEC 62923 "acknowledge not allowed" icon.
  * - **Text:** `title`, `description`, `day` and `time`, as slots or
  *   properties, and an optional secondary `icon`.
+ * - **Read-only:** `showActions` set to `false` leaves the action column
+ *   empty, buttons and glyph alike, whatever the state offers.
  *
  * ### Usage Guidelines
  * Place the items in `obc-alert-menu-experimental` or
  * `obc-alert-list-experimental`, which show and hide them by the filters
  * their states are included in. Update `state` when the alert changes; the
- * item never changes it itself.
+ * item never changes it itself. A list that only shows alerts, such as a
+ * summary card, sets `showActions` to `false`.
  *
  * @property criticality - How critical the alert is, in the terms of its standard.
  * @property state - Where the alert stands, in the terms of its standard.
@@ -51,6 +54,7 @@ export type ObcAlertMenuItemExperimentalActionClickEvent = CustomEvent<{
  * @property open - Whether the item is expanded; a click on the item toggles it.
  * @property size - Whether the text takes one line or several.
  * @property animateIntro - Whether the item plays its intro animation; the alert list sets it for new items.
+ * @property showActions - Whether the action column shows the buttons of the actions the state offers, or the glyph its standard shows where it offers none. `false` leaves the column empty. Set it from JavaScript: it defaults to `true` and has no attribute.
  * @slot title - Title content; the `title` property when left empty.
  * @slot description - Description content; the `description` property when left empty.
  * @slot icon - Secondary icon, such as the source of the alert.
@@ -74,6 +78,7 @@ export class ObcAlertMenuItemExperimental extends LitElement {
   @property({type: String}) size: ObcMessageMenuItemSize =
     ObcMessageMenuItemSize.SingleLine;
   @property({type: Boolean}) animateIntro = false;
+  @property({type: Boolean, attribute: false}) showActions = true;
 
   private get stateDefinition() {
     return findAlertStateDefinition({
@@ -83,6 +88,9 @@ export class ObcAlertMenuItemExperimental extends LitElement {
   }
 
   private get actionIdsShownAsButtons(): readonly string[] {
+    if (!this.showActions) {
+      return [];
+    }
     return (this.stateDefinition?.offeredActions ?? []).slice(0, 2);
   }
 
@@ -111,8 +119,9 @@ export class ObcAlertMenuItemExperimental extends LitElement {
   }
 
   override render() {
-    const offersNoAction = this.actionIdsShownAsButtons.length === 0;
-    const glyphShownInsteadOfActions = offersNoAction
+    const glyphColumnIsShown =
+      this.showActions && this.actionIdsShownAsButtons.length === 0;
+    const glyphShownInsteadOfActions = glyphColumnIsShown
       ? this.stateDefinition?.glyphShownInsteadOfActions
       : undefined;
     return html`
@@ -126,7 +135,7 @@ export class ObcAlertMenuItemExperimental extends LitElement {
         .size=${this.size}
         .open=${this.open}
         .hasSecondaryIcon=${this.hasIcon}
-        .hasTrailingIcon=${offersNoAction}
+        .hasTrailingIcon=${glyphColumnIsShown}
         enhancedIcon
         hasPrimaryIcon
         @message-click=${this.handleMessageClick}

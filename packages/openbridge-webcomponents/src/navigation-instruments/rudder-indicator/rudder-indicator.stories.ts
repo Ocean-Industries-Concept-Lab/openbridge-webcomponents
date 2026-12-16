@@ -63,7 +63,6 @@ export const InCommand = {
 } satisfies Story;
 
 export const NotInCommand = {
-  name: 'Not In Command',
   args: {
     angle: 45,
     setpoint: 38,
@@ -102,7 +101,6 @@ export const AngleZero = {
 } satisfies Story;
 
 export const Angle90 = {
-  name: 'Angle 90',
   args: {
     angle: 90,
     setpoint: 38,

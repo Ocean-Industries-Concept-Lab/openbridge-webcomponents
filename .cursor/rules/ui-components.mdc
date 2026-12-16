@@ -78,6 +78,11 @@ button item and Alert button (#1236).
   `obc-alert-button` forwards its properties to the item, the global counter
   and its `globalCounterType` included (a flat button drops it), and adds the
   silence button and the breakpoints; it never draws a bell of its own.
+- The item's `color` (`ObcAlertButtonColor`) replaces `alertType` when set:
+  it picks the two-tone bell and the `enhanced` fill, and the tempo is
+  `flashingSpeed` alone, `default` meaning steady. The two-tone bells differ
+  only in colour. `obc-alert-button-experimental` sets only `color`
+  ([`alerts.md`](../../docs/agents/alerts.md), #1469).
 - `globalCounterType` is the counter item's `type`, the Figma Alert counter
   item's `Type` axis: `badges` or `alert-level` (the Unacked type is #1237).
   The shelved count is a neutral badge with the `timer-2` icon in both types,

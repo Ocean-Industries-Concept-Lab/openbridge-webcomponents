@@ -1,6 +1,4 @@
-import {setProjectAnnotations} from '@storybook/html-vite'
-import * as projectAnnotations from './preview.js'
-import {vis, visAnnotations} from 'storybook-addon-vis/vitest-setup'
+import {vis} from 'storybook-addon-vis/vitest-setup'
 
 // Disable animations for deterministic visual snapshots
 const style = document.createElement('style')
@@ -13,7 +11,5 @@ style.textContent = `
   }
 `
 document.head.appendChild(style)
-
-setProjectAnnotations([projectAnnotations, visAnnotations])
 
 vis.setup()

@@ -133,7 +133,6 @@ export const PortStarboardNegative = {
 } satisfies Story;
 
 export const WithSilhouette = {
-  name: 'With Silhouette',
   args: {
     visualState: VisualState.InCommand,
     azimuth: 0,

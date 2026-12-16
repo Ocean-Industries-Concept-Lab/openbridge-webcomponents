@@ -332,6 +332,9 @@ const renderProgressStateColumn = (
                     <div style=${itemLabelStyle}>${titleType}</div>
                     ${renderSequenceCard({
                       ...base,
+                      // The meta's Single title type gates `subtitle` out of
+                      // the args, but this column draws every title type.
+                      subtitle: base.subtitle ?? meta.args.subtitle,
                       ...overrides,
                       progressType,
                       state,

@@ -13,8 +13,8 @@ import '../icons/icon-running.js';
 import '../icons/icon-running-color-iec.js';
 import '../icons/icon-leaf.js';
 import '../icons/icon-ai-simulation.js';
-import '../icons/icon-caution-google.js';
-import '../icons/icon-caution-color-iec.js';
+import '../icons/icon-caution.js';
+import '../icons/icon-caution-acknowledged.js';
 import '../icons/icon-warning-google.js';
 import '../icons/icon-warning-unacknowledged-iec.js';
 import '../icons/icon-alarm.js';
@@ -65,10 +65,10 @@ describe('adviceGlyph', () => {
   it('switches an alert category to its IEC icon while triggered, and nothing else', () => {
     expect(
       adviceGlyph(AdviceCategory.caution, AdviceState.enabled).source
-    ).toBe('obi-caution-google');
+    ).toBe('obi-caution');
     expect(
       adviceGlyph(AdviceCategory.caution, AdviceState.triggered).source
-    ).toBe('obi-caution-color-iec');
+    ).toBe('obi-caution-acknowledged');
     expect(
       adviceGlyph(AdviceCategory.optimal, AdviceState.triggered).source
     ).toBe('obi-notification-advice');

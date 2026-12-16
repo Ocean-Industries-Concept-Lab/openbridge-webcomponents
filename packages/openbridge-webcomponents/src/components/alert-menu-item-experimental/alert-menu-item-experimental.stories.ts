@@ -30,6 +30,7 @@ const meta: Meta<ObcAlertMenuItemExperimental> = {
     description: 'Port main engine temperature exceeds normal operating range',
     time: '14:30:00',
     size: ObcMessageMenuItemSize.SingleLine,
+    showActions: true,
   },
   argTypes: {
     size: {
@@ -56,6 +57,7 @@ const meta: Meta<ObcAlertMenuItemExperimental> = {
       .description=${args.description}
       .time=${args.time}
       .size=${args.size}
+      .showActions=${args.showActions}
       @action-click=${moveIec62923ItemToStateAfterAction}
       style="width: 480px"
     ></obc-alert-menu-item-experimental>`;
@@ -77,6 +79,20 @@ export const AcknowledgeNotAllowed: Story = {
       description: {
         story:
           'The state offers no action, so the item shows the glyph IEC 62923 defines for an alert that is acknowledged somewhere else.',
+      },
+    },
+  },
+};
+
+export const ReadOnly: Story = {
+  args: {
+    showActions: false,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'For a list that only shows alerts, such as a summary card: the action column stays empty, although the state offers acknowledge.',
       },
     },
   },

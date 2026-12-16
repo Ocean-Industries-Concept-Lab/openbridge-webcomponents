@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {render} from 'vitest-browser-lit';
-import {page, userEvent} from '@vitest/browser/context';
+import {page, userEvent} from 'vitest/browser';
 import {html} from 'lit';
 import '../../main.css';
 import './transmitter-stack.js';
