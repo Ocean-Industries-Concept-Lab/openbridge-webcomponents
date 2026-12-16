@@ -27,8 +27,9 @@ npx vitest run --project storybook --update 'component-name'   # WRONG
 ```
 
 Written after the flag, the name is consumed as the flag's value and the **full
-suite runs in update mode**, silently rewriting unrelated flaky baselines. This
-is the single most damaging mistake in this area.
+suite runs in update mode**, silently rewriting unrelated flaky baselines and
+deleting every unused one. This is the single most damaging mistake in this
+area.
 
 Always re-run without `--update` afterwards to confirm the new baselines are
 stable.
@@ -40,10 +41,20 @@ matches nothing and exits with "No test files found":
 npx vitest run --project storybook heat-pump heat-exchanger hydraulic-separator --update
 ```
 
-`--update` never prunes. A renamed or removed story leaves its
-`<story>-auto.png` behind, and a rewritten story file leaves the whole
-`__baselines__/<family>/<file>.stories.ts/` folder stale — `git rm` those before
-regenerating.
+`--update` writes what is missing and deletes what is unused:
+
+- A story without a baseline fails every run, locally and in CI, until
+  `--update` writes one and it is committed.
+- In the folder of each stories file that ran, `--update` deletes every
+  baseline no story produces any more: a renamed or removed story, or one that
+  gained `skip-test` or `!snapshot`. A plain run lists them as obsolete. A
+  story that failed or was skipped keeps its baseline.
+- A renamed or deleted stories file leaves its whole
+  `__baselines__/<family>/<file>.stories.ts/` folder behind: the plugin sweeps
+  the folders of files that are gone only in a run without `--project`, so
+  `git rm` that folder.
+
+The PR body names the deleted baselines like the moved ones.
 
 Run `npm run analyze` before the first run of a new component's stories (see
 below); without the manifest the args never reach the element and the
@@ -155,8 +166,8 @@ anti-aliasing differed between CI runners even when every devcontainer run was
 identical (#1222). That was measured when the harness captured stories at
 about 0.8 of their CSS size; the capture is 1:1 now, and the tags stay until a
 run shows the runners agree. Pin the layout fact in a
-`.spec.ts` instead, and `git rm` the orphaned baseline — `--update` never
-prunes.
+`.spec.ts` instead; the next `--update` of that component deletes the orphaned
+baseline.
 
 Web Animations (alert flashing) ignore the zeroed CSS durations, so an
 `afterEach` in `vitest.setup.ts` parks every animation at 100 ms, inside the

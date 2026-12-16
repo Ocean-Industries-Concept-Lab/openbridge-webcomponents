@@ -71,8 +71,10 @@ npx vitest run --project storybook <name>                    # re-run without it
 git status                                                   # only __vis__/linux/__baselines__/<family>/<name>… may have moved
 ```
 
-- `--update` never prunes: `git rm` the baselines of a renamed or removed
-  story first.
+- A new story fails every run until `--update` writes its first baseline.
+  `--update` also deletes the baselines in the folders it ran that no story
+  produces any more; a renamed or deleted stories file leaves its whole folder
+  behind, so `git rm` that one.
 - A failed spec run leaves a screenshot of the page under
   `.vitest/attachments/failure-screenshots/` (ignored).
 - Compare the cropped baseline with every Figma variant value
