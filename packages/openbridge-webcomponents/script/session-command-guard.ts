@@ -32,10 +32,9 @@ interface Word {
 }
 
 /**
- * Text that runs its command substitutions, a double-quoted string or an
- * unquoted heredoc body, read from `start` to an unescaped `close` or the
- * end: the text with its escapes resolved, where it stopped, and the script
- * of each `$(…)` and backtick substitution in it.
+ * A double-quoted string or an unquoted heredoc body, from `start` to an
+ * unescaped `close`: its text, where it stopped, and the script of each `$(…)`
+ * and backtick substitution in it, which the shell runs.
  */
 function expanding(
   source: string,
@@ -94,74 +93,29 @@ function closingParen(source: string, open: number): number {
 
 const SHELLS = ['sh', 'bash', 'dash', 'zsh'];
 
-/** Whether a line runs a shell that reads its script from stdin, such as `bash <<EOF` or `cat <<EOF | sh`. */
-function feedsShell(line: string): boolean {
-  return parse(line).commands.some((words) => {
-    const texts = words.map((w) => w.text);
-    const {at} = programOf(texts);
-    return (
-      SHELLS.includes(programName(texts[at] ?? '')) &&
-      !texts.slice(at + 1).some((w) => /^-\w*c\w*$/.test(w))
-    );
-  });
+/** Whether a simple command runs a shell that reads its script from stdin, such as `bash` or `sh -s`. */
+function readsStdin(words: Word[]): boolean {
+  const texts = words.map((w) => w.text);
+  const {at} = programOf(texts);
+  return (
+    SHELLS.includes(programName(texts[at] ?? '')) &&
+    !texts.slice(at + 1).some((w) => /^-\w*c\w*$/.test(w))
+  );
 }
 
 /**
- * The command without the bodies of its heredocs, and the scripts those
- * bodies run: a body a shell reads is a script, and an unquoted one runs its
- * command substitutions. A quoted body for any other program is text.
- */
-function heredocs(command: string): {rest: string; scripts: string[]} {
-  const kept: string[] = [];
-  const scripts: string[] = [];
-  let body: {
-    terminator: string;
-    lines: string[];
-    script: boolean;
-    expands: boolean;
-  } | null = null;
-  const flush = () => {
-    if (!body) return;
-    const text = body.lines.join('\n');
-    if (body.script) scripts.push(text);
-    else if (body.expands) scripts.push(...expanding(text, 0, '').scripts);
-    body = null;
-  };
-  for (const line of command.split('\n')) {
-    if (body) {
-      if (line.trim() === body.terminator) flush();
-      else body.lines.push(line);
-      continue;
-    }
-    kept.push(line);
-    const heredoc = /<<-?\s*(['"]?)([\w-]+)\1/.exec(line);
-    if (heredoc) {
-      const rest =
-        line.slice(0, heredoc.index) +
-        ' ' +
-        line.slice(heredoc.index + heredoc[0].length);
-      body = {
-        terminator: heredoc[2],
-        lines: [],
-        script: feedsShell(rest),
-        expands: heredoc[1] === '',
-      };
-    }
-  }
-  flush();
-  return {rest: kept.join('\n'), scripts};
-}
-
-/**
- * The command split into simple commands, each as its words, the way a shell
- * splits it: quotes hold a word together, and `;`, `&`, `|`, a newline, a
- * parenthesis or a command substitution ends a command. `scripts` are what
- * runs inside a double-quoted string or a heredoc, to be read on their own.
+ * The command split into simple commands the way a shell splits it, and the
+ * `scripts` that run inside a double-quoted string or a heredoc: a body a
+ * shell reads, or the command substitutions of an unquoted one.
  */
 function parse(command: string): {commands: Word[][]; scripts: string[]} {
+  const source = command;
   const commands: Word[][] = [];
+  const scripts: string[] = [];
   let words: Word[] = [];
   let word: Word | null = null;
+  let heredocs: {terminator: string; expands: boolean}[] = [];
+  let lineStart = 0;
   const add = (text: string, quoted = false) => {
     word ??= {text: '', quoted: false};
     word.text += text;
@@ -176,9 +130,36 @@ function parse(command: string): {commands: Word[][]; scripts: string[]} {
     if (words.length) commands.push(words);
     words = [];
   };
-  const {rest: source, scripts} = heredocs(command);
+  /** Reads the bodies of the line's heredocs after the newline at `at`; an unterminated one is read as commands. */
+  const readBodies = (at: number): number => {
+    let next = at + 1;
+    const shell = commands.slice(lineStart).some(readsStdin);
+    for (const {terminator, expands} of heredocs) {
+      const lines: string[] = [];
+      let pos = next;
+      let found = false;
+      while (pos <= source.length && !found) {
+        const end = source.indexOf('\n', pos);
+        const stop = end < 0 ? source.length : end;
+        const line = source.slice(pos, stop);
+        pos = stop + 1;
+        found = line.trim() === terminator;
+        if (!found) lines.push(line);
+      }
+      if (!found) break;
+      const body = lines.join('\n');
+      if (shell) scripts.push(body);
+      else if (expands) scripts.push(...expanding(body, 0, '').scripts);
+      next = pos;
+    }
+    heredocs = [];
+    return next - 1;
+  };
   for (let i = 0; i < source.length; i++) {
     const c = source[i];
+    const heredoc = source.startsWith('<<<', i)
+      ? null
+      : /^<<-?[ \t]*(['"]?)([\w-]+)\1/.exec(source.slice(i, i + 256));
     if (c === "'") {
       const end = source.indexOf("'", i + 1);
       const stop = end < 0 ? source.length : end;
@@ -194,10 +175,31 @@ function parse(command: string): {commands: Word[][]; scripts: string[]} {
       i++;
     } else if (c === ' ' || c === '\t') {
       endWord();
+    } else if (c === '#' && word === null) {
+      const end = source.indexOf('\n', i);
+      i = (end < 0 ? source.length : end) - 1;
+    } else if (source.startsWith('$((', i)) {
+      const end = source.indexOf('))', i + 3);
+      const stop = end < 0 ? source.length : end + 2;
+      add(source.slice(i, stop));
+      i = stop - 1;
     } else if (c === '$' && source[i + 1] === '(') {
       endCommand();
       i++;
-    } else if (';&|\n()`'.includes(c)) {
+    } else if (source.startsWith('<<<', i)) {
+      add('<<<');
+      i += 2;
+    } else if (heredoc) {
+      endWord();
+      add(`<<${heredoc[2]}`);
+      endWord();
+      heredocs.push({terminator: heredoc[2], expands: heredoc[1] === ''});
+      i += heredoc[0].length - 1;
+    } else if (c === '\n') {
+      endCommand();
+      if (heredocs.length) i = readBodies(i);
+      lineStart = commands.length;
+    } else if (';&|()`'.includes(c)) {
       endCommand();
     } else {
       add(c);
@@ -218,27 +220,102 @@ export function simpleCommands(command: string): string[][] {
   );
 }
 
-/** The programs that run the command after them. */
-const WRAPPERS = ['env', 'command', 'exec', 'nohup', 'time', 'sudo'];
+/** Reserved words a command can follow, as in `if git …; then git …; fi`. */
+const KEYWORDS = [
+  'if',
+  'then',
+  'elif',
+  'else',
+  'while',
+  'until',
+  'do',
+  '!',
+  '{',
+];
+
+/**
+ * The programs that run the command after them, with the options that take
+ * the next word as their value, and the operands they read before it.
+ */
+const WRAPPERS = new Map<string, {values?: string[]; operands?: number}>([
+  ['env', {values: ['-u', '--unset', '-C', '--chdir', '-S', '--split-string']}],
+  ['command', {}],
+  ['exec', {values: ['-a']}],
+  ['nohup', {}],
+  ['time', {values: ['-f', '--format', '-o', '--output']}],
+  ['nice', {values: ['-n', '--adjustment']}],
+  ['stdbuf', {values: ['-i', '-o', '-e']}],
+  ['timeout', {values: ['-s', '--signal', '-k', '--kill-after'], operands: 1}],
+  [
+    'xargs',
+    {
+      values: [
+        '-a',
+        '--arg-file',
+        '-d',
+        '--delimiter',
+        '-E',
+        '-I',
+        '-L',
+        '-n',
+        '--max-args',
+        '-P',
+        '--max-procs',
+        '-s',
+        '--max-chars',
+      ],
+    },
+  ],
+  [
+    'sudo',
+    {
+      values: [
+        '-u',
+        '--user',
+        '-g',
+        '--group',
+        '-h',
+        '--host',
+        '-p',
+        '--prompt',
+        '-C',
+        '--close-from',
+        '-D',
+        '--chdir',
+        '-r',
+        '--role',
+        '-t',
+        '--type',
+        '-T',
+        '--command-timeout',
+        '-U',
+        '--other-user',
+      ],
+    },
+  ],
+]);
 
 const programName = (word: string) =>
   path.basename(word).replace(/\.exe$/i, '');
 
 /**
- * Where the program of a simple command sits, past its variable assignments
- * and wrappers such as `env`, and the variables it runs with.
+ * Where the program of a simple command sits, past reserved words, variable
+ * assignments and wrappers such as `env`, and the variables it runs with.
  */
 function programOf(words: string[]): {at: number; env: string[]} {
   const env: string[] = [];
   let i = 0;
   for (;;) {
-    while (i < words.length && /^[A-Za-z_]\w*=/.test(words[i])) {
-      env.push(words[i++]);
+    for (; i < words.length; i++) {
+      if (/^[A-Za-z_]\w*=/.test(words[i])) env.push(words[i]);
+      else if (!KEYWORDS.includes(words[i])) break;
     }
-    if (i >= words.length || !WRAPPERS.includes(programName(words[i]))) {
-      return {at: i, env};
+    const wrapper = WRAPPERS.get(programName(words[i] ?? ''));
+    if (i >= words.length || !wrapper) return {at: i, env};
+    for (i++; i < words.length && words[i].startsWith('-'); i++) {
+      if (wrapper.values?.includes(words[i])) i++;
     }
-    for (i++; i < words.length && words[i].startsWith('-'); i++);
+    i += wrapper.operands ?? 0;
   }
 }
 
@@ -398,6 +475,7 @@ export function refusal(command: string, pushChecked = false): string | null {
       }
       const end = git.args.indexOf('--');
       const options = end < 0 ? git.args : git.args.slice(0, end);
+      const pushArgs = git.args.filter((_, at) => at !== end);
       if (
         HOOKED.includes(git.sub) &&
         options.some((a) => a.startsWith('--no-veri'))
@@ -425,13 +503,10 @@ export function refusal(command: string, pushChecked = false): string | null {
       }
       if (
         git.sub === 'push' &&
-        options.some(
-          (a) =>
-            a === '--force' ||
-            a === '--mirror' ||
-            shortFlag('f')(a) ||
-            a.startsWith('+')
-        )
+        (options.some(
+          (a) => a === '--force' || a === '--mirror' || shortFlag('f')(a)
+        ) ||
+          pushArgs.some((a) => a.startsWith('+')))
       ) {
         return 'A force push rewrites a branch others may have pulled. On a branch only you have pushed to, use --force-with-lease (docs/agents/development-cycle.md § 7).';
       }
@@ -440,7 +515,7 @@ export function refusal(command: string, pushChecked = false): string | null {
         !checked[i] &&
         !programOf(words).env.includes(PUSH_CHECK) &&
         !options.includes('--help') &&
-        !deletesOnly(options)
+        !deletesOnly(pushArgs)
       ) {
         return `Push with ${PUSH_CHECK} in front of git push, or after $env:OB_PRE_PUSH_CHECK=1; in PowerShell, so the pre-push hook runs npm run check first, and give the command a timeout of 5 minutes (docs/agents/development-cycle.md § 5).`;
       }

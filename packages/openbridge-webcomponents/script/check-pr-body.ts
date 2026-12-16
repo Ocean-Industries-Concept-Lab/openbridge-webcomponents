@@ -102,14 +102,55 @@ export function addedA11yStories(
     .map(([story]) => story);
 }
 
+/**
+ * A path as git prints it, unquoted: git quotes a path with a quote, a
+ * backslash or a control character in it, and escapes those as in C.
+ */
+export function gitPath(field: string): string {
+  if (!field.startsWith('"') || !field.endsWith('"')) return field;
+  const quoted = field.slice(1, -1);
+  const bytes: number[] = [];
+  const escapes: Record<string, number> = {
+    a: 7,
+    b: 8,
+    t: 9,
+    n: 10,
+    v: 11,
+    f: 12,
+    r: 13,
+  };
+  for (let i = 0; i < quoted.length; i++) {
+    const octal = /^\\([0-7]{3})/.exec(quoted.slice(i));
+    if (octal) {
+      bytes.push(parseInt(octal[1], 8));
+      i += 3;
+    } else if (quoted[i] === '\\') {
+      const c = quoted[++i] ?? '';
+      bytes.push(escapes[c] ?? c.charCodeAt(0));
+    } else {
+      const char = String.fromCodePoint(quoted.codePointAt(i) ?? 0);
+      bytes.push(...Buffer.from(char));
+      i += char.length - 1;
+    }
+  }
+  return Buffer.from(bytes).toString('utf8');
+}
+
+/** The file a unified diff's `+++` line names, or '' for a deleted file. */
+function diffTarget(line: string): string | undefined {
+  if (!line.startsWith('+++ ')) return undefined;
+  const target = gitPath(line.slice(4));
+  return target.startsWith('b/') ? target.slice(2) : '';
+}
+
 /** Stories files whose added lines carry an opt-out tag, from a unified diff. */
 export function filesAddingOptOuts(diff: string): string[] {
   const files = new Set<string>();
   let file = '';
   for (const line of diff.split('\n')) {
-    const header = /^\+\+\+ b\/(.+)$/.exec(line);
-    if (header) {
-      file = header[1];
+    const target = diffTarget(line);
+    if (target !== undefined) {
+      file = target;
       continue;
     }
     if (
@@ -147,11 +188,9 @@ export const CHECK_FILES: RegExp[] = [
   /^\.coderabbit\.ya?ml$/,
 ];
 
-/** The changed files that are checks, by file name. */
+/** The changed files that are checks. */
 export function changedChecks(changedFiles: string[]): string[] {
-  return changedFiles
-    .filter((file) => CHECK_FILES.some((re) => re.test(file)))
-    .map((file) => path.basename(file));
+  return changedFiles.filter((file) => CHECK_FILES.some((re) => re.test(file)));
 }
 
 /** The `scripts` of a package.json; none when it is absent or does not parse. */
@@ -165,22 +204,21 @@ function scriptsOf(source?: string): Record<string, unknown> {
 }
 
 /**
- * `package.json`, when a package.json the PR changes adds, removes or edits a
- * lint, check, test, typecheck or format script. A dependency with a name
- * like one does not count.
+ * The package.json files whose lint, check, test, typecheck or format scripts
+ * the PR adds, removes or edits. A dependency named like one does not count.
  */
 export function filesEditingCheckScripts(changes: FileChange[]): string[] {
   const isCheck = (name: string) =>
     /^(lint|check|test|typecheck|format|fix-imports)[\w:.-]*$/.test(name);
-  return changes.some(({base, head}) => {
-    const before = scriptsOf(base);
-    const after = scriptsOf(head);
-    return [...new Set([...Object.keys(before), ...Object.keys(after)])]
-      .filter(isCheck)
-      .some((name) => before[name] !== after[name]);
-  })
-    ? ['package.json']
-    : [];
+  return changes
+    .filter(({base, head}) => {
+      const before = scriptsOf(base);
+      const after = scriptsOf(head);
+      return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+        .filter(isCheck)
+        .some((name) => before[name] !== after[name]);
+    })
+    .map(({file}) => file);
 }
 
 /** Whether `c` opens a string, template or regex literal after the code character `last`. */
@@ -276,7 +314,7 @@ export function weakenedSpecs(changes: FileChange[]): string[] {
       const after = testCounts(head);
       return after.cases < before.cases || after.expects < before.expects;
     })
-    .map(({file}) => path.basename(file));
+    .map(({file}) => file);
 }
 
 /**
@@ -316,9 +354,9 @@ function blankLiterals(line: string): string {
 }
 
 const DIRECTIVE =
-  /(\/\/|\/\*|<!--)\s*(eslint-disable(-next-line|-line)?|@ts-(expect-error|ignore|nocheck))(?![\w-])/;
+  /(\/\/|\/\*|<!--)\s*(eslint-disable(-next-line|-line)?|eslint-enable|@ts-(expect-error|ignore|nocheck))(?![\w-])/;
 const HTML_DIRECTIVE =
-  /(<!--)\s*(eslint-disable(-next-line|-line)?|@ts-(expect-error|ignore|nocheck))(?![\w-])/;
+  /(<!--)\s*(eslint-disable(-next-line|-line)?|eslint-enable|@ts-(expect-error|ignore|nocheck))(?![\w-])/;
 
 /** A suppression as the checks see it: the directive and the rules it turns off, without its reason. */
 interface Suppression {
@@ -347,10 +385,6 @@ function suppressionOn(text: string): Suppression | undefined {
   return {directive: directive[2], rules: [...new Set(rules)].sort()};
 }
 
-const same = (removed: Suppression, added: Suppression) =>
-  removed.directive === added.directive &&
-  removed.rules.join(' ') === added.rules.join(' ');
-
 /** Whether `removed` turned off at least what `added` does. */
 const covers = (removed: Suppression, added: Suppression) =>
   removed.directive === added.directive &&
@@ -359,35 +393,37 @@ const covers = (removed: Suppression, added: Suppression) =>
       added.rules.every((rule) => removed.rules.includes(rule))));
 
 /**
- * The added suppressions no removed one accounts for: first the identical
- * ones, then one that turned off the same rules or more, one for one.
+ * Whether a credit, a removed suppression or an added `eslint-enable`, pays
+ * a debt: an added suppression, or a removed `eslint-enable` that let a
+ * block run on. Removing the block's opener pays for its closer.
  */
-function unaccounted(
-  added: Suppression[],
-  removed: Suppression[]
-): Suppression[] {
-  const gone = [...removed];
-  const pass = (
-    left: Suppression[],
-    match: (removed: Suppression, added: Suppression) => boolean
-  ) =>
-    left.filter((suppression) => {
-      const at = gone.findIndex((other) => match(other, suppression));
-      if (at >= 0) gone.splice(at, 1);
-      return at < 0;
+const pays = (credit: Suppression, debt: Suppression) =>
+  (debt.directive === 'eslint-enable' &&
+    credit.directive === 'eslint-disable') ||
+  covers(credit, debt);
+
+/** The debts left unpaid when each credit pays at most one, matched so that most are paid. */
+function unpaid(debts: Suppression[], credits: Suppression[]): Suppression[] {
+  const payer: (number | undefined)[] = credits.map(() => undefined);
+  const pay = (debt: number, tried: Set<number>): boolean =>
+    credits.some((credit, at) => {
+      if (tried.has(at) || !pays(credit, debts[debt])) return false;
+      tried.add(at);
+      const held = payer[at];
+      if (held !== undefined && !pay(held, tried)) return false;
+      payer[at] = debt;
+      return true;
     });
-  return pass(pass(added, same), covers);
+  return debts.filter((_, debt) => !pay(debt, new Set()));
 }
 
 /**
- * Files that gain a lint or type-check suppression, from a unified diff. A
- * suppression that moves within a file, changes only its reason, or turns
- * off fewer rules than the one it replaces is not counted; one that turns off
- * more rules, or more lines (a block or file-wide one for a line one), is.
+ * Files that gain a lint or type-check suppression, from a unified diff: an
+ * added directive, or a removed `eslint-enable`, that nothing removed pays for.
  */
 export function filesAddingSuppressions(diff: string): string[] {
-  const added = new Map<string, Suppression[]>();
-  const removed = new Map<string, Suppression[]>();
+  const debts = new Map<string, Suppression[]>();
+  const credits = new Map<string, Suppression[]>();
   let file = '';
   let header = false;
   for (const line of diff.split('\n')) {
@@ -397,41 +433,54 @@ export function filesAddingSuppressions(diff: string): string[] {
       continue;
     }
     if (header) {
-      const target = /^\+\+\+ b\/(.+)$/.exec(line);
-      if (target) file = target[1];
+      const target = diffTarget(line);
+      if (target !== undefined) file = target;
       if (line.startsWith('@@')) header = false;
       continue;
     }
     if (!file || !/^[+-]/.test(line)) continue;
     const suppression = suppressionOn(line.slice(1));
     if (!suppression) continue;
-    const side = line.startsWith('+') ? added : removed;
+    const enable = suppression.directive === 'eslint-enable';
+    const side = line.startsWith('+') !== enable ? debts : credits;
     side.set(file, [...(side.get(file) ?? []), suppression]);
   }
-  return [...added]
-    .filter(
-      ([name, suppressions]) =>
-        unaccounted(suppressions, removed.get(name) ?? []).length > 0
-    )
-    .map(([name]) => path.basename(name));
+  return [...debts]
+    .filter(([name, owed]) => unpaid(owed, credits.get(name) ?? []).length > 0)
+    .map(([name]) => name);
+}
+
+/** A record of `git diff --name-status -z`: the status, then the path, or both paths of a rename. */
+export interface StatusRecord {
+  status: string;
+  paths: string[];
+}
+
+export function statusRecords(output: string): StatusRecord[] {
+  const fields = output.split('\0');
+  const records: StatusRecord[] = [];
+  for (let i = 0; fields[i];) {
+    const status = fields[i++];
+    const count = /^[RC]/.test(status) ? 2 : 1;
+    records.push({status, paths: fields.slice(i, i + count)});
+    i += count;
+  }
+  return records;
 }
 
 /**
- * The spec files among `git diff --name-status -M` lines, read at both ends
- * by `show`. A spec renamed to a name no test run collects counts as deleted.
+ * The spec files among the status records, read at both ends by `show`. A
+ * spec renamed to a name no test run collects counts as deleted.
  */
 export function specChangesFrom(
-  nameStatus: string,
+  records: StatusRecord[],
   show: (side: 'base' | 'head', file: string) => string | undefined
 ): FileChange[] {
   const isSpec = (file?: string) =>
     !!file && /\.(spec|test)\.[cm]?[jt]sx?$/.test(file);
-  return nameStatus
-    .split('\n')
-    .filter(Boolean)
-    .map((line) => line.split('\t'))
-    .filter(([, from, to]) => isSpec(from) || isSpec(to))
-    .map(([status, from, to]) => {
+  return records
+    .filter(({paths: [from, to]}) => isSpec(from) || isSpec(to))
+    .map(({status, paths: [from, to]}) => {
       const now = to ?? from;
       const gone = status.startsWith('D') || (isSpec(from) && !isSpec(now));
       return {
@@ -448,13 +497,27 @@ export function unmentioned(body: string, names: string[]): string[] {
 }
 
 /**
- * File names the body does not carry whole: `data.spec.ts` does not name
- * `a.spec.ts`. A path names the file at its end.
+ * The files the body does not name, each by the shortest name it takes: the
+ * path, or a tail of it down to the file name that no other listed file shares.
+ * A name counts whole: `data.spec.ts` does not name `a.spec.ts`.
  */
-export function unnamedFiles(body: string, names: string[]): string[] {
-  return names.filter((name) => {
+export function unnamedFiles(body: string, files: string[]): string[] {
+  const listed = [...new Set(files)];
+  const shared = (file: string, tail: string) =>
+    listed.some(
+      (other) =>
+        other !== file && (other === tail || other.endsWith(`/${tail}`))
+    );
+  const named = (name: string) => {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return !new RegExp(`(?<![\\w.-])${escaped}(?![\\w-]|\\.\\w)`).test(body);
+    return new RegExp(`(?<![\\w.-])${escaped}(?![\\w-]|\\.\\w)`).test(body);
+  };
+  return listed.flatMap((file) => {
+    const parts = file.split('/');
+    const names = parts
+      .map((_, at) => parts.slice(at).join('/'))
+      .filter((tail, at) => at === 0 || !shared(file, tail));
+    return names.some(named) ? [] : [names[names.length - 1]];
   });
 }
 
@@ -510,6 +573,8 @@ export interface PrFacts {
   squashMessage: string;
   template: string;
   changedFiles: string[];
+  /** The former paths of the files the PR renames. */
+  renamedFrom: string[];
   changelogDiff: string;
   a11yBase: Record<string, string[]>;
   a11yHead: Record<string, string[]>;
@@ -583,7 +648,7 @@ export function checkPrBody(
   }
   const checks = unnamedFiles(facts.body, [
     ...new Set([
-      ...changedChecks(facts.changedFiles),
+      ...changedChecks([...facts.changedFiles, ...facts.renamedFrom]),
       ...filesEditingCheckScripts(facts.packageChanges),
     ]),
   ]);
@@ -619,7 +684,7 @@ export function checkPrBody(
 }
 
 function git(root: string, ...args: string[]): string {
-  return execFileSync('git', args, {
+  return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
     cwd: root,
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
@@ -686,13 +751,13 @@ function main() {
   };
   const a11yPath = 'packages/openbridge-webcomponents/__a11y__/baseline.json';
   const show = (ref: string) => showFile(ref, a11yPath) ?? '';
-  const specChanges = specChangesFrom(
-    git(root, 'diff', '--name-status', '-M', range),
-    (side, file) => showFile(side === 'base' ? mergeBase : head, file)
+  const records = statusRecords(
+    git(root, 'diff', '--name-status', '-z', '-M', range)
   );
-  const changedFiles = git(root, 'diff', '--name-only', range)
-    .split('\n')
-    .filter(Boolean);
+  const specChanges = specChangesFrom(records, (side, file) =>
+    showFile(side === 'base' ? mergeBase : head, file)
+  );
+  const changedFiles = records.map(({paths}) => paths[paths.length - 1]);
   const diff = (...paths: string[]) =>
     git(root, 'diff', '--unified=0', range, '--', ...paths);
   const problems = checkPrBody({
@@ -706,6 +771,9 @@ function main() {
       'utf8'
     ),
     changedFiles,
+    renamedFrom: records
+      .filter(({paths}) => paths.length === 2)
+      .map(({paths}) => paths[0]),
     changelogDiff: diff('*CHANGELOG.md'),
     a11yBase: readJson(show(mergeBase)),
     a11yHead: readJson(show(head)),

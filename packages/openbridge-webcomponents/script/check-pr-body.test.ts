@@ -12,6 +12,8 @@ import {
   missingHeadings,
   onlyRewritesDenyListed,
   specChangesFrom,
+  statusRecords,
+  gitPath,
   templateHeadings,
   testCounts,
   unnamedFiles,
@@ -138,24 +140,24 @@ describe('changedChecks / filesEditingCheckScripts', () => {
         'docs/agents/jsdoc.md',
       ])
     ).toEqual([
-      'eslint.suppressions.config.mjs',
-      'check-typography-ramp.ts',
-      'eslint-comment-rules.mjs',
-      'vitest.config.ts',
-      'playwright.config.ts',
-      'build.yml',
-      'pre-push',
-      'settings.json',
-      'reviewer.md',
-      'tsconfig.tooling.json',
+      'packages/openbridge-webcomponents/eslint.suppressions.config.mjs',
+      'packages/openbridge-webcomponents/script/check-typography-ramp.ts',
+      'packages/openbridge-webcomponents/script/eslint-comment-rules.mjs',
+      'packages/openbridge-webcomponents/vitest.config.ts',
+      'packages/vue-demo/playwright.config.ts',
+      '.github/workflows/build.yml',
+      '.husky/pre-push',
+      '.claude/settings.json',
+      '.claude/agents/reviewer.md',
+      'packages/openbridge-webcomponents/tsconfig.tooling.json',
       '.prettierrc.json',
-      'test-pass-annotations.ts',
-      'sync-agent-docs.ts',
-      'session-command-guard.json',
-      'reviewer.agent.md',
-      'hooks.json',
-      'hooks.json',
-      'reviewer.md',
+      'packages/openbridge-webcomponents/.storybook/test-pass-annotations.ts',
+      'packages/openbridge-webcomponents/script/sync-agent-docs.ts',
+      '.github/hooks/session-command-guard.json',
+      '.github/agents/reviewer.agent.md',
+      '.cursor/hooks.json',
+      '.codex/hooks.json',
+      'docs/agents/roles/reviewer.md',
     ]);
   });
 
@@ -226,14 +228,14 @@ describe('testCounts / weakenedSpecs', () => {
         {file: 'src/a/new.spec.ts', head: spec},
         {file: 'src/a/more.spec.ts', base: fewer, head: spec},
       ])
-    ).toEqual(['fewer.spec.ts', 'gone.spec.ts']);
+    ).toEqual(['src/a/fewer.spec.ts', 'src/a/gone.spec.ts']);
   });
 
   it('counts a commented-out test as gone', () => {
     const commented = spec.replace("  it('a'", "  // it('a'");
     expect(
       weakenedSpecs([{file: 'src/a/c.spec.ts', base: spec, head: commented}])
-    ).toEqual(['c.spec.ts']);
+    ).toEqual(['src/a/c.spec.ts']);
   });
 });
 
@@ -261,7 +263,7 @@ const suppressionDiff = [
 
 describe('filesAddingSuppressions', () => {
   it('lists files that gain a suppression, not one that moves or goes', () => {
-    expect(filesAddingSuppressions(suppressionDiff)).toEqual(['a.ts']);
+    expect(filesAddingSuppressions(suppressionDiff)).toEqual(['src/a/a.ts']);
   });
 
   it('lists a line suppression widened to a block one, and Vue template ones', () => {
@@ -276,7 +278,10 @@ describe('filesAddingSuppressions', () => {
       '@@ -0,0 +1 @@',
       '+<!-- eslint-disable vue/no-v-html -->',
     ].join('\n');
-    expect(filesAddingSuppressions(diff)).toEqual(['d.ts', 'e.vue']);
+    expect(filesAddingSuppressions(diff)).toEqual([
+      'src/d/d.ts',
+      'src/e/e.vue',
+    ]);
   });
 
   it('reads a directive in a comment, not one inside a string', () => {
@@ -292,7 +297,7 @@ describe('filesAddingSuppressions', () => {
       '@@ -0,0 +1 @@',
       "+const a = 'x'; // eslint-disable-line no-console -- debug",
     ].join('\n');
-    expect(filesAddingSuppressions(diff)).toEqual(['i.ts']);
+    expect(filesAddingSuppressions(diff)).toEqual(['src/i/i.ts']);
   });
 
   it('does not list a moved or reworded block or file-wide suppression', () => {
@@ -323,7 +328,52 @@ describe('filesAddingSuppressions', () => {
       '-  // eslint-disable-next-line a -- reason',
       '+  // eslint-disable-next-line -- reason',
     ].join('\n');
-    expect(filesAddingSuppressions(diff)).toEqual(['l.ts']);
+    expect(filesAddingSuppressions(diff)).toEqual(['src/l/l.ts']);
+  });
+
+  it('pays for narrowed suppressions whatever order the diff lists them in', () => {
+    const diff = (removed: string[]) =>
+      [
+        'diff --git a/src/m/m.ts b/src/m/m.ts',
+        '+++ b/src/m/m.ts',
+        '@@ -1,2 +1,2 @@',
+        ...removed.map((rules) => `-  // eslint-disable-next-line ${rules}`),
+        '+  // eslint-disable-next-line a',
+        '+  // eslint-disable-next-line c',
+      ].join('\n');
+    expect(filesAddingSuppressions(diff(['a, b, c', 'a, b']))).toEqual([]);
+    expect(filesAddingSuppressions(diff(['a, b', 'a, b, c']))).toEqual([]);
+  });
+
+  it('lists a removed eslint-enable that lets a block run on, not one moved or removed with its block', () => {
+    const diff = [
+      'diff --git a/src/n/n.ts b/src/n/n.ts',
+      '+++ b/src/n/n.ts',
+      '@@ -9 +8,0 @@',
+      '-/* eslint-enable no-console */',
+      'diff --git a/src/o/o.ts b/src/o/o.ts',
+      '+++ b/src/o/o.ts',
+      '@@ -9 +9 @@',
+      '-/* eslint-enable no-console -- old */',
+      '+/* eslint-enable no-console -- new */',
+      'diff --git a/src/p/p.ts b/src/p/p.ts',
+      '+++ b/src/p/p.ts',
+      '@@ -1,3 +0,0 @@',
+      '-/* eslint-disable no-console */',
+      '-console.log(1);',
+      '-/* eslint-enable */',
+    ].join('\n');
+    expect(filesAddingSuppressions(diff)).toEqual(['src/n/n.ts']);
+  });
+
+  it('reads a path git quotes', () => {
+    const diff = [
+      'diff --git "a/src/q/\\"q\\".ts" "b/src/q/\\"q\\".ts"',
+      '+++ "b/src/q/\\"q\\".ts"',
+      '@@ -0,0 +1 @@',
+      '+// @ts-expect-error -- reason',
+    ].join('\n');
+    expect(filesAddingSuppressions(diff)).toEqual(['src/q/"q".ts']);
   });
 
   it('lists a suppression that turns off more rules, not one reordered or reworded', () => {
@@ -341,7 +391,7 @@ describe('filesAddingSuppressions', () => {
       '-  // @ts-expect-error -- old reason',
       '+  // @ts-expect-error -- new reason',
     ].join('\n');
-    expect(filesAddingSuppressions(diff)).toEqual(['f.ts']);
+    expect(filesAddingSuppressions(diff)).toEqual(['src/f/f.ts']);
   });
 });
 
@@ -354,6 +404,40 @@ describe('unnamedFiles', () => {
       )
     ).toEqual(['a.spec.ts', 'c.spec.ts', 'pre-push']);
   });
+
+  it('needs a path where two listed files share a name', () => {
+    const files = [
+      '.cursor/hooks.json',
+      '.codex/hooks.json',
+      '.husky/pre-push',
+    ];
+    expect(unnamedFiles('`.cursor/hooks.json` and pre-push', files)).toEqual([
+      '.codex/hooks.json',
+    ]);
+    expect(unnamedFiles('hooks.json', files)).toEqual([
+      '.cursor/hooks.json',
+      '.codex/hooks.json',
+      'pre-push',
+    ]);
+  });
+});
+
+describe('gitPath / statusRecords', () => {
+  it('unquotes a C-quoted path and leaves a plain one alone', () => {
+    expect(gitPath('"src/caf\\303\\251 \\"x\\".spec.ts"')).toBe(
+      'src/café "x".spec.ts'
+    );
+    expect(gitPath('src/café.spec.ts')).toBe('src/café.spec.ts');
+  });
+
+  it('reads NUL-separated records, with both paths of a rename', () => {
+    expect(
+      statusRecords('M\0src/café.spec.ts\0R100\0a.yml\0docs/a.yml\0')
+    ).toEqual([
+      {status: 'M', paths: ['src/café.spec.ts']},
+      {status: 'R100', paths: ['a.yml', 'docs/a.yml']},
+    ]);
+  });
 });
 
 describe('specChangesFrom', () => {
@@ -361,14 +445,16 @@ describe('specChangesFrom', () => {
     const show = (side: 'base' | 'head', file: string) => `${side}:${file}`;
     expect(
       specChangesFrom(
-        [
-          'M\tsrc/b.spec.ts',
-          'A\tsrc/d.spec.ts',
-          'D\tsrc/c.spec.ts',
-          'R100\tsrc/a.spec.ts\tsrc/a.ts',
-          'R090\tsrc/f.spec.ts\tsrc/g/f.spec.ts',
-          'M\tsrc/e.ts',
-        ].join('\n'),
+        statusRecords(
+          [
+            'M\0src/b.spec.ts',
+            'A\0src/d.spec.ts',
+            'D\0src/c.spec.ts',
+            'R100\0src/a.spec.ts\0src/a.ts',
+            'R090\0src/f.spec.ts\0src/g/f.spec.ts',
+            'M\0src/e.ts\0',
+          ].join('\0')
+        ),
         show
       )
     ).toEqual([
@@ -438,6 +524,7 @@ describe('checkPrBody', () => {
     changedFiles: [
       'packages/vue-demo/e2e/visual/__screenshots__/linux/icons.png',
     ],
+    renamedFrom: [],
     a11yBase: {},
     a11yHead: {'ui-table--sorted': ['grid-rule']},
     storiesDiff: '',
@@ -516,6 +603,21 @@ describe('checkPrBody', () => {
         body: body(`${named} vitest.config.ts, a.spec.ts, a.ts`),
       })
     ).toEqual([]);
+  });
+
+  it('names a check renamed out of the check paths by its former path', () => {
+    const moved = {
+      ...facts,
+      changedFiles: [...facts.changedFiles, 'docs/build.yml'],
+      renamedFrom: ['.github/workflows/build.yml'],
+    };
+    const named = 'vue-demo/icons moved with develop; ui-table--sorted stays.';
+    expect(
+      checkPrBody({...moved, body: body(named)}).map((p) => p.split(':')[0])
+    ).toEqual(['Checks this PR changes, not named in the body']);
+    expect(checkPrBody({...moved, body: body(`${named} build.yml`)})).toEqual(
+      []
+    );
   });
 
   it('takes a CHANGELOG edit that only rewrites lines carrying a listed name', () => {
