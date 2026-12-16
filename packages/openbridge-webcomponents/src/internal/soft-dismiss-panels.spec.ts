@@ -1,4 +1,4 @@
-import {userEvent} from '@vitest/browser/context';
+import {userEvent} from 'vitest/browser';
 import {afterEach, describe, expect, it} from 'vitest';
 import '../components/alert-menu/alert-menu.js';
 import '../components/app-menu/app-menu.js';

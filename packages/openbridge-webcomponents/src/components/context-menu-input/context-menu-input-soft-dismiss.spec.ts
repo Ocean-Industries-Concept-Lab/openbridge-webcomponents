@@ -1,4 +1,4 @@
-import {userEvent} from '@vitest/browser/context';
+import {userEvent} from 'vitest/browser';
 import {afterEach, describe, expect, it} from 'vitest';
 import './context-menu-input.js';
 import type {ObcContextMenuInput} from './context-menu-input.js';

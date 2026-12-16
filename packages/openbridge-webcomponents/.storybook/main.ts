@@ -15,6 +15,33 @@ const config: StorybookConfig = {
     '../docs/**/*.stories.@(js|jsx|mjs|ts|tsx)',
   ],
 
+  storySorts: [
+    {
+      order: [
+        'Introduction',
+        [
+          'Introduction',
+          'Getting Started',
+          'Migration Guide',
+          'Migration Guide 2.0 to 2.1',
+          'Migration Guide 2.1 to 2.2',
+          'Advice System',
+        ],
+        'Application Components',
+        'UI Components',
+        'Bars and Graphs',
+        'Instruments',
+        'Indicators',
+        'Automation',
+        'AR',
+        'Integration',
+        'Pages',
+        '*',
+        'Building Blocks',
+      ],
+    },
+  ],
+
   addons: [
     getAbsolutePath('@storybook/addon-links'),
     getAbsolutePath('@storybook/addon-themes'),
