@@ -1,6 +1,6 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {render} from 'vitest-browser-lit';
-import {userEvent} from '@vitest/browser/context';
+import {userEvent} from 'vitest/browser';
 import {html} from 'lit';
 import '../../main.css';
 import './keyboard-numeric.js';

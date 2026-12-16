@@ -1,5 +1,5 @@
 import {describe, it, expect, afterEach} from 'vitest';
-import {userEvent} from '@vitest/browser/context';
+import {userEvent} from 'vitest/browser';
 import './keyboard-full.js';
 import {ObcKeyboardFull} from './keyboard-full.js';
 import {deepActiveElement} from '../../internal/_test-utils.js';
