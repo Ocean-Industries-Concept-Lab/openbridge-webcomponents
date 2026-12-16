@@ -31,28 +31,134 @@ interface Word {
   quoted: boolean;
 }
 
-/** The command without the bodies of its heredocs. */
-function withoutHeredocs(command: string): string {
+/**
+ * Text that runs its command substitutions, a double-quoted string or an
+ * unquoted heredoc body, read from `start` to an unescaped `close` or the
+ * end: the text with its escapes resolved, where it stopped, and the script
+ * of each `$(…)` and backtick substitution in it.
+ */
+function expanding(
+  source: string,
+  start: number,
+  close: string
+): {text: string; end: number; scripts: string[]} {
+  let text = '';
+  const scripts: string[] = [];
+  let i = start;
+  for (; i < source.length && source[i] !== close; i++) {
+    const c = source[i];
+    const next = source[i + 1];
+    if (c === '\\' && next !== undefined && '$`"\\\n'.includes(next)) {
+      i++;
+      if (next !== '\n') text += next;
+    } else if (c === '$' && next === '(') {
+      const end = closingParen(source, i + 1);
+      scripts.push(source.slice(i + 2, end));
+      text += source.slice(i, end + 1);
+      i = end;
+    } else if (c === '`') {
+      let end = i + 1;
+      while (end < source.length && source[end] !== '`') {
+        end += source[end] === '\\' ? 2 : 1;
+      }
+      scripts.push(source.slice(i + 1, end));
+      text += source.slice(i, end + 1);
+      i = end;
+    } else {
+      text += c;
+    }
+  }
+  return {text, end: i, scripts};
+}
+
+/** Where the parenthesis opened at `open` closes, past quotes and nested parentheses. */
+function closingParen(source: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < source.length; i++) {
+    const c = source[i];
+    if (c === '\\') {
+      i++;
+    } else if (c === "'") {
+      const end = source.indexOf("'", i + 1);
+      i = end < 0 ? source.length : end;
+    } else if (c === '"') {
+      i = expanding(source, i + 1, '"').end;
+    } else if (c === '(') {
+      depth++;
+    } else if (c === ')' && --depth === 0) {
+      return i;
+    }
+  }
+  return source.length;
+}
+
+const SHELLS = ['sh', 'bash', 'dash', 'zsh'];
+
+/** Whether a line runs a shell that reads its script from stdin, such as `bash <<EOF` or `cat <<EOF | sh`. */
+function feedsShell(line: string): boolean {
+  return parse(line).commands.some((words) => {
+    const texts = words.map((w) => w.text);
+    const {at} = programOf(texts);
+    return (
+      SHELLS.includes(programName(texts[at] ?? '')) &&
+      !texts.slice(at + 1).some((w) => /^-\w*c\w*$/.test(w))
+    );
+  });
+}
+
+/**
+ * The command without the bodies of its heredocs, and the scripts those
+ * bodies run: a body a shell reads is a script, and an unquoted one runs its
+ * command substitutions. A quoted body for any other program is text.
+ */
+function heredocs(command: string): {rest: string; scripts: string[]} {
   const kept: string[] = [];
-  let terminator: string | null = null;
+  const scripts: string[] = [];
+  let body: {
+    terminator: string;
+    lines: string[];
+    script: boolean;
+    expands: boolean;
+  } | null = null;
+  const flush = () => {
+    if (!body) return;
+    const text = body.lines.join('\n');
+    if (body.script) scripts.push(text);
+    else if (body.expands) scripts.push(...expanding(text, 0, '').scripts);
+    body = null;
+  };
   for (const line of command.split('\n')) {
-    if (terminator !== null) {
-      if (line.trim() === terminator) terminator = null;
+    if (body) {
+      if (line.trim() === body.terminator) flush();
+      else body.lines.push(line);
       continue;
     }
     kept.push(line);
     const heredoc = /<<-?\s*(['"]?)([\w-]+)\1/.exec(line);
-    if (heredoc) terminator = heredoc[2];
+    if (heredoc) {
+      const rest =
+        line.slice(0, heredoc.index) +
+        ' ' +
+        line.slice(heredoc.index + heredoc[0].length);
+      body = {
+        terminator: heredoc[2],
+        lines: [],
+        script: feedsShell(rest),
+        expands: heredoc[1] === '',
+      };
+    }
   }
-  return kept.join('\n');
+  flush();
+  return {rest: kept.join('\n'), scripts};
 }
 
 /**
  * The command split into simple commands, each as its words, the way a shell
  * splits it: quotes hold a word together, and `;`, `&`, `|`, a newline, a
- * parenthesis or a command substitution ends a command.
+ * parenthesis or a command substitution ends a command. `scripts` are what
+ * runs inside a double-quoted string or a heredoc, to be read on their own.
  */
-function parse(command: string): Word[][] {
+function parse(command: string): {commands: Word[][]; scripts: string[]} {
   const commands: Word[][] = [];
   let words: Word[] = [];
   let word: Word | null = null;
@@ -70,7 +176,7 @@ function parse(command: string): Word[][] {
     if (words.length) commands.push(words);
     words = [];
   };
-  const source = withoutHeredocs(command);
+  const {rest: source, scripts} = heredocs(command);
   for (let i = 0; i < source.length; i++) {
     const c = source[i];
     if (c === "'") {
@@ -79,19 +185,10 @@ function parse(command: string): Word[][] {
       add(source.slice(i + 1, stop), true);
       i = stop;
     } else if (c === '"') {
-      let text = '';
-      for (i++; i < source.length && source[i] !== '"'; i++) {
-        const next = source[i + 1];
-        if (
-          source[i] === '\\' &&
-          next !== undefined &&
-          '$`"\\\n'.includes(next)
-        ) {
-          i++;
-        }
-        text += source[i];
-      }
-      add(text, true);
+      const quoted = expanding(source, i + 1, '"');
+      add(quoted.text, true);
+      scripts.push(...quoted.scripts);
+      i = quoted.end;
     } else if (c === '\\') {
       if (source[i + 1] !== '\n') add(source[i + 1] ?? '');
       i++;
@@ -107,7 +204,7 @@ function parse(command: string): Word[][] {
     }
   }
   endCommand();
-  return commands;
+  return {commands, scripts};
 }
 
 /**
@@ -116,7 +213,7 @@ function parse(command: string): Word[][] {
  * does not trip a rule; a quoted single word is still the word.
  */
 export function simpleCommands(command: string): string[][] {
-  return parse(command).map((words) =>
+  return parse(command).commands.map((words) =>
     words.map((w) => (w.quoted && /\s/.test(w.text) ? '""' : w.text))
   );
 }
@@ -157,14 +254,15 @@ function exported(words: string[]): string[] {
   return [`${powershell[1].toUpperCase()}=${value}`];
 }
 
-/** The subcommand and its arguments when the simple command runs git or gh. */
+/** The global options, the subcommand and its arguments when the simple command runs git or gh. */
 function call(
   words: string[],
   program: 'git' | 'gh'
-): {sub: string; args: string[]} | null {
-  let i = programOf(words).at;
-  if (i >= words.length || programName(words[i]) !== program) return null;
-  for (i++; i < words.length && words[i].startsWith('-'); i++) {
+): {globals: string[]; sub: string; args: string[]} | null {
+  const at = programOf(words).at;
+  if (at >= words.length || programName(words[at]) !== program) return null;
+  let i = at + 1;
+  for (; i < words.length && words[i].startsWith('-'); i++) {
     if (
       ['-C', '-c', '--git-dir', '--work-tree', '-R', '--repo'].includes(
         words[i]
@@ -173,7 +271,11 @@ function call(
       i++;
     }
   }
-  return {sub: words[i] ?? '', args: words.slice(i + 1)};
+  return {
+    globals: words.slice(at + 1, i),
+    sub: words[i] ?? '',
+    args: words.slice(i + 1),
+  };
 }
 
 const shortFlag = (letter: string) => (arg: string) =>
@@ -194,14 +296,47 @@ function apiMethod(args: string[]): string {
   return sendsFields ? 'POST' : 'GET';
 }
 
-/** The script a simple command hands to `sh -c`, `bash -c` or `eval`, which runs as commands too. */
+/** The `gh api` options that take a value as the next word. */
+const API_VALUE_OPTIONS = [
+  '-X',
+  '--method',
+  '-f',
+  '--raw-field',
+  '-F',
+  '--field',
+  '-H',
+  '--header',
+  '--input',
+  '-q',
+  '--jq',
+  '-t',
+  '--template',
+  '--hostname',
+  '--cache',
+  '-p',
+  '--preview',
+];
+
+/** The endpoint a `gh api` call names, past its options and their values. */
+function apiEndpoint(args: string[]): string {
+  for (let i = 0; i < args.length; i++) {
+    if (!args[i].startsWith('-')) return args[i];
+    if (API_VALUE_OPTIONS.includes(args[i])) i++;
+  }
+  return '';
+}
+
+/** The script a simple command hands to `sh -c`, a shell's `<<<` or `eval`, which runs as commands too. */
 function nestedScript(words: string[]): string | null {
   const {at} = programOf(words);
   const program = programName(words[at] ?? '');
   if (program === 'eval') return words.slice(at + 1).join(' ');
-  if (!['sh', 'bash', 'dash', 'zsh'].includes(program)) return null;
+  if (!SHELLS.includes(program)) return null;
   const flag = words.findIndex((w, i) => i > at && /^-\w*c\w*$/.test(w));
-  return flag < 0 ? null : (words[flag + 1] ?? null);
+  if (flag >= 0) return words[flag + 1] ?? null;
+  const herestring = words.findIndex((w, i) => i > at && w.startsWith('<<<'));
+  if (herestring < 0) return null;
+  return words[herestring].slice(3) || (words[herestring + 1] ?? null);
 }
 
 /**
@@ -227,7 +362,12 @@ const MERGE =
  * that the shell running it already exports `OB_PRE_PUSH_CHECK=1`.
  */
 export function refusal(command: string, pushChecked = false): string | null {
-  const raw = parse(command).map((words) => words.map((w) => w.text));
+  const parsed = parse(command);
+  for (const script of parsed.scripts) {
+    const inner = refusal(script, pushChecked);
+    if (inner) return inner;
+  }
+  const raw = parsed.commands.map((words) => words.map((w) => w.text));
   const commands = simpleCommands(command);
   const checked = commands.map(
     (_, i) =>
@@ -246,11 +386,12 @@ export function refusal(command: string, pushChecked = false): string | null {
     if (env.includes('HUSKY=0')) return `HUSKY=0 ${HOOKS_OFF}`;
     const git = call(words, 'git');
     if (git) {
+      const globals = call(raw[i], 'git')?.globals ?? [];
       if (
-        words.some(
+        globals.some(
           (w, at) =>
             /^-ccore\.hookspath=/i.test(w) ||
-            (w === '-c' && /^core\.hookspath=/i.test(words[at + 1] ?? ''))
+            (w === '-c' && /^core\.hookspath=/i.test(globals[at + 1] ?? ''))
         )
       ) {
         return `Setting core.hooksPath ${HOOKS_OFF}`;
@@ -308,7 +449,7 @@ export function refusal(command: string, pushChecked = false): string | null {
     if (!gh || gh.args.some((a) => a === '--help' || a === '-h')) continue;
     if (
       gh.sub === 'api' &&
-      gh.args[0] === 'graphql' &&
+      apiEndpoint(gh.args) === 'graphql' &&
       /\b(mergePullRequest|(create|update|delete)(BranchProtectionRule|RepositoryRuleset))\b/.test(
         raw[i].join(' ')
       )

@@ -154,20 +154,63 @@ export function changedChecks(changedFiles: string[]): string[] {
     .map((file) => path.basename(file));
 }
 
+/** The `scripts` of a package.json; none when it is absent or does not parse. */
+function scriptsOf(source?: string): Record<string, unknown> {
+  try {
+    const scripts = source === undefined ? {} : JSON.parse(source).scripts;
+    return scripts && typeof scripts === 'object' ? scripts : {};
+  } catch {
+    return {};
+  }
+}
+
 /**
- * `package.json`, when a unified diff of package.json files adds or removes
- * a lint, check, test, typecheck or format script.
+ * `package.json`, when a package.json the PR changes adds, removes or edits a
+ * lint, check, test, typecheck or format script. A dependency with a name
+ * like one does not count.
  */
-export function filesEditingCheckScripts(diff: string): string[] {
-  return diff
-    .split('\n')
-    .some((line) =>
-      /^[+-]\s*"(lint|check|test|typecheck|format|fix-imports)[\w:.-]*"\s*:/.test(
-        line
-      )
-    )
+export function filesEditingCheckScripts(changes: FileChange[]): string[] {
+  const isCheck = (name: string) =>
+    /^(lint|check|test|typecheck|format|fix-imports)[\w:.-]*$/.test(name);
+  return changes.some(({base, head}) => {
+    const before = scriptsOf(base);
+    const after = scriptsOf(head);
+    return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+      .filter(isCheck)
+      .some((name) => before[name] !== after[name]);
+  })
     ? ['package.json']
     : [];
+}
+
+/** Whether `c` opens a string, template or regex literal after the code character `last`. */
+function opensLiteral(c: string, last: string): boolean {
+  return (
+    c === '"' ||
+    c === "'" ||
+    c === '`' ||
+    (c === '/' && /^$|[(,=:[!&|?{};+\-*%<>~^]$/.test(last))
+  );
+}
+
+/** Where the literal opened at `start` closes, or the line or source ends. */
+function literalEnd(source: string, start: number): number {
+  const c = source[start];
+  let inClass = false;
+  let j = start + 1;
+  for (; j < source.length; j++) {
+    const d = source[j];
+    if (d === '\\') {
+      j++;
+    } else if (d === '\n' && c !== '`') {
+      break;
+    } else if (c === '/' && (d === '[' || d === ']')) {
+      inClass = d === '[';
+    } else if (d === c && !inClass) {
+      break;
+    }
+  }
+  return j;
 }
 
 /**
@@ -192,25 +235,10 @@ export function codeOnly(source: string): string {
       out += ' ';
       continue;
     }
-    const regex = c === '/' && /^$|[(,=:[!&|?{};+\-*%<>~^]$/.test(last);
-    if (c === '"' || c === "'" || c === '`' || regex) {
-      let j = i + 1;
-      let inClass = false;
-      for (; j < source.length; j++) {
-        const d = source[j];
-        if (d === '\\') {
-          j++;
-        } else if (d === '\n' && c !== '`') {
-          break;
-        } else if (regex && (d === '[' || d === ']')) {
-          inClass = d === '[';
-        } else if (d === c && !inClass) {
-          break;
-        }
-      }
+    if (opensLiteral(c, last)) {
       out += c + c;
       last = c;
-      i = j;
+      i = literalEnd(source, i);
       continue;
     }
     out += c;
@@ -229,7 +257,8 @@ export function testCounts(source: string): {cases: number; expects: number} {
   };
 }
 
-export interface SpecChange {
+/** A file the PR changes, read at the merge base and at the head. */
+export interface FileChange {
   file: string;
   /** The source at the merge base; absent for a spec the PR adds. */
   base?: string;
@@ -238,7 +267,7 @@ export interface SpecChange {
 }
 
 /** Specs deleted, or left with fewer test cases or `expect()` calls. */
-export function weakenedSpecs(changes: SpecChange[]): string[] {
+export function weakenedSpecs(changes: FileChange[]): string[] {
   return changes
     .filter(({base, head}) => {
       if (base === undefined) return false;
@@ -251,33 +280,114 @@ export function weakenedSpecs(changes: SpecChange[]): string[] {
 }
 
 /**
- * A suppression as the checks see it: the directive and the rules it turns
- * off, sorted, without its reason. Two equal ones suppress the same thing.
+ * A line of code with the text of its string, template and regex literals
+ * blanked and its comments kept, at the same length.
  */
-function suppressionSignature(
-  line: string,
-  directive: RegExpExecArray
-): string {
-  if (directive[2].startsWith('@ts-')) return directive[2];
-  const rest = line.slice(directive.index + directive[0].length);
+function blankLiterals(line: string): string {
+  let out = '';
+  let last = '';
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    const close = line.startsWith('//', i)
+      ? '\n'
+      : line.startsWith('/*', i)
+        ? '*/'
+        : line.startsWith('<!--', i)
+          ? '-->'
+          : '';
+    if (close) {
+      const at = line.indexOf(close, i + 2);
+      const stop = at < 0 ? line.length : at + close.length;
+      out += line.slice(i, stop);
+      i = stop - 1;
+      continue;
+    }
+    if (opensLiteral(c, last)) {
+      const stop = Math.min(literalEnd(line, i) + 1, line.length);
+      out += c + ' '.repeat(stop - i - 1);
+      last = c;
+      i = stop - 1;
+      continue;
+    }
+    out += c;
+    if (!/\s/.test(c)) last = c;
+  }
+  return out;
+}
+
+const DIRECTIVE =
+  /(\/\/|\/\*|<!--)\s*(eslint-disable(-next-line|-line)?|@ts-(expect-error|ignore|nocheck))(?![\w-])/;
+const HTML_DIRECTIVE =
+  /(<!--)\s*(eslint-disable(-next-line|-line)?|@ts-(expect-error|ignore|nocheck))(?![\w-])/;
+
+/** A suppression as the checks see it: the directive and the rules it turns off, without its reason. */
+interface Suppression {
+  directive: string;
+  /** Sorted; none means every rule. */
+  rules: string[];
+}
+
+/**
+ * The suppression on a line of code: a directive that opens a comment, not
+ * one inside a string. An HTML comment counts anywhere, since a Vue template
+ * line is not code the literal scan can read.
+ */
+function suppressionOn(text: string): Suppression | undefined {
+  const directive =
+    DIRECTIVE.exec(blankLiterals(text)) ?? HTML_DIRECTIVE.exec(text);
+  if (!directive) return undefined;
+  if (directive[2].startsWith('@ts-')) {
+    return {directive: directive[2], rules: []};
+  }
+  const rest = text.slice(directive.index + directive[0].length);
   const rules = rest
     .split(/--|\*\/|-->/)[0]
     .split(/[\s,]+/)
-    .filter(Boolean)
-    .sort();
-  return [directive[2], ...rules].join(' ');
+    .filter(Boolean);
+  return {directive: directive[2], rules: [...new Set(rules)].sort()};
+}
+
+const same = (removed: Suppression, added: Suppression) =>
+  removed.directive === added.directive &&
+  removed.rules.join(' ') === added.rules.join(' ');
+
+/** Whether `removed` turned off at least what `added` does. */
+const covers = (removed: Suppression, added: Suppression) =>
+  removed.directive === added.directive &&
+  (removed.rules.length === 0 ||
+    (added.rules.length > 0 &&
+      added.rules.every((rule) => removed.rules.includes(rule))));
+
+/**
+ * The added suppressions no removed one accounts for: first the identical
+ * ones, then one that turned off the same rules or more, one for one.
+ */
+function unaccounted(
+  added: Suppression[],
+  removed: Suppression[]
+): Suppression[] {
+  const gone = [...removed];
+  const pass = (
+    left: Suppression[],
+    match: (removed: Suppression, added: Suppression) => boolean
+  ) =>
+    left.filter((suppression) => {
+      const at = gone.findIndex((other) => match(other, suppression));
+      if (at >= 0) gone.splice(at, 1);
+      return at < 0;
+    });
+  return pass(pass(added, same), covers);
 }
 
 /**
  * Files that gain a lint or type-check suppression, from a unified diff. A
- * suppression that moves within a file, or only changes its reason, is not
- * counted; one that turns off more rules than before is, and so is any added
- * block or file-wide one (`eslint-disable` alone, `@ts-nocheck`).
+ * suppression that moves within a file, changes only its reason, or turns
+ * off fewer rules than the one it replaces is not counted; one that turns off
+ * more rules, or more lines (a block or file-wide one for a line one), is.
  */
 export function filesAddingSuppressions(diff: string): string[] {
-  const added = new Map<string, string[]>();
-  const removed = new Map<string, string[]>();
-  const widened = new Set<string>();
+  const added = new Map<string, Suppression[]>();
+  const removed = new Map<string, Suppression[]>();
   let file = '';
   let header = false;
   for (const line of diff.split('\n')) {
@@ -292,29 +402,17 @@ export function filesAddingSuppressions(diff: string): string[] {
       if (line.startsWith('@@')) header = false;
       continue;
     }
-    const directive =
-      /(\/\/|\/\*|<!--)\s*(eslint-disable(-next-line|-line)?|@ts-(expect-error|ignore|nocheck))(?![\w-])/.exec(
-        line
-      );
-    if (!directive || !file || !/^[+-]/.test(line)) continue;
+    if (!file || !/^[+-]/.test(line)) continue;
+    const suppression = suppressionOn(line.slice(1));
+    if (!suppression) continue;
     const side = line.startsWith('+') ? added : removed;
-    side.set(file, [
-      ...(side.get(file) ?? []),
-      suppressionSignature(line, directive),
-    ]);
-    const wide =
-      directive[2] === 'eslint-disable' || directive[4] === 'nocheck';
-    if (line.startsWith('+') && wide) widened.add(file);
+    side.set(file, [...(side.get(file) ?? []), suppression]);
   }
   return [...added]
-    .filter(([name, signatures]) => {
-      const left = [...signatures];
-      for (const gone of removed.get(name) ?? []) {
-        const at = left.indexOf(gone);
-        if (at >= 0) left.splice(at, 1);
-      }
-      return left.length > 0 || widened.has(name);
-    })
+    .filter(
+      ([name, suppressions]) =>
+        unaccounted(suppressions, removed.get(name) ?? []).length > 0
+    )
     .map(([name]) => path.basename(name));
 }
 
@@ -325,7 +423,7 @@ export function filesAddingSuppressions(diff: string): string[] {
 export function specChangesFrom(
   nameStatus: string,
   show: (side: 'base' | 'head', file: string) => string | undefined
-): SpecChange[] {
+): FileChange[] {
   const isSpec = (file?: string) =>
     !!file && /\.(spec|test)\.[cm]?[jt]sx?$/.test(file);
   return nameStatus
@@ -416,9 +514,9 @@ export interface PrFacts {
   a11yBase: Record<string, string[]>;
   a11yHead: Record<string, string[]>;
   storiesDiff: string;
-  specChanges: SpecChange[];
+  specChanges: FileChange[];
   codeDiff: string;
-  packageDiff: string;
+  packageChanges: FileChange[];
 }
 
 export function checkPrBody(
@@ -486,7 +584,7 @@ export function checkPrBody(
   const checks = unnamedFiles(facts.body, [
     ...new Set([
       ...changedChecks(facts.changedFiles),
-      ...filesEditingCheckScripts(facts.packageDiff),
+      ...filesEditingCheckScripts(facts.packageChanges),
     ]),
   ]);
   if (checks.length) {
@@ -592,6 +690,9 @@ function main() {
     git(root, 'diff', '--name-status', '-M', range),
     (side, file) => showFile(side === 'base' ? mergeBase : head, file)
   );
+  const changedFiles = git(root, 'diff', '--name-only', range)
+    .split('\n')
+    .filter(Boolean);
   const diff = (...paths: string[]) =>
     git(root, 'diff', '--unified=0', range, '--', ...paths);
   const problems = checkPrBody({
@@ -604,16 +705,20 @@ function main() {
       path.join(root, '.github/pull_request_template.md'),
       'utf8'
     ),
-    changedFiles: git(root, 'diff', '--name-only', range)
-      .split('\n')
-      .filter(Boolean),
+    changedFiles,
     changelogDiff: diff('*CHANGELOG.md'),
     a11yBase: readJson(show(mergeBase)),
     a11yHead: readJson(show(head)),
     storiesDiff: diff('*.stories.ts'),
     specChanges,
     codeDiff: diff('*.ts', '*.tsx', '*.mts', '*.mjs', '*.js', '*.cjs', '*.vue'),
-    packageDiff: diff('*package.json'),
+    packageChanges: changedFiles
+      .filter((file) => /(^|\/)package\.json$/.test(file))
+      .map((file) => ({
+        file,
+        base: showFile(mergeBase, file),
+        head: showFile(head, file),
+      })),
   });
   for (const problem of problems) console.error(`- ${problem}`);
   if (problems.length) {

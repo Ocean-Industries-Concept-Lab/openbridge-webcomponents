@@ -18,6 +18,10 @@ describe('simpleCommands', () => {
     ).toEqual([['git', 'commit', '-m', '""', '--no-verify']]);
   });
 
+  it('reads a quoted command substitution as text of its word', () => {
+    expect(simpleCommands('echo "x $(git push) y"')).toEqual([['echo', '""']]);
+  });
+
   it('splits on separators outside quotes only', () => {
     expect(simpleCommands('cd a && (git push; echo "x; y") | cat')).toEqual([
       ['cd', 'a'],
@@ -70,6 +74,18 @@ describe('refusal', () => {
     [
       `gh api graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'`,
     ],
+    [
+      `gh api -H 'Accept: application/json' graphql -f query='mutation { updateRepositoryRuleset(input: {}) { clientMutationId } }'`,
+    ],
+    [`git -c "core.hooksPath=/tmp/no hooks" commit -m wip`],
+    [`git "-ccore.hooksPath=/tmp/no hooks" commit -m wip`],
+    ['echo "$(git push origin fix/x)"'],
+    ['echo "done: `git commit --no-verify -m x`"'],
+    ['echo "$(echo "$(git push origin fix/x)")"'],
+    [`bash <<'EOF'\ngit push origin fix/x\nEOF`],
+    [`cat <<'EOF' | sh\ngit commit --no-verify -m x\nEOF`],
+    [`git commit -F - <<EOF\nchore: x $(git push origin fix/x)\nEOF`],
+    ['bash <<< "git push origin fix/x"'],
   ])('refuses %s', (command) => {
     expect(refusal(command)).not.toBeNull();
   });
@@ -114,6 +130,15 @@ describe('refusal', () => {
     ["OB_PRE_PUSH_CHECK=1 sh -c 'git push origin fix/x'"],
     ['env OB_PRE_PUSH_CHECK=1 git push origin fix/x'],
     ['git push origin :fix/old :fix/older'],
+    ['echo "$(git log -1 --format=%B)"'],
+    ["echo '$(git push origin fix/x)'"],
+    ['echo "\\$(git push origin fix/x)"'],
+    [`git commit -F - <<'EOF'\nchore: say why $(git push) is refused\nEOF`],
+    [`git commit -F - <<EOF\nchore: one line $(echo x)\nEOF`],
+    ['git commit -m "fix: drop -c core.hooksPath=x from the docs"'],
+    [
+      `gh api -H 'Accept: application/json' graphql -f query='query { viewer { login } }'`,
+    ],
   ])('lets %s run', (command) => {
     expect(refusal(command)).toBeNull();
   });

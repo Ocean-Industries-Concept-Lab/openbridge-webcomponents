@@ -160,13 +160,34 @@ describe('changedChecks / filesEditingCheckScripts', () => {
   });
 
   it('names package.json when a check script changes, not a dependency', () => {
+    const pkg = (
+      scripts: Record<string, string>,
+      devDependencies: Record<string, string> = {}
+    ) => JSON.stringify({scripts, devDependencies});
+    const edit = (base?: string, head?: string) => [
+      {file: 'package.json', base, head},
+    ];
     expect(
       filesEditingCheckScripts(
-        '+++ b/package.json\n-    "lint:comments": "eslint x",\n+    "lint:comments": "eslint x || true",'
+        edit(
+          pkg({'lint:comments': 'eslint x'}),
+          pkg({'lint:comments': 'eslint x || true'})
+        )
       )
     ).toEqual(['package.json']);
     expect(
-      filesEditingCheckScripts('+++ b/package.json\n+    "lit": "^3.3.0",')
+      filesEditingCheckScripts(edit(pkg({check: 'a && b'}), pkg({check: 'a'})))
+    ).toEqual(['package.json']);
+    expect(
+      filesEditingCheckScripts(edit(undefined, pkg({test: 'vitest'})))
+    ).toEqual(['package.json']);
+    expect(
+      filesEditingCheckScripts(
+        edit(
+          pkg({build: 'vite'}, {lit: '^3.2.0'}),
+          pkg({build: 'vite build'}, {lit: '^3.3.0', 'test-exclude': '^7.0.0'})
+        )
+      )
     ).toEqual([]);
   });
 });
@@ -256,6 +277,53 @@ describe('filesAddingSuppressions', () => {
       '+<!-- eslint-disable vue/no-v-html -->',
     ].join('\n');
     expect(filesAddingSuppressions(diff)).toEqual(['d.ts', 'e.vue']);
+  });
+
+  it('reads a directive in a comment, not one inside a string', () => {
+    const diff = [
+      'diff --git a/src/h/h.ts b/src/h/h.ts',
+      '+++ b/src/h/h.ts',
+      '@@ -0,0 +1,3 @@',
+      "+const directive = '// eslint-disable-next-line no-console';",
+      '+const re = /\\/\\/ @ts-ignore/;',
+      '+const url = `http://x.test/*`; // a comment',
+      'diff --git a/src/i/i.ts b/src/i/i.ts',
+      '+++ b/src/i/i.ts',
+      '@@ -0,0 +1 @@',
+      "+const a = 'x'; // eslint-disable-line no-console -- debug",
+    ].join('\n');
+    expect(filesAddingSuppressions(diff)).toEqual(['i.ts']);
+  });
+
+  it('does not list a moved or reworded block or file-wide suppression', () => {
+    const diff = [
+      'diff --git a/src/j/j.ts b/src/j/j.ts',
+      '+++ b/src/j/j.ts',
+      '@@ -1 +1 @@ @@ -9 +9 @@',
+      '-/* eslint-disable no-console -- old reason */',
+      '+/* eslint-disable no-console -- new reason */',
+      '-/* eslint-disable */',
+      '+  /* eslint-disable */',
+    ].join('\n');
+    expect(filesAddingSuppressions(diff)).toEqual([]);
+  });
+
+  it('does not list a suppression that turns off fewer rules', () => {
+    const diff = [
+      'diff --git a/src/k/k.ts b/src/k/k.ts',
+      '+++ b/src/k/k.ts',
+      '@@ -4 +4 @@',
+      '-  // eslint-disable-next-line a, b -- reason',
+      '+  // eslint-disable-next-line a -- reason',
+      '-  // eslint-disable-line',
+      '+  // eslint-disable-line c -- reason',
+      'diff --git a/src/l/l.ts b/src/l/l.ts',
+      '+++ b/src/l/l.ts',
+      '@@ -4 +4 @@',
+      '-  // eslint-disable-next-line a -- reason',
+      '+  // eslint-disable-next-line -- reason',
+    ].join('\n');
+    expect(filesAddingSuppressions(diff)).toEqual(['l.ts']);
   });
 
   it('lists a suppression that turns off more rules, not one reordered or reworded', () => {
@@ -375,7 +443,7 @@ describe('checkPrBody', () => {
     storiesDiff: '',
     specChanges: [],
     codeDiff: '',
-    packageDiff: '',
+    packageChanges: [],
   };
 
   it('passes a body that carries the template and names what moved', () => {
