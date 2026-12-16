@@ -95,14 +95,20 @@ staged files and the branch name, and the three whole-package source checks
 (`lint:slots`, `lint:events`, `lint:apg`); the commit-msg hook holds the
 message to the deny-list. Neither hook is the gate.
 
-In a Claude Code session the pre-push hook runs `npm run check` and refuses a
-working tree with uncommitted or untracked files; anyone else opts in with
-`OB_PRE_PUSH_CHECK=1`. The push then takes about two minutes, so give the
-command a longer timeout. `.claude/settings.json` also refuses, before they
-run, the commands that skip a hook or loosen a lock: `--no-verify`,
-`HUSKY=0`, `git add -f`, a force push, a merge without `--auto`, and a write
-to the rulesets (`script/session-command-guard.ts`). Both are speed bumps;
-the rulesets and the required checks are the lock.
+With `OB_PRE_PUSH_CHECK=1` the pre-push hook runs `npm run check` and refuses
+a working tree with uncommitted or untracked files. A coding agent always
+pushes that way, `OB_PRE_PUSH_CHECK=1 git push …`, with a timeout of five
+minutes; people opt in.
+
+`script/session-command-guard.ts` runs before every shell command an agent
+runs. It refuses a push without that variable, and the commands that skip a
+hook or loosen a lock: `--no-verify`, `HUSKY=0`, `git add -f`, a force push,
+a merge without `--auto`, and a write to the rulesets. Claude Code, Copilot
+and Cursor call it from `.claude/settings.json`, and Copilot and Cursor from
+their own `.github/hooks/` and `.cursor/hooks.json` as well; the Copilot cloud
+agent reads only `.github/hooks/`. Codex calls it from `.codex/hooks.json` once
+`/hooks` has trusted that file. A tool without hooks gets no guard. Both are
+speed bumps; the rulesets and the required checks are the lock.
 
 ```bash
 (cd ../.. && npm run check)      # translations, analyze, typecheck (+ tooling), the lint chain, format,

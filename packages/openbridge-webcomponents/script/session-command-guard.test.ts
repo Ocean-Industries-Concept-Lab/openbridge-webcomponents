@@ -1,5 +1,7 @@
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
-import {refusal, stripMessages} from './session-command-guard';
+import {commandFrom, refusal, stripMessages} from './session-command-guard';
 
 describe('stripMessages', () => {
   it('drops heredoc bodies and quoted text with spaces, keeps quoted words', () => {
@@ -18,17 +20,17 @@ describe('refusal', () => {
   it.each([
     ['git commit --no-verify -m "wip"'],
     ['git commit -anm "wip"'],
-    ['git push --no-verify'],
+    ['OB_PRE_PUSH_CHECK=1 git push --no-verify'],
     ['HUSKY=0 git commit -m "wip"'],
-    ['export HUSKY=0 && git push'],
+    ['export HUSKY=0 OB_PRE_PUSH_CHECK=1 && git push'],
     ['git -c core.hooksPath=/dev/null commit -m "wip"'],
     ['git config core.hooksPath .nohooks'],
     ['git add -f docs/superpowers/plan.md'],
     ['git add --force packages/openbridge-webcomponents-vue/index.ts'],
-    ['git push --force origin fix/x'],
-    ['git push -fu origin fix/x'],
-    ['git push origin +fix/x'],
-    ['cd /workspaces/ob && git push -f'],
+    ['OB_PRE_PUSH_CHECK=1 git push --force origin fix/x'],
+    ['OB_PRE_PUSH_CHECK=1 git push -fu origin fix/x'],
+    ['OB_PRE_PUSH_CHECK=1 git push origin +fix/x'],
+    ['cd /workspaces/ob && OB_PRE_PUSH_CHECK=1 git push -f'],
     ['gh pr merge 1234 --squash'],
     ['gh pr merge 1234 --auto --admin'],
     ['gh api -X PUT repos/o/r/rulesets/1 --input r.json'],
@@ -37,13 +39,17 @@ describe('refusal', () => {
     ['git config core.hookspath /dev/null'],
     ['git config --unset core.hooksPath'],
     ['(HUSKY=0 git commit -m wip)'],
-    ['env HUSKY=0 git push'],
-    ['bash -c "git push --force origin x"'],
+    ['env HUSKY=0 OB_PRE_PUSH_CHECK=1 git push'],
+    ['bash -c "OB_PRE_PUSH_CHECK=1 git push --force origin x"'],
     ["sh -c 'git commit --no-verify -m x'"],
     ['git commit --no-veri -m x'],
-    ['git push --mirror origin'],
+    ['OB_PRE_PUSH_CHECK=1 git push --mirror origin'],
     ['gh api -X PUT repos/o/r/pulls/12/merge'],
     ['gh api repos/o/r/rulesets -fname=x'],
+    ['git push -u origin fix/x'],
+    ['OB_PRE_PUSH_CHECK=0 git push'],
+    ['git -C /workspaces/ob push origin fix/x'],
+    ["sh -c 'git push origin fix/x'"],
     [
       `gh api graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'`,
     ],
@@ -59,8 +65,12 @@ describe('refusal', () => {
     ['git commit -m "docs: say why git add -f is refused"'],
     ['git commit --amend --no-edit'],
     ['git add -A'],
-    ['git push --force-with-lease origin fix/x'],
-    ['git push -u origin fix/x'],
+    ['OB_PRE_PUSH_CHECK=1 git push --force-with-lease origin fix/x'],
+    ['OB_PRE_PUSH_CHECK=1 git push -u origin fix/x'],
+    ['export OB_PRE_PUSH_CHECK=1 && git push'],
+    ['git push origin --delete fix/old'],
+    ['git push origin :fix/old'],
+    ['git push --help'],
     ['git log --format=%B -n 3'],
     ['gh pr merge 1234 --auto --squash'],
     ['gh pr merge 1234 --disable-auto'],
@@ -76,5 +86,53 @@ describe('refusal', () => {
     ['gh api repos/o/r/pulls/12/merge'],
   ])('lets %s run', (command) => {
     expect(refusal(command)).toBeNull();
+  });
+});
+
+describe('commandFrom', () => {
+  it.each([
+    ['Claude-format hooks', {tool_name: 'Bash', tool_input: {command: 'ls'}}],
+    ['Cursor', {hook_event_name: 'beforeShellExecution', command: 'ls'}],
+    ['Copilot', {toolName: 'bash', toolArgs: '{"command":"ls"}'}],
+  ])('reads the command %s send', (_, input) => {
+    expect(commandFrom(input)).toBe('ls');
+  });
+
+  it('finds no command in another tool call or a malformed one', () => {
+    expect(commandFrom({toolName: 'edit', toolArgs: '{"path":"a.ts"}'})).toBe(
+      null
+    );
+    expect(commandFrom({toolArgs: 'not json'})).toBe(null);
+    expect(commandFrom(null)).toBe(null);
+  });
+});
+
+describe('the hook', () => {
+  const script = fileURLToPath(
+    new URL('./session-command-guard.ts', import.meta.url)
+  );
+  const run = (input: unknown) =>
+    spawnSync(process.execPath, [script], {
+      input: JSON.stringify(input),
+      encoding: 'utf8',
+    });
+
+  it('blocks with exit code 2, the reason on stderr and a deny on stdout', () => {
+    const result = run({tool_input: {command: 'git commit --no-verify'}});
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('--no-verify');
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      permission: 'deny',
+      permissionDecision: 'deny',
+    });
+  });
+
+  it('lets a command through with exit code 0 and no output', () => {
+    const result = run({
+      toolName: 'bash',
+      toolArgs: '{"command":"git status"}',
+    });
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe('');
   });
 });

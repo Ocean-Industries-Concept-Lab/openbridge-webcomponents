@@ -140,6 +140,10 @@ export const CHECK_FILES: RegExp[] = [
   /^\.github\/(CODEOWNERS|pull_request_template\.md)$/,
   /^\.husky\/[^_]/,
   /^\.claude\/(settings\.json$|agents\/)/,
+  /^\.github\/(hooks|agents)\//,
+  /^\.cursor\/(hooks\.json$|agents\/)/,
+  /^\.codex\//,
+  /^docs\/agents\/roles\//,
   /^\.coderabbit\.ya?ml$/,
 ];
 

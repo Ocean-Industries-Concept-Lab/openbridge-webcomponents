@@ -2,13 +2,19 @@
  * @module SessionCommandGuard
  * @description
  * Refuses the shell commands that skip a git hook or loosen a lock, when a
- * Claude Code session runs them. `.claude/settings.json` calls it before
- * every Bash command with the command as JSON on stdin; exit code 2 blocks
- * the command and shows the reason to the session.
+ * coding agent runs them. Each agent tool calls it before a shell command,
+ * with the command as JSON on stdin: `.claude/settings.json` (Claude Code,
+ * and Copilot and Cursor, which read that file too), `.github/hooks/` (the
+ * Copilot cloud agent), `.cursor/hooks.json` and `.codex/hooks.json`. Exit
+ * code 2 blocks the command in each of them; the reason goes to stderr, and
+ * to stdout as JSON for the tools that read it there.
  *
- * It is a speed bump, not a lock: the session can edit the settings file,
- * and a determined command gets past a pattern. The locks are the rulesets
- * and the required checks (docs/agents/development-cycle.md § 5).
+ * It also refuses a push without `OB_PRE_PUSH_CHECK=1`, which makes the
+ * pre-push hook run `npm run check` first.
+ *
+ * It is a speed bump, not a lock: the session can edit the hook files, and a
+ * determined command gets past a pattern. The locks are the rulesets and the
+ * required checks (docs/agents/development-cycle.md § 5).
  *
  * ```bash
  * echo '{"tool_input":{"command":"git commit --no-verify"}}' \
@@ -123,6 +129,7 @@ function nestedScripts(command: string): string[] {
 const HOOKED = ['commit', 'push', 'merge', 'rebase', 'am', 'cherry-pick'];
 
 const HOOKS_OFF = 'switches the git hooks off. Fix what they report instead.';
+const PUSH_CHECK = 'OB_PRE_PUSH_CHECK=1';
 const MERGE =
   "Merging is a person's step. Arm auto-merge with gh pr merge --auto when the PR is complete, or leave the merge to the reviewer.";
 
@@ -144,7 +151,9 @@ export function refusal(command: string): string | null {
   ) {
     return 'Merges, rulesets and branch protection are not changed from a session.';
   }
-  for (const words of simpleCommands(command)) {
+  const commands = simpleCommands(command);
+  const pushChecked = commands.some((w) => assignments(w).includes(PUSH_CHECK));
+  for (const words of commands) {
     if (assignments(words).includes('HUSKY=0')) return `HUSKY=0 ${HOOKS_OFF}`;
     const git = call(words, 'git');
     if (git) {
@@ -187,6 +196,19 @@ export function refusal(command: string): string | null {
       ) {
         return 'A force push rewrites a branch others may have pulled. On a branch only you have pushed to, use --force-with-lease (docs/agents/development-cycle.md § 7).';
       }
+      if (
+        git.sub === 'push' &&
+        !pushChecked &&
+        !options.some(
+          (a) =>
+            a === '--help' ||
+            a === '--delete' ||
+            shortFlag('d')(a) ||
+            a.startsWith(':')
+        )
+      ) {
+        return `Push with ${PUSH_CHECK} in front (${PUSH_CHECK} git push …), so the pre-push hook runs npm run check first, and give the command a timeout of 5 minutes (docs/agents/development-cycle.md § 5).`;
+      }
     }
     const gh = call(words, 'gh');
     if (!gh || gh.args.some((a) => a === '--help' || a === '-h')) continue;
@@ -210,13 +232,47 @@ export function refusal(command: string): string | null {
   return null;
 }
 
+/**
+ * The shell command in a hook's input. Claude Code, Codex and the tools that
+ * read `.claude/settings.json` send `tool_input.command`; Cursor's own hook
+ * sends `command`; Copilot's own hook sends `toolArgs`, a JSON string.
+ */
+export function commandFrom(input: unknown): string | null {
+  const payload = (input ?? {}) as Record<string, unknown>;
+  const toolInput = payload.tool_input as Record<string, unknown> | undefined;
+  let toolArgs = payload.toolArgs;
+  if (typeof toolArgs === 'string') {
+    try {
+      toolArgs = JSON.parse(toolArgs);
+    } catch {
+      toolArgs = undefined;
+    }
+  }
+  const candidates = [
+    toolInput?.command,
+    payload.command,
+    (toolArgs as Record<string, unknown> | undefined)?.command,
+  ];
+  return candidates.find((c): c is string => typeof c === 'string') ?? null;
+}
+
 function main() {
-  const input = JSON.parse(fs.readFileSync(0, 'utf8'));
-  const command = input?.tool_input?.command;
-  if (typeof command !== 'string') return;
+  const command = commandFrom(JSON.parse(fs.readFileSync(0, 'utf8')));
+  if (command === null) return;
   const reason = refusal(command);
   if (reason) {
-    console.error(`session-command-guard: ${reason}`);
+    const message = `session-command-guard: ${reason}`;
+    console.error(message);
+    // Cursor reads permission and the two messages, Copilot permissionDecision.
+    console.log(
+      JSON.stringify({
+        permission: 'deny',
+        user_message: message,
+        agent_message: message,
+        permissionDecision: 'deny',
+        permissionDecisionReason: message,
+      })
+    );
     process.exit(2);
   }
 }

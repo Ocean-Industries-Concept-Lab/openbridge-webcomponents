@@ -126,8 +126,15 @@ describe('changedChecks / filesEditingCheckScripts', () => {
         'packages/openbridge-webcomponents/script/sync-agent-docs.ts',
         'packages/openbridge-webcomponents/script/convert-icons.ts',
         'packages/openbridge-webcomponents/src/a/a.ts',
+        '.github/hooks/session-command-guard.json',
+        '.github/agents/reviewer.agent.md',
+        '.cursor/hooks.json',
+        '.codex/hooks.json',
+        'docs/agents/roles/reviewer.md',
         '.husky/_/pre-push',
         '.claude/rules/jsdoc.md',
+        '.cursor/rules/jsdoc.mdc',
+        'docs/agents/jsdoc.md',
       ])
     ).toEqual([
       'eslint.suppressions.config.mjs',
@@ -143,6 +150,11 @@ describe('changedChecks / filesEditingCheckScripts', () => {
       '.prettierrc.json',
       'test-pass-annotations.ts',
       'sync-agent-docs.ts',
+      'session-command-guard.json',
+      'reviewer.agent.md',
+      'hooks.json',
+      'hooks.json',
+      'reviewer.md',
     ]);
   });
 

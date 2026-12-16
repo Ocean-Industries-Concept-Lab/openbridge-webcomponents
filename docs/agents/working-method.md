@@ -287,10 +287,11 @@ A faster tier is for mechanical steps: formatting, `agents:sync`, regenerating
 wrappers. `script/docgen` pins an OpenAI default; pass `OPENAI_MODEL` to the
 current one ([`docgen.md`](docgen.md)).
 
-The second read comes from a session that did not write the change. In
-Claude Code that is `.claude/agents/reviewer.md`: the capable model, the
-issue and the diff first, the checks before the code, the PR body last and
-only to test its claims. CodeRabbit and Copilot review every PR as well.
+The second read comes from a session that did not write the change, on the
+capable model, following
+[`roles/reviewer.md`](../../docs/agents/roles/reviewer.md): the issue and the
+diff first, the checks before the code, the PR body last and only to test its
+claims. CodeRabbit and Copilot review every PR as well.
 
 ## Open
 

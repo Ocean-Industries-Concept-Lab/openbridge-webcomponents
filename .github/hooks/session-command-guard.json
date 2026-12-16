@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "bash|powershell",
+        "bash": "node packages/openbridge-webcomponents/script/session-command-guard.ts",
+        "powershell": "node packages/openbridge-webcomponents/script/session-command-guard.ts",
+        "cwd": ".",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}
