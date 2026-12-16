@@ -10,6 +10,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 // The snapshot project with every story first rendered hidden, so a story
 // that differs from its baseline here differs only because of that.
 export default defineConfig({
+  // Selects this pass's annotations in .storybook/test-pass-annotations.ts.
+  define: {__OBC_TEST_PASS__: JSON.stringify('hidden-mount')},
   plugins: [
     storybookTest({
       configDir: path.join(dirname, '.storybook'),
@@ -17,6 +19,9 @@ export default defineConfig({
       tags: {exclude: ['skip-test']},
     }),
     storybookVis({
+      // On a mismatch, write baseline, result and diff of the whole frame into
+      // one <name>.review.png next to the diff.
+      reviewImage: 'full',
       comparisonMethod: 'pixel',
       failureThreshold: 4,
       failureThresholdType: 'pixel',
@@ -35,6 +40,9 @@ export default defineConfig({
     ],
     setupFiles: ['./.storybook/vitest.hidden-mount.setup.ts'],
     retry: 3,
+    // Vitest 5 refuses file writes from the browser unless allowed, and
+    // storybook-addon-vis writes the result, diff and review images from there.
+    api: {allowWrite: true},
     browser: {
       enabled: true,
       provider: playwright({}),

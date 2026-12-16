@@ -4,33 +4,8 @@
  * Why and how to read a failure: docs/agents/testing-visual.md (#1351).
  */
 import './vitest.setup.js';
-import {setProjectAnnotations} from '@storybook/web-components-vite';
 import {afterEach, expect} from 'vitest';
-import {visAnnotations} from 'storybook-addon-vis/vitest-setup';
-import * as projectAnnotations from './preview.js';
-
-let canvas: HTMLElement | undefined;
-let hidden = false;
-
-const renderHidden = {
-  beforeEach: (context: {
-    canvasElement: HTMLElement;
-    playFunction?: unknown;
-  }) => {
-    canvas = context.canvasElement;
-    // A play function drives the story like a user, which needs it on screen.
-    hidden = !context.playFunction;
-    if (hidden) {
-      canvas.style.display = 'none';
-    }
-  },
-};
-
-setProjectAnnotations([
-  projectAnnotations,
-  visAnnotations,
-  renderHidden as never,
-]);
+import {hiddenMount} from './test-pass-annotations.js';
 
 function nonFiniteAttributes(root: ParentNode, found: string[] = []): string[] {
   for (const element of root.querySelectorAll('*')) {
@@ -84,6 +59,7 @@ async function settle(root: ParentNode): Promise<void> {
 // Registered after vis.setup() in vitest.setup.ts, so it runs before the
 // screenshot is taken: Vitest runs afterEach hooks last-registered first.
 afterEach(async () => {
+  const {canvas, hidden} = hiddenMount;
   if (!canvas) return;
   const found = nonFiniteAttributes(canvas);
   if (hidden) {
@@ -91,6 +67,6 @@ afterEach(async () => {
     await settle(canvas);
     found.push(...nonFiniteAttributes(canvas));
   }
-  canvas = undefined;
+  hiddenMount.canvas = undefined;
   expect([...new Set(found)], 'non-finite SVG attributes').toEqual([]);
 });

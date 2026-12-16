@@ -1,4 +1,4 @@
-import {userEvent} from '@vitest/browser/context';
+import {userEvent} from 'vitest/browser';
 // The cover's top edge reads the top bar's size token, which the palette
 // defines per size class.
 import '../main.css';

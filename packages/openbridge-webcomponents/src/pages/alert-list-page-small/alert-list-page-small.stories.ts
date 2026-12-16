@@ -9,7 +9,7 @@ import './alert-list-page-small.js';
 import '../../components/alert-icon/alert-icon.js';
 import '../../icons/icon-alarm-unacknowledged-iec.js';
 import '../../icons/icon-warning-unacknowledged-iec.js';
-import '../../icons/icon-caution-color-iec.js';
+import '../../icons/icon-caution-acknowledged.js';
 import '../../icons/icon-alarm-acknowledged-iec.js';
 
 import {html} from 'lit';
@@ -304,11 +304,11 @@ export const AckAllTest: Story = {
 };
 
 export const MakeEmptyTest: Story = {
+  ...OneItem,
   tags: ['skip-test'],
   args: {
     selectedMode: AlertListMode.UNACKED,
   },
-  ...OneItem,
   play: async ({canvasElement}) => {
     const alertListPageSmall = canvasElement.querySelector(
       'obc-alert-list-page-small'

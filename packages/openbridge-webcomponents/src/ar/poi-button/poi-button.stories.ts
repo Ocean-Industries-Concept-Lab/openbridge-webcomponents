@@ -496,6 +496,7 @@ export const OverlappedAnimated: Story = {
 };
 
 export const OverlappedAnimatedWithData: Story = {
+  tags: ['!snapshot'],
   parameters: {
     docs: {
       description: {

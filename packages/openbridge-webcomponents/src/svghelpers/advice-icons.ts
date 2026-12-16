@@ -56,7 +56,7 @@ const RUNNING_IEC_GLYPH: AdviceGlyph = {
   useCssColor: true,
   rootFill: 'none',
   markup: `<path d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z" fill-rule="evenodd" clip-rule="evenodd" style="fill: var(--alert-running-color)"/>
-<path d="M18.2071 9.20718L10.5 16.9143L5.79291 12.2072L7.20712 10.793L10.5 14.0859L16.7929 7.79297L18.2071 9.20718Z" fill-rule="evenodd" clip-rule="evenodd" style="fill: var(--on-running-active-color)"/>`,
+<path d="M18.2072 9.20706L10.5001 16.9142L5.79297 12.2071L7.20718 10.7928L10.5001 14.0857L16.793 7.79285L18.2072 9.20706Z" fill-rule="evenodd" clip-rule="evenodd" style="fill: var(--on-running-active-color)"/>`,
 };
 
 const LEAF_GLYPH: AdviceGlyph = {
@@ -73,14 +73,14 @@ const AI_GLYPH: AdviceGlyph = {
 };
 
 const CAUTION_GLYPH: AdviceGlyph = {
-  source: 'obi-caution-google',
+  source: 'obi-caution',
   rootFill: 'none',
   markup: `<path d="M4 4V20H20V4L4 4ZM2 4C2 2.89543 2.89543 2 4 2H20C21.1046 2 22 2.89543 22 4V20C22 21.1046 21.1046 22 20 22H4C2.89543 22 2 21.1046 2 20V4Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>
 <path d="M11 6H13V14H11V6ZM13 16V18H11V16H13Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>`,
 };
 
 const CAUTION_IEC_GLYPH: AdviceGlyph = {
-  source: 'obi-caution-color-iec',
+  source: 'obi-caution-acknowledged',
   useCssColor: true,
   rootFill: 'none',
   markup: `<path d="M4.8 3C3.80589 3 3 3.80589 3 4.8V19.2C3 20.1941 3.80589 21 4.8 21H19.2C20.1941 21 21 20.1941 21 19.2V4.8C21 3.80589 20.1941 3 19.2 3H4.8Z" fill-rule="evenodd" clip-rule="evenodd" style="fill: var(--alert-caution-color)"/>
