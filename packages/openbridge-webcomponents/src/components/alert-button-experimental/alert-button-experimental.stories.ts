@@ -1,6 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/web-components-vite';
 import {
-  ObcAlertButtonColor,
+  AlertPaletteColor,
   ObcAlertButtonExperimental,
   ObcAlertButtonType,
 } from './alert-button-experimental.js';
@@ -19,7 +19,7 @@ const meta: Meta<typeof ObcAlertButtonExperimental> = {
   argTypes: {
     nAlerts: {control: {type: 'number', min: 0, max: 99}},
     color: {
-      options: Object.values(ObcAlertButtonColor),
+      options: Object.values(AlertPaletteColor),
       control: {type: 'select'},
     },
     flashingSpeed: {
@@ -50,9 +50,17 @@ export const Idle: Story = {
   },
 };
 
+export const EnhancedIdleWithColor: Story = {
+  args: {
+    color: AlertPaletteColor.Alarm,
+    type: ObcAlertButtonType.Enhanced,
+    nAlerts: 0,
+  },
+};
+
 export const FlatAlarm: Story = {
   args: {
-    color: ObcAlertButtonColor.Alarm,
+    color: AlertPaletteColor.Alarm,
     type: ObcAlertButtonType.Flat,
     counter: false,
     nAlerts: 3,
@@ -61,7 +69,7 @@ export const FlatAlarm: Story = {
 
 export const NormalAlarm: Story = {
   args: {
-    color: ObcAlertButtonColor.Alarm,
+    color: AlertPaletteColor.Alarm,
     type: ObcAlertButtonType.Normal,
     nAlerts: 3,
   },
@@ -69,7 +77,7 @@ export const NormalAlarm: Story = {
 
 export const NormalAlarmFlashingFast: Story = {
   args: {
-    color: ObcAlertButtonColor.Alarm,
+    color: AlertPaletteColor.Alarm,
     type: ObcAlertButtonType.Normal,
     flashingSpeed: FlashingSpeed.Fast,
     nAlerts: 3,
@@ -78,7 +86,7 @@ export const NormalAlarmFlashingFast: Story = {
 
 export const EnhancedAlarm: Story = {
   args: {
-    color: ObcAlertButtonColor.Alarm,
+    color: AlertPaletteColor.Alarm,
     type: ObcAlertButtonType.Enhanced,
     nAlerts: 3,
   },
@@ -86,7 +94,7 @@ export const EnhancedAlarm: Story = {
 
 export const EnhancedWarning: Story = {
   args: {
-    color: ObcAlertButtonColor.Warning,
+    color: AlertPaletteColor.Warning,
     type: ObcAlertButtonType.Enhanced,
     nAlerts: 3,
   },
@@ -94,7 +102,7 @@ export const EnhancedWarning: Story = {
 
 export const EnhancedCaution: Story = {
   args: {
-    color: ObcAlertButtonColor.Caution,
+    color: AlertPaletteColor.Caution,
     type: ObcAlertButtonType.Enhanced,
     nAlerts: 3,
   },
@@ -102,7 +110,7 @@ export const EnhancedCaution: Story = {
 
 export const EnhancedCritical: Story = {
   args: {
-    color: ObcAlertButtonColor.Critical,
+    color: AlertPaletteColor.Critical,
     type: ObcAlertButtonType.Enhanced,
     nAlerts: 3,
   },
@@ -110,7 +118,7 @@ export const EnhancedCritical: Story = {
 
 export const EnhancedDiagnostic: Story = {
   args: {
-    color: ObcAlertButtonColor.Diagnostic,
+    color: AlertPaletteColor.Diagnostic,
     type: ObcAlertButtonType.Enhanced,
     nAlerts: 3,
   },
@@ -118,7 +126,7 @@ export const EnhancedDiagnostic: Story = {
 
 export const NormalWarningSilence: Story = {
   args: {
-    color: ObcAlertButtonColor.Warning,
+    color: AlertPaletteColor.Warning,
     type: ObcAlertButtonType.Normal,
     flashingSpeed: FlashingSpeed.Slow,
     nAlerts: 3,
@@ -129,7 +137,7 @@ export const NormalWarningSilence: Story = {
 
 export const NormalAlarmSilenceLarge: Story = {
   args: {
-    color: ObcAlertButtonColor.Alarm,
+    color: AlertPaletteColor.Alarm,
     type: ObcAlertButtonType.Normal,
     nAlerts: 3,
     showSilenceButton: true,
@@ -140,7 +148,7 @@ export const NormalAlarmSilenceLarge: Story = {
 
 export const DynamicSizingToFlat: Story = {
   args: {
-    color: ObcAlertButtonColor.Alarm,
+    color: AlertPaletteColor.Alarm,
     type: ObcAlertButtonType.Normal,
     flashingSpeed: FlashingSpeed.Fast,
     nAlerts: 3,
