@@ -10,7 +10,7 @@ import {widthDecorator} from '../../storybook-util.js';
 
 const meta: Meta<typeof ObcAlertButtonExperimental> = {
   title: 'Application Components/Alerts/Alert Button Experimental',
-  tags: ['autodocs', '6.0', 'experimental'],
+  tags: ['6.0', 'experimental'],
   component: 'obc-alert-button-experimental',
   args: {
     counter: true,
