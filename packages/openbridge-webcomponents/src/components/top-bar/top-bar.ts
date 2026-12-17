@@ -46,6 +46,7 @@ export enum ObcTopBarMenuButtonIcon {
  * - **Diagnostics Slot:** Slot for the diagnostic button, after the alert area.
  * - **Dimming Button:** Optional button for toggling display modes (e.g., day/night).
  * - **User/Profile Button:** Optional user icon for profile/account actions.
+ * - **Actions Slot:** Slot for the app's own global actions and menu access points, after the user button.
  * - **Apps Button:** Optional button for accessing additional applications or modules.
  * - **Clock & Date:** Optional digital clock and date display, responsive to screen size.
  * - **Responsive Layout:** Multiple breakpoint properties to control visibility and layout of elements based on viewport width.
@@ -69,8 +70,11 @@ export enum ObcTopBarMenuButtonIcon {
  * - Slot an `obc-dropdown-button` into `asset-picker` when the page shows one of several assets; the app owns the list and the selection and listens for the button's `change`.
  * - Use the `alerts` slot to display alert indicators, notification badges, or custom alert components.
  * - Slot an `obc-diagnostic-button` into `diagnostics`; open its `obc-diagnostic-menu` from the button's `click` the way the user menu is opened from the user button.
+ * - Slot the app's own global actions into `actions`, such as an on-screen keyboard toggle: a flat `obc-icon-button` with an `aria-label` for each. The app handles their `click` and opens any menu they stand for, as it does for the user button. Figma calls it the custom slot (`has Custom slot`).
  *
  * **TODO(designer):** Clarify recommended combinations of visible elements for different app contexts (e.g., when to show both user and apps buttons, or best practices for alert placement).
+ *
+ * **TODO(designer):** Figma (1702:11644) draws the apps button after the clock; the bar draws it before. The `actions` slot sits right after the user button, ahead of both, which holds in either order.
  *
  * ## Slots
  *
@@ -81,6 +85,7 @@ export enum ObcTopBarMenuButtonIcon {
  * | `asset-picker`   | `settings` is false (if provided) | Control that switches the asset the page shows; its label is the current asset. |
  * | `alerts`         | Always (if provided)            | Area for alert indicators, notification badges, or alert items.|
  * | `diagnostics`    | Always (if provided)            | The diagnostic button (`obc-diagnostic-button`), after the alert area and before the dimming button. |
+ * | `actions`        | Always (if provided)            | The app's own global actions and menu access points, after the user button. |
  * | `clock`          | Always (if provided)            | Clock component for displaying the current time.              |
  *
  * ## Events
@@ -125,6 +130,9 @@ export enum ObcTopBarMenuButtonIcon {
  *   <obi-placeholder slot="app-icon"></obi-placeholder>
  *   <obc-command-button slot="command-button"></obc-command-button>
  *   <obc-topbar-message-item slot="alerts"></obc-topbar-message-item>
+ *   <obc-icon-button slot="actions" variant="flat" aria-label="Keyboard">
+ *     <obi-input-keyboard-google></obi-input-keyboard-google>
+ *   </obc-icon-button>
  *   <obc-clock slot="clock"></obc-clock>
  * </obc-top-bar>
  * ```
@@ -169,6 +177,7 @@ export enum ObcTopBarMenuButtonIcon {
  * @slot asset-picker - Control that switches the asset the page shows, with the current asset as its label; an `obc-dropdown-button` fits (regular layout only, not in settings mode)
  * @slot alerts - Area for alert indicators, notification badges, or alert items
  * @slot diagnostics - The diagnostic button, after the alert area and before the dimming button
+ * @slot actions - The app's own global actions and menu access points, such as flat icon buttons, after the user button and ahead of the apps button and the clock (the Figma custom slot)
  * @slot clock - Clock component for displaying the current time (shown when `showClock` is true)
  * @fires menu-button-clicked - Fired when the menu button is clicked
  * @fires dimming-button-clicked - Fired when the dimming (day/night) button is clicked
@@ -545,6 +554,7 @@ export class ObcTopBar extends LitElement {
                 </obc-icon-button>`
               : null
           }
+          <slot name="actions"></slot>
           ${
             this.showAppsButton && !this.inactive
               ? html`<obc-icon-button

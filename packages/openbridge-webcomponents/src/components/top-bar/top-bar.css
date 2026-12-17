@@ -74,6 +74,7 @@
 ::slotted([slot="asset-picker"]),
 ::slotted([slot="command-button"]),
 ::slotted([slot="diagnostics"]),
+::slotted([slot="actions"]),
 ::slotted([slot="clock"]) {
   flex-shrink: 0;
 }

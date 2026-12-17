@@ -7,6 +7,7 @@ import '../alert-button/alert-button.js';
 import '../../icons/icon-placeholder.js';
 import '../../icons/icon-alarm-unacknowledged-iec.js';
 import '../../icons/icon-ship.js';
+import '../../icons/icon-input-keyboard-google.js';
 import '../alert-icon/alert-icon.js';
 import '../command-button/command-button.js';
 import '../dropdown-button/dropdown-button.js';
@@ -54,6 +55,7 @@ const meta: Meta<typeof ObcTopBar> = {
     showDiagnosticButton: false,
     nDiagnostics: 3,
     diagnosticMenuOpen: false,
+    showKeyboardButton: false,
   },
   argTypes: {
     showDate: {
@@ -167,6 +169,17 @@ const meta: Meta<typeof ObcTopBar> = {
                 ?activated=${args.diagnosticMenuOpen}
                 aria-expanded=${args.diagnosticMenuOpen ? 'true' : 'false'}
               ></obc-diagnostic-button>`
+            : nothing
+        }
+        ${
+          args.showKeyboardButton
+            ? html`<obc-icon-button
+                slot="actions"
+                variant="flat"
+                aria-label="Keyboard"
+              >
+                <obi-input-keyboard-google></obi-input-keyboard-google>
+              </obc-icon-button>`
             : nothing
         }
         <obc-clock
@@ -311,6 +324,18 @@ export const Diagnostics: Story = {
   args: {
     showDiagnosticButton: true,
     diagnosticMenuOpen: true,
+    alertBreakpoint: 1_000_000, // the long message item would squeeze the texts out at 1280 px
+  },
+};
+
+/**
+ * The `actions` slot takes the app's own global actions, here an on-screen
+ * keyboard toggle as a flat icon button. It sits after the user button, where
+ * every variant of the Figma top bar draws its custom slot (1702:11644).
+ */
+export const Actions: Story = {
+  args: {
+    showKeyboardButton: true,
     alertBreakpoint: 1_000_000, // the long message item would squeeze the texts out at 1280 px
   },
 };
