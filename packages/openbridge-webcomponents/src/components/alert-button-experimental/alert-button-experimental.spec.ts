@@ -67,6 +67,22 @@ describe('obc-alert-button-experimental', () => {
     );
   });
 
+  it('draws an enhanced bell without alerts as a normal one, also with a colour', async () => {
+    const el = await setup(
+      html`<obc-alert-button-experimental
+        .nAlerts=${0}
+        .color=${AlertPaletteColor.Alarm}
+        .type=${ObcAlertButtonType.Enhanced}
+      ></obc-alert-button-experimental>`
+    );
+    const visibleWrapper = bellButtonOf(el).querySelector('.visible-wrapper')!;
+
+    expect(bellButtonOf(el).classList.contains('color-none')).toBe(true);
+    expect(getComputedStyle(visibleWrapper).backgroundColor).toBe(
+      computedBackgroundOf('var(--normal-enabled-background-color)')
+    );
+  });
+
   it('draws an enhanced bell without a colour as a normal one, in caution', async () => {
     const el = await setup(
       html`<obc-alert-button-experimental

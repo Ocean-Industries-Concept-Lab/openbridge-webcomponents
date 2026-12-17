@@ -40,11 +40,13 @@ export {AlertPaletteColor, ObcAlertButtonType};
  * - **Variants (`type`):** `flat` (icon only), `normal` (bordered, bell and
  *   counter) and `enhanced` (filled in `color`).
  * - **Colour:** `alarm`, `warning`, `caution`, `critical` or `diagnostic`, the
- *   palette's alert colours. Unset, an active bell is drawn steady in caution
- *   yellow, and `enhanced` draws the normal style, as `obc-alert-button` draws
- *   a bell without an alert type.
+ *   palette's alert colours, shown only while there are alerts. Without
+ *   alerts, or without a colour, `enhanced` draws the normal style.
+ * - **TODO(designer):** the Figma file draws no bell with alerts but without
+ *   a colour; it is drawn steady in caution yellow.
  * - **Flashing:** `flashingSpeed` is the tempo, `fixed` (default) never
- *   flashes. Nothing is derived from the colour.
+ *   flashes. Nothing is derived from the colour's value; a bell without
+ *   `color` never flashes.
  * - **Counter:** `counter` shows `nAlerts` next to the bell, except in `flat`.
  * - **Silence button:** shown with `showSilenceButton` when the window is wide
  *   enough and the button is not flat.
@@ -86,7 +88,7 @@ export {AlertPaletteColor, ObcAlertButtonType};
  * ```
  *
  * @property nAlerts - Number of active alerts shown in the counter; 0 shows the idle bell.
- * @property color - Palette colour of the bell and of the `enhanced` fill: `alarm`, `warning`, `caution`, `critical` or `diagnostic`.
+ * @property color - Palette colour of the bell and of the `enhanced` fill while there are alerts: `alarm`, `warning`, `caution`, `critical` or `diagnostic`.
  * @property flashingSpeed - Flash tempo of the bell while there are alerts: `fast`, `slow`, `very-slow` or `fixed` (default, steady). A bell without `color` is always steady.
  * @property type - Visual variant: `flat` (icon only), `normal` (default, bell and optional counter) or `enhanced` (filled in `color`).
  * @property large - Increases the button height and padding for touch-friendly or prominent use.
@@ -165,6 +167,13 @@ export class ObcAlertButtonExperimental extends LitElement {
     return this.ariaLabel || this.nameGeneratedFromTheCount;
   }
 
+  private get colorOfTheBellWhileThereAreAlerts(): AlertPaletteColor | 'none' {
+    if (this.nAlerts <= 0 || this.color === undefined) {
+      return 'none';
+    }
+    return this.color;
+  }
+
   private renderTwotoneBell() {
     switch (this.color) {
       case AlertPaletteColor.Alarm:
@@ -241,7 +250,7 @@ export class ObcAlertButtonExperimental extends LitElement {
           class=${classMap({
             'alert-button': true,
             [`type-${type}`]: true,
-            [`color-${this.color ?? 'none'}`]: true,
+            [`color-${this.colorOfTheBellWhileThereAreAlerts}`]: true,
             counter: countIsShown,
             'fill-height': this.large,
             'joined-to-silence-button': silenceButtonIsShown,

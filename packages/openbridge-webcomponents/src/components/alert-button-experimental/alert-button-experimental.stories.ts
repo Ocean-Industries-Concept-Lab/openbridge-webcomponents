@@ -50,6 +50,14 @@ export const Idle: Story = {
   },
 };
 
+export const EnhancedIdleWithColor: Story = {
+  args: {
+    color: AlertPaletteColor.Alarm,
+    type: ObcAlertButtonType.Enhanced,
+    nAlerts: 0,
+  },
+};
+
 export const FlatAlarm: Story = {
   args: {
     color: AlertPaletteColor.Alarm,
