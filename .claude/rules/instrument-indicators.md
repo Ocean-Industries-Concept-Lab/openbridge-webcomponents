@@ -59,6 +59,15 @@ The arithmetic under the drawing is shared too: `clamp`, `clampPercent`,
 `normalizeAngle`, `degToRad` and `radToDeg` come from `svghelpers/math.ts`. An
 indicator declares none of them locally.
 
+The same obligation applies to the PORT/STBD (red/green) color mode. Colors are
+resolved through `svghelpers/port-starboard.ts` — never by writing the
+`--instrument-{port,starboard}-*` tokens inline — and an element keeps the role it has in the regular and enhanced palettes, not
+one picked by its name: a `*-tertiary-color` fill takes the port or starboard
+`-tertiary-color`, a `*-secondary-color` one the `-secondary-color`. `obc-rudder-indicator` mirrors `obc-rudder` through the opt-in
+`portStarboard` / `portStarboardElements` pair; `obc-rot-indicator` colors by
+turn direction unconditionally, since that is its whole purpose. If you add the
+mode to a full instrument, check whether its indicator twin needs it too.
+
 ## The canvas convention
 
 Most indicators draw on a **48 × 48** canvas via a local `VIEW_SIZE` constant.
