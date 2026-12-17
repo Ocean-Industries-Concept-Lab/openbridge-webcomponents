@@ -169,7 +169,16 @@ export function watchfaceLinear(
     });
     tickmarksSvg.push(...svgs);
     skipValues.push(...values);
-    values.forEach((v) => labelValues.add(v));
+    // Both ends are labelled already; a tick a rounding error away from one
+    // would print the same text on top of it.
+    const sameValue = (maxValue - minValue) * 1e-9;
+    values
+      .filter(
+        (v) =>
+          Math.abs(v - minValue) > sameValue &&
+          Math.abs(v - maxValue) > sameValue
+      )
+      .forEach((v) => labelValues.add(v));
   }
   const labelsSvg: SVGTemplateResult[] = tickmarks.labels
     ? [...labelValues]
@@ -342,6 +351,29 @@ export function valueToY(
   return ((-value + minValue) * height) / range + height / 2;
 }
 
+/**
+ * First ladder value at or past `end`, the end of a scale that does not reach
+ * zero, going `direction` into the scale.
+ *
+ * A tick that lands on the end itself is kept, and returned as the end's own
+ * value: `0.07 / 0.01` is a hair over 7 and `6 * 0.1` a hair over `0.6`. The
+ * allowance is the rounding of the value, so a tick short of the end by any
+ * visible amount stays outside.
+ */
+function firstTickFrom(
+  end: number,
+  interval: number,
+  direction: 1 | -1
+): number {
+  const nearest = Math.round(end / interval) * interval;
+  if (Math.abs(nearest - end) <= Math.abs(end) * 1e-12) {
+    return end;
+  }
+  return direction > 0
+    ? Math.ceil(end / interval) * interval
+    : Math.floor(end / interval) * interval;
+}
+
 function generateTickmarks({
   height,
   interval,
@@ -361,7 +393,11 @@ function generateTickmarks({
 }): {svgs: SVGTemplateResult[]; values: number[]} {
   const tickmarksSvg: SVGTemplateResult[] = [];
   const values: number[] = [];
-  for (let v = 0; v < maxValue; v += interval) {
+  // A scale that does not reach zero starts its ladder at its own near end.
+  const firstUp = minValue > 0 ? firstTickFrom(minValue, interval, 1) : 0;
+  const firstDown =
+    maxValue < 0 ? firstTickFrom(maxValue, interval, -1) : -interval;
+  for (let v = firstUp; v < maxValue; v += interval) {
     if (skipValues.includes(v)) {
       continue;
     }
@@ -371,7 +407,7 @@ function generateTickmarks({
       svg`<line x1=${tickmarksX} x2=${tickmarksX + tickmarksWidth} y1=${y} y2=${y} stroke="var(--instrument-frame-tertiary-color)" stroke-width="1" vector-effect="non-scaling-stroke"/>`
     );
   }
-  for (let v = -interval; v > minValue; v -= interval) {
+  for (let v = firstDown; v > minValue; v -= interval) {
     if (skipValues.includes(v)) {
       continue;
     }

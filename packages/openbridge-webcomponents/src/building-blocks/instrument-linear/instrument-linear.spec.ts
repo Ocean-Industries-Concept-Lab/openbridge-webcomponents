@@ -112,6 +112,101 @@ describe('watchfaceLinear labels', () => {
     expect(labels.map((l) => l.y)).toEqual([-140, -70, 0, 70, 140]);
     expect(labels.every((l) => l.x === 72 / 2 + 4)).toBe(true);
   });
+
+  // 6 * 0.1 is 0.6000000000000001: a tick on an end must not add a second label there.
+  it('labels each end of a decimal scale once', () => {
+    const decimal = (minValue: number, maxValue: number) =>
+      texts(
+        watchfaceLinear(
+          {height: 280, width: 72, scaleWidth: 24, minValue, maxValue},
+          [],
+          undefined,
+          {container: 'white'},
+          {hideContainer: true, off: false, priority: Priority.regular},
+          {primaryTickmarkInterval: 0.1, labels: true},
+          []
+        )
+      ).map((l) => l.text);
+    expect(decimal(0.6, 0.95)).toEqual(['0.95', '0.9', '0.8', '0.7', '0.6']);
+    expect(decimal(-0.95, -0.6)).toEqual([
+      '-0.6',
+      '-0.7',
+      '-0.8',
+      '-0.9',
+      '-0.95',
+    ]);
+    expect(decimal(0.6, 0.9)).toEqual(['0.9', '0.8', '0.7', '0.6']);
+  });
+});
+
+describe('watchfaceLinear tick ladders', () => {
+  const HEIGHT = 336;
+  const tickYs = (
+    minValue: number,
+    maxValue: number,
+    primaryTickmarkInterval = 50,
+    secondaryTickmarkInterval = 10
+  ) => {
+    const host = document.createElement('div');
+    render(
+      watchfaceLinear(
+        {height: HEIGHT, width: 72, scaleWidth: 24, minValue, maxValue},
+        [],
+        undefined,
+        {container: 'white'},
+        {hideContainer: true, off: false, priority: Priority.regular},
+        {primaryTickmarkInterval, secondaryTickmarkInterval},
+        []
+      ),
+      host
+    );
+    return [...host.querySelectorAll('line')]
+      .map((line) => Number(line.getAttribute('y1')))
+      .sort((a, b) => a - b);
+  };
+
+  it('keeps the ladder of a scale around zero as it was', () => {
+    const ys = tickYs(-100, 100);
+    expect(ys).toHaveLength(19);
+    expect(ys[0]).toBe(-HEIGHT / 2 + (10 * HEIGHT) / 200);
+    expect(ys[18]).toBe(HEIGHT / 2 - (10 * HEIGHT) / 200);
+  });
+
+  it('draws only the ticks a scale far above zero can show', () => {
+    const ys = tickYs(1000, 1200);
+    expect(ys).toHaveLength(20);
+    expect(ys.every((y) => Math.abs(y) <= HEIGHT / 2)).toBe(true);
+  });
+
+  it('draws only the ticks a scale far below zero can show', () => {
+    const ys = tickYs(-1200, -1000);
+    expect(ys).toHaveLength(20);
+    expect(ys.every((y) => Math.abs(y) <= HEIGHT / 2)).toBe(true);
+  });
+
+  // 0.07 / 0.01 is 7.000000000000001, which must not round up to the next tick.
+  it('keeps a tick on the near end of a decimal scale above zero', () => {
+    const ys = tickYs(0.07, 0.095, 0, 0.01);
+    expect(ys).toHaveLength(3);
+    expect(ys[2]).toBeCloseTo(HEIGHT / 2, 6);
+  });
+
+  it('keeps a tick on the near end of a decimal scale below zero', () => {
+    const ys = tickYs(-0.095, -0.07, 0, 0.01);
+    expect(ys).toHaveLength(3);
+    expect(ys[0]).toBeCloseTo(-HEIGHT / 2, 6);
+  });
+
+  // A tick a billionth of a step short of the scale is outside it, not on its end.
+  it('draws no tick when none falls on the scale', () => {
+    expect(tickYs(1.0000000005, 1.000000001, 0, 1)).toEqual([]);
+    expect(tickYs(-1.000000001, -1.0000000005, 0, 1)).toEqual([]);
+  });
+
+  it('starts at the next tick when the near end is between two', () => {
+    expect(tickYs(0.071, 0.095, 0, 0.01)).toHaveLength(2);
+    expect(tickYs(-0.095, -0.071, 0, 0.01)).toHaveLength(2);
+  });
 });
 
 describe('resolveLinearAdvice', () => {
