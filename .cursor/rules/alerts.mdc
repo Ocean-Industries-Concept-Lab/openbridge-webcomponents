@@ -167,7 +167,12 @@ in `iec-62923-alert-glyphs.ts`, apart from the IEC 62923 standard.
 - `obc-alert-button-experimental` is `obc-alert-button` without `AlertType`
   and without the global counter: a palette `color` and an explicit
   `flashingSpeed`, which the application takes from its standard. It reads
-  no standard itself (#1469); counters by criticality are #1473.
+  no standard itself (#1469).
+- `obc-alert-global-counter-experimental` is the global counter of
+  `obc-alert-button`: `obc-alert-counter-item-experimental` entries, a
+  neutral steady bell and the total, as one button, and an optional silence
+  button; no flat style. The application builds the entries; a glyph and
+  colour per criticality from the standard is #1483.
 - `obc-alert-icon-experimental` cross-fades the two frames of a glyph through
   `FlashingController`. It fills the box it sits in, like the stable
   `obc-alert-icon`: its host stays inline, and a spec pins it.

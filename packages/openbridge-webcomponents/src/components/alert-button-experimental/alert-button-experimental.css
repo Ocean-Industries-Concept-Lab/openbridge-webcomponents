@@ -1,0 +1,236 @@
+* {
+  box-sizing: border-box;
+}
+
+/* ---- The row: bell button and silence button ---- */
+
+.wrapper {
+  display: flex;
+  flex-direction: row;
+  min-width: var(--global-size-spacing-touch-target-min);
+
+  &:not(.type-flat) {
+    padding: 0px var(--app-components-alert-button-padding-horizontal);
+  }
+
+  &.large {
+    height: var(--app-components-topbar-message-item-touch-target-size-tall);
+    padding-top: var(--app-components-alert-button-tall-padding-vertical);
+    padding-bottom: var(--app-components-alert-button-tall-padding-vertical);
+
+    & .silence-button .visible-wrapper {
+      height: 100%;
+    }
+  }
+
+  &.type-flat {
+    width: min-content;
+  }
+}
+
+/* ---- The bell button ---- */
+
+.alert-button {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  position: relative; /* containing block of the .blink layer */
+  display: flex;
+  flex-grow: 1; /* the bell takes the width the silence button leaves */
+  flex-basis: var(--global-size-spacing-touch-target-min);
+  align-items: center;
+  justify-content: center;
+  min-width: var(--app-components-alert-button-item-min-width);
+  height: var(--app-components-alert-button-item-touch-target-size);
+
+  &.fill-height {
+    height: 100%;
+  }
+
+  & .icon {
+    display: block;
+    width: var(--app-components-alert-button-item-icon-size);
+    height: var(--app-components-alert-button-item-icon-size);
+  }
+
+  & .visible-wrapper,
+  & .blink {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: var(--app-components-alert-button-item-visual-target-size);
+    min-width: var(--ui-components-icon-button-visual-target-size);
+    border-radius: var(--ui-components-button-border-radius-top-left)
+      var(--ui-components-button-border-radius-top-right)
+      var(--ui-components-button-border-radius-bottom-right)
+      var(--ui-components-button-border-radius-bottom-left);
+    color: var(--on-normal-neutral-color);
+    @mixin font-button;
+  }
+
+  &.fill-height :is(.visible-wrapper, .blink) {
+    height: 100%;
+  }
+
+  &.joined-to-silence-button :is(.visible-wrapper, .blink) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  & .blink {
+    position: absolute;
+    inset: 0;
+    margin: auto; /* centres the fixed-height layer in the touch target */
+  }
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  gap: var(--app-components-alert-button-item-counter-spacing);
+}
+
+.counter .content {
+  /* the Figma stroke is drawn inside the frame, over this padding */
+  padding: 0 calc(var(--ui-components-button-padding-horizontal) - 1px);
+}
+
+.count {
+  padding-right: var(--app-components-alert-button-item-padding-counter-right);
+}
+
+/* ---- Bell styles ---- */
+
+.alert-button.type-flat {
+  @mixin style style=flat visibleWrapperClass=.visible-wrapper;
+  @mixin style style=flat visibleWrapperClass=.blink;
+
+  & .visible-wrapper {
+    color: var(--on-flat-neutral-color);
+  }
+
+  & .blink {
+    width: min-content;
+  }
+}
+
+.alert-button.type-normal .visible-wrapper,
+.alert-button.type-enhanced .visible-wrapper {
+  width: 100%;
+}
+
+.alert-button.type-normal,
+.alert-button.type-enhanced.color-none {
+  @mixin style style=normal visibleWrapperClass=.visible-wrapper;
+  @mixin style style=normal visibleWrapperClass=.blink;
+}
+
+.alert-button.type-enhanced.color-alarm {
+  @mixin style style=normal visibleWrapperClass=.blink;
+  @mixin style style=alarm visibleWrapperClass=.visible-wrapper;
+  & .visible-wrapper {
+    color: var(--on-alarm-active-color);
+  }
+}
+
+.alert-button.type-enhanced.color-warning {
+  @mixin style style=normal visibleWrapperClass=.blink;
+  @mixin style style=warning visibleWrapperClass=.visible-wrapper;
+  & .visible-wrapper {
+    color: var(--on-warning-active-color);
+  }
+}
+
+.alert-button.type-enhanced.color-caution {
+  @mixin style style=normal visibleWrapperClass=.blink;
+  @mixin style style=caution visibleWrapperClass=.visible-wrapper;
+  & .visible-wrapper {
+    color: var(--on-caution-active-color);
+  }
+}
+
+.alert-button.type-enhanced.color-critical {
+  @mixin style style=normal visibleWrapperClass=.blink;
+  @mixin style style=critical visibleWrapperClass=.visible-wrapper;
+  & .visible-wrapper {
+    color: var(--on-critical-active-color);
+  }
+}
+
+.alert-button.type-enhanced.color-diagnostic {
+  @mixin style style=normal visibleWrapperClass=.blink;
+  @mixin style style=notification visibleWrapperClass=.visible-wrapper;
+  & .visible-wrapper {
+    color: var(--on-notification-active-color);
+  }
+}
+
+.flash-fast {
+  & .visible-wrapper {
+    opacity: var(--flash-fast-on);
+  }
+
+  & .blink {
+    opacity: var(--flash-fast-off);
+  }
+}
+
+.flash-slow {
+  & .visible-wrapper {
+    opacity: var(--flash-slow-on);
+  }
+
+  & .blink {
+    opacity: var(--flash-slow-off);
+  }
+}
+
+.flash-very-slow {
+  & .visible-wrapper {
+    opacity: var(--flash-very-slow-on);
+  }
+
+  & .blink {
+    opacity: var(--flash-very-slow-off);
+  }
+}
+
+/* ---- The silence button ---- */
+
+.silence-button {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: var(--global-size-spacing-touch-target-min);
+  min-width: var(--global-size-spacing-touch-target-min);
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+  flex-basis: var(--global-size-spacing-touch-target-min);
+  @mixin style style=normal visibleWrapperClass=.visible-wrapper;
+  color: var(--on-normal-neutral-color);
+
+  & .visible-wrapper {
+    width: 100%;
+    height: var(--ui-components-icon-button-visual-target-size);
+    border-radius: 0 var(--ui-components-button-border-radius-top-right)
+      var(--ui-components-button-border-radius-bottom-right) 0;
+    border-left: 0; /* the bell's right border is the divider */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  & .icon {
+    display: block;
+    width: var(--ui-components-icon-button-icon-size);
+    height: var(--global-size-spacing-icon-icon-size-regular);
+  }
+}
+
+/* The name lives on the button; a change of count is announced from here. */
+.announcement {
+  @mixin visually-hidden;
+}

@@ -29,6 +29,30 @@
   "application-components-alerts-alert-button-item--global-counter-with-shelved": [
     "label-content-name-mismatch"
   ],
+  "application-components-alerts-alert-global-counter-experimental--badges": [
+    "label-content-name-mismatch"
+  ],
+  "application-components-alerts-alert-global-counter-experimental--badges-silence": [
+    "label-content-name-mismatch"
+  ],
+  "application-components-alerts-alert-global-counter-experimental--badges-silence-large": [
+    "label-content-name-mismatch"
+  ],
+  "application-components-alerts-alert-global-counter-experimental--no-alerts": [
+    "label-content-name-mismatch"
+  ],
+  "application-components-alerts-alert-global-counter-experimental--shapes": [
+    "label-content-name-mismatch"
+  ],
+  "application-components-alerts-alert-global-counter-experimental--shapes-silence": [
+    "label-content-name-mismatch"
+  ],
+  "application-components-alerts-alert-global-counter-experimental--standard-glyphs": [
+    "label-content-name-mismatch"
+  ],
+  "application-components-alerts-alert-global-counter-experimental--standard-glyphs-silence": [
+    "label-content-name-mismatch"
+  ],
   "application-components-alerts-alert-list--primary": ["nested-interactive"],
   "application-components-alerts-alert-list--with-controls": [
     "nested-interactive"
