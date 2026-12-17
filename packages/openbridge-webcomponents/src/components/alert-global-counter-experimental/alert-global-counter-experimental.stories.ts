@@ -15,7 +15,7 @@ import {
 
 const meta: Meta<typeof ObcAlertGlobalCounterExperimental> = {
   title: 'Application Components/Alerts/Alert Global Counter Experimental',
-  tags: ['6.1', 'experimental'],
+  tags: ['autodocs', '6.1', 'experimental'],
   component: 'obc-alert-global-counter-experimental',
   args: {
     nAlerts: 12,

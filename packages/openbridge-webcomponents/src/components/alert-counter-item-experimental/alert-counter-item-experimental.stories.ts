@@ -14,7 +14,7 @@ import {
 
 const meta: Meta<typeof ObcAlertCounterItemExperimental> = {
   title: 'Application Components/Alerts/Alert Counter Item Experimental',
-  tags: ['6.1', 'experimental'],
+  tags: ['autodocs', '6.1', 'experimental'],
   component: 'obc-alert-counter-item-experimental',
   argTypes: {
     entries: {control: {type: 'object'}},
