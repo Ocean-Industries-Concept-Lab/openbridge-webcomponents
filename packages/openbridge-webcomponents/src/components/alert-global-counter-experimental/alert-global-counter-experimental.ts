@@ -79,7 +79,7 @@ export {AlertPaletteColor, ObcAlertCounterGlyph, type ObcAlertCounterEntry};
  *
  * @property entries - The counts shown in front of the bell, in order: each a `count`, a `label` for the spoken name, a `glyph` (`badge`, a shape name or a template) and an optional palette `color`.
  * @property nAlerts - Total number of alerts, shown beside the bell; 0 shows the idle bell.
- * @property large - Increases the button height and padding for touch-friendly or prominent use.
+ * @property large - Makes the button taller, for the tall top bar.
  * @property showSilenceButton - Shows the silence button when the window is at least `silenceButtonMinBreakpointPx` wide.
  * @property silenceButtonDisabled - Disables the silence button.
  * @availableWhen silenceButtonDisabled showSilenceButton==true

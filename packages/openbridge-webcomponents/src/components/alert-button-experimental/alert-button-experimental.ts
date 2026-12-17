@@ -50,7 +50,8 @@ export {AlertPaletteColor, ObcAlertButtonType};
  * - **Counter:** `counter` shows `nAlerts` next to the bell, except in `flat`.
  * - **Silence button:** shown with `showSilenceButton` when the window is wide
  *   enough and the button is not flat.
- * - **Breakpoints:** below `flatMaxBreakpointPx` the button turns flat, below
+ * - **Breakpoints:** measured on the window, not on the button. Below
+ *   `flatMaxBreakpointPx` the button turns flat, below
  *   `silenceButtonMinBreakpointPx` the silence button goes.
  * - **Large:** `large` makes the button taller, for the tall top bar.
  *
@@ -61,9 +62,9 @@ export {AlertPaletteColor, ObcAlertButtonType};
  *   (`setAlertStandard()`); `obc-alert-button` stays for applications on
  *   `AlertType`.
  * - Set both from the most severe alert the button stands for. Its state
- *   definition gives `flashingSpeed` (`findAlertStateDefinition()`); a
- *   standard defines no colour, so the application maps each criticality to
- *   a `color` itself.
+ *   definition gives `flashingSpeed` (`findAlertStateDefinition()`); a state
+ *   without one is steady, so pass `fixed` for it. A standard defines no
+ *   colour, so the application maps each criticality to a `color` itself.
  * - For the counts per criticality in front of the bell, use
  *   `obc-alert-global-counter-experimental` (#1473).
  * - The bell's spoken name is "Alerts" and the count, with no severity word:
@@ -91,7 +92,7 @@ export {AlertPaletteColor, ObcAlertButtonType};
  * @property color - Palette colour of the bell and of the `enhanced` fill while there are alerts: `alarm`, `warning`, `caution`, `critical` or `diagnostic`.
  * @property flashingSpeed - Flash tempo of the bell while there are alerts: `fast`, `slow`, `very-slow` or `fixed` (default, steady). A bell without `color` is always steady.
  * @property type - Visual variant: `flat` (icon only), `normal` (default, bell and optional counter) or `enhanced` (filled in `color`).
- * @property large - Increases the button height and padding for touch-friendly or prominent use.
+ * @property large - Makes the button taller, for the tall top bar.
  * @property counter - Shows `nAlerts` next to the bell when there are alerts and the button is not flat.
  * @property showSilenceButton - Shows the silence button when the window is at least `silenceButtonMinBreakpointPx` wide and the button is not flat.
  * @property silenceButtonDisabled - Disables the silence button.
