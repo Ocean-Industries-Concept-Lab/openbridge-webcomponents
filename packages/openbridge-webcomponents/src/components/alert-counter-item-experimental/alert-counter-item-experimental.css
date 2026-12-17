@@ -1,0 +1,64 @@
+:host {
+  display: inline-block;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+/* Figma spaces only the filled badges (node 1943:83368);
+   flat badges carry their own padding and touch (node 1944:83582) */
+.filled-badge + *,
+* + .filled-badge {
+  margin-left: var(--app-components-alert-counter-item-badge-spacing);
+}
+
+.glyph,
+.glyph > * {
+  display: block; /* fills the badge icon box that sizes the badge-icon slot */
+  width: 100%;
+  height: 100%;
+}
+
+.shape :is(path, circle) {
+  fill: var(--shape-fill);
+  stroke: var(--shape-stroke);
+}
+
+/* the badge draws these two without an outline */
+.shape-hexagon,
+.shape-asterisk {
+  --shape-stroke: none;
+}
+
+/* The colours of the flat badge of each severity in obc-badge. */
+.color-neutral {
+  --shape-fill: var(--on-normal-neutral-color);
+  --shape-stroke: none;
+}
+
+.color-alarm {
+  --shape-fill: var(--alert-alarm-color);
+  --shape-stroke: var(--alert-alarm-outline-color);
+}
+
+.color-warning {
+  --shape-fill: var(--alert-warning-color);
+  --shape-stroke: var(--alert-warning-outline-color);
+}
+
+.color-caution {
+  --shape-fill: var(--alert-caution-color);
+  --shape-stroke: var(--alert-caution-outline-color);
+}
+
+.color-critical {
+  --shape-fill: var(--critical-enabled-background-color);
+  --shape-stroke: var(--critical-enabled-border-color);
+}
+
+.color-diagnostic {
+  --shape-fill: var(--notification-enabled-background-color);
+  --shape-stroke: var(--notification-enabled-border-color);
+}
