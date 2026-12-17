@@ -163,6 +163,19 @@ describe('obc-alert-global-counter-experimental', () => {
     expect(fired).toEqual(['click-alert', 'click-silence']);
   });
 
+  it('fires click-alert and click-silence, and keeps the native click inside', async () => {
+    const el = await setup();
+    const fired: string[] = [];
+    el.addEventListener('click', () => fired.push('click'));
+    el.addEventListener('click-alert', () => fired.push('click-alert'));
+    el.addEventListener('click-silence', () => fired.push('click-silence'));
+
+    counterButtonOf(el).click();
+    silenceButtonOf(el)!.click();
+
+    expect(fired).toEqual(['click-alert', 'click-silence']);
+  });
+
   it('never flashes', async () => {
     const el = await setup();
 

@@ -10,6 +10,9 @@ import {html, type ReactiveController, type ReactiveControllerHost} from 'lit';
 import {msg} from '@lit/localize';
 import '../../icons/icon-silence-iec.js';
 
+export type ObcAlertButtonClickAlertEvent = CustomEvent<void>;
+export type ObcAlertButtonClickSilenceEvent = CustomEvent<void>;
+
 export function renderSilenceButton(options: {
   disabled: boolean;
   onClick: () => void;
@@ -18,7 +21,10 @@ export function renderSilenceButton(options: {
     <button
       class="silence-button"
       aria-label=${msg('Silence')}
-      @click=${options.onClick}
+      @click=${(event: MouseEvent) => {
+        event.stopPropagation();
+        options.onClick();
+      }}
       ?disabled=${options.disabled}
     >
       <div class="visible-wrapper">

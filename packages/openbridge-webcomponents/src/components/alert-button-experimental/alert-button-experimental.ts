@@ -22,9 +22,16 @@ import {customElement} from '../../decorator.js';
 import {
   WindowWidthController,
   renderSilenceButton,
+  type ObcAlertButtonClickAlertEvent,
+  type ObcAlertButtonClickSilenceEvent,
 } from './alert-button-experimental-parts.js';
 
-export {AlertPaletteColor, ObcAlertButtonType};
+export {
+  AlertPaletteColor,
+  ObcAlertButtonType,
+  type ObcAlertButtonClickAlertEvent,
+  type ObcAlertButtonClickSilenceEvent,
+};
 
 /**
  * `<obc-alert-button-experimental>` – The alert button, coloured from the palette instead of by an alert type.
@@ -73,6 +80,8 @@ export {AlertPaletteColor, ObcAlertButtonType};
  *   holding focus. An `aria-label` renames the button, never the region, so
  *   the count is still announced.
  * - A native button, so Enter and Space activate it (APG button pattern).
+ * - The native `click` of the bell and the silence button stays inside;
+ *   listen for `click-alert` and `click-silence`.
  *
  * ---
  *
@@ -103,8 +112,8 @@ export {AlertPaletteColor, ObcAlertButtonType};
  * @availableWhen silenceButtonMinBreakpointPx showSilenceButton==true
  * @property ariaLabel - Accessible name of the bell button, mapped to the `aria-label` attribute; replaces the generated "Alerts, 3". `aria-labelledby` is not supported: ID references cannot cross the shadow boundary.
  * @property ariaExpanded - Whether the alert menu is showing, forwarded to the bell button as `aria-expanded`; mapped to the `aria-expanded` attribute. Left unset, the bell announces no menu.
- * @fires {CustomEvent<void>} click-alert - Fired when the bell is clicked.
- * @fires {CustomEvent<void>} click-silence - Fired when the silence button is clicked.
+ * @fires {ObcAlertButtonClickAlertEvent} click-alert - Fired when the bell is clicked.
+ * @fires {ObcAlertButtonClickSilenceEvent} click-silence - Fired when the silence button is clicked.
  * @experimental
  */
 @customElement('obc-alert-button-experimental')
@@ -167,6 +176,13 @@ export class ObcAlertButtonExperimental extends LitElement {
   private get accessibleName(): string {
     return this.ariaLabel || this.nameGeneratedFromTheCount;
   }
+
+  private readonly dispatchClickAlertInsteadOfTheNativeClick = (
+    event: MouseEvent
+  ) => {
+    event.stopPropagation();
+    this.dispatchEvent(new CustomEvent('click-alert'));
+  };
 
   private get colorOfTheBellWhileThereAreAlerts(): AlertPaletteColor | 'none' {
     if (this.nAlerts <= 0 || this.color === undefined) {
@@ -263,7 +279,7 @@ export class ObcAlertButtonExperimental extends LitElement {
               ? this.ariaExpanded
               : undefined
           )}
-          @click=${() => this.dispatchEvent(new CustomEvent('click-alert'))}
+          @click=${this.dispatchClickAlertInsteadOfTheNativeClick}
         >
           ${
             tempo === FlashingSpeed.Fixed

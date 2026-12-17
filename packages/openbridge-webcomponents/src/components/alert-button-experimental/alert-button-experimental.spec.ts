@@ -194,7 +194,7 @@ describe('obc-alert-button-experimental', () => {
     ).toBe(false);
   });
 
-  it('fires click-alert and click-silence', async () => {
+  it('fires click-alert and click-silence, and keeps the native click inside', async () => {
     const el = await setup(
       html`<obc-alert-button-experimental
         .nAlerts=${3}
@@ -202,6 +202,7 @@ describe('obc-alert-button-experimental', () => {
       ></obc-alert-button-experimental>`
     );
     const fired: string[] = [];
+    el.addEventListener('click', () => fired.push('click'));
     el.addEventListener('click-alert', () => fired.push('click-alert'));
     el.addEventListener('click-silence', () => fired.push('click-silence'));
 

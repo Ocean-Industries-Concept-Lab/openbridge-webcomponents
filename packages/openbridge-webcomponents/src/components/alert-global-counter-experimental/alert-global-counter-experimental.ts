@@ -18,9 +18,17 @@ import {customElement} from '../../decorator.js';
 import {
   WindowWidthController,
   renderSilenceButton,
+  type ObcAlertButtonClickAlertEvent,
+  type ObcAlertButtonClickSilenceEvent,
 } from '../alert-button-experimental/alert-button-experimental-parts.js';
 
-export {AlertPaletteColor, ObcAlertCounterGlyph, type ObcAlertCounterEntry};
+export {
+  AlertPaletteColor,
+  ObcAlertCounterGlyph,
+  type ObcAlertCounterEntry,
+  type ObcAlertButtonClickAlertEvent,
+  type ObcAlertButtonClickSilenceEvent,
+};
 
 /**
  * `<obc-alert-global-counter-experimental>` – The alert counts in front of the bell and the total, as one button, with an optional silence button.
@@ -56,6 +64,8 @@ export {AlertPaletteColor, ObcAlertCounterGlyph, type ObcAlertCounterEntry};
  *   `aria-label`, so a change of counts is announced without the button
  *   holding focus.
  * - Native buttons, so Enter and Space activate them (APG button pattern).
+ *   Their native `click` stays inside; listen for `click-alert` and
+ *   `click-silence`.
  * - **TODO(designer):** the Figma file has no flat global counter, so there is
  *   no `type` and no flat breakpoint.
  * - **TODO(designer):** the Figma file defines no flashing for the global
@@ -87,8 +97,8 @@ export {AlertPaletteColor, ObcAlertCounterGlyph, type ObcAlertCounterEntry};
  * @availableWhen silenceButtonMinBreakpointPx showSilenceButton==true
  * @property ariaLabel - Accessible name of the counter button, mapped to the `aria-label` attribute; replaces the generated name. `aria-labelledby` is not supported: ID references cannot cross the shadow boundary.
  * @property ariaExpanded - Whether the alert menu is showing, forwarded to the counter button as `aria-expanded`; mapped to the `aria-expanded` attribute. Left unset, the button announces no menu.
- * @fires {CustomEvent<void>} click-alert - Fired when the counts, the bell or the total are clicked.
- * @fires {CustomEvent<void>} click-silence - Fired when the silence button is clicked.
+ * @fires {ObcAlertButtonClickAlertEvent} click-alert - Fired when the counts, the bell or the total are clicked.
+ * @fires {ObcAlertButtonClickSilenceEvent} click-silence - Fired when the silence button is clicked.
  * @experimental
  */
 @customElement('obc-alert-global-counter-experimental')
@@ -109,6 +119,13 @@ export class ObcAlertGlobalCounterExperimental extends LitElement {
   override ariaExpanded: string | null = null;
 
   private readonly windowWidth = new WindowWidthController(this);
+
+  private readonly dispatchClickAlertInsteadOfTheNativeClick = (
+    event: MouseEvent
+  ) => {
+    event.stopPropagation();
+    this.dispatchEvent(new CustomEvent('click-alert'));
+  };
 
   private get silenceButtonIsShown(): boolean {
     return (
@@ -153,7 +170,7 @@ export class ObcAlertGlobalCounterExperimental extends LitElement {
               ? this.ariaExpanded
               : undefined
           )}
-          @click=${() => this.dispatchEvent(new CustomEvent('click-alert'))}
+          @click=${this.dispatchClickAlertInsteadOfTheNativeClick}
         >
           <div class="visible-wrapper">
             <obc-alert-counter-item-experimental
