@@ -1,0 +1,17 @@
+{
+  "description": "Refuses the shell commands that skip a git hook or loosen a lock; see docs/agents/development-cycle.md § 5.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/packages/openbridge-webcomponents/script/session-command-guard.ts\"",
+            "statusMessage": "Checking the command against session-command-guard.ts"
+          }
+        ]
+      }
+    ]
+  }
+}

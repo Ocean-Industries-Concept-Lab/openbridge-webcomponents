@@ -258,6 +258,12 @@ CI fails on what a check can see; the rest is the reviewer's, and yours.
   `!snapshot` tag is named in the PR body, and `pr-body.yml` fails until it
   is. An entry in `ci-coverage.test.ts`'s `NOT_IN_CI` carries its reason in
   the entry.
+- A check edited in the PR it checks passes its own CI, because CI runs the
+  PR's copy. So the body also names every check file the PR changes
+  (`CHECK_FILES` in `check-pr-body.ts`), every spec it deletes or leaves
+  with fewer test cases or `expect()` calls, and every file that gains a
+  suppression. `pr-body-base.yml` runs the default branch's copy of that check,
+  which the PR cannot edit.
 - No check sees the tracker, the family, the Figma node, the APG pattern's
   roles and states, the focus ring in four themes, a screen reader or a
   target size. The Verification section says which of these you checked,
@@ -282,6 +288,12 @@ the codebase or the design — implementation, review, the comment pass
 A faster tier is for mechanical steps: formatting, `agents:sync`, regenerating
 wrappers. `script/docgen` pins an OpenAI default; pass `OPENAI_MODEL` to the
 current one ([`docgen.md`](docgen.md)).
+
+The second read comes from a session that did not write the change, on the
+capable model, following
+[`roles/reviewer.md`](../../docs/agents/roles/reviewer.md): the issue and the
+diff first, the checks before the code, the PR body last and only to test its
+claims. CodeRabbit and Copilot review every PR as well.
 
 ## Open
 

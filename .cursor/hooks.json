@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "node packages/openbridge-webcomponents/script/session-command-guard.ts"
+      }
+    ]
+  }
+}

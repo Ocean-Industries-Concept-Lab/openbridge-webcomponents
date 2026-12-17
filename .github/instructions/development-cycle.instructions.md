@@ -94,6 +94,22 @@ staged files and the branch name, and the three whole-package source checks
 (`lint:slots`, `lint:events`, `lint:apg`); the commit-msg hook holds the
 message to the deny-list. Neither hook is the gate.
 
+With `OB_PRE_PUSH_CHECK=1` the pre-push hook runs `npm run check`. It checks
+the working tree, so it refuses uncommitted or untracked files, and a push of
+any commit but the checked-out one. A coding agent always pushes that way,
+`OB_PRE_PUSH_CHECK=1 git push …` (`$env:OB_PRE_PUSH_CHECK=1; git push …` in
+PowerShell), with a timeout of five minutes; people opt in.
+
+`script/session-command-guard.ts` runs before every shell command an agent
+runs. It refuses a push without that variable, and the commands that skip a
+hook or loosen a lock: `--no-verify`, `HUSKY=0`, `git add -f`, a force push,
+a merge without `--auto`, and a write to the rulesets. Claude Code, Copilot
+and Cursor call it from `.claude/settings.json`, and Copilot and Cursor from
+their own `.github/hooks/` and `.cursor/hooks.json` as well; the Copilot cloud
+agent reads only `.github/hooks/`. Codex calls it from `.codex/hooks.json` once
+`/hooks` has trusted that file. A tool without hooks gets no guard. Both are
+speed bumps; the rulesets and the required checks are the lock.
+
 ```bash
 (cd ../.. && npm run check)      # translations, analyze, typecheck (+ tooling), the lint chain, format,
                                  # imports, test:rules, every browser spec; then react-demo, vue-demo
@@ -225,6 +241,7 @@ changed in the same PR carry their synced adapters; the comment pass is done.
 
 `pr-body.yml` checks the body on every edit: the template's sections, the Docs
 boxes ticked, every moved baseline, new axe-baseline story and new opt-out tag
+named, every changed check file, weakened spec and file gaining a suppression
 named, no hand edit to `CHANGELOG.md`, and no name on the deny-list in the
 title, the body, the branch, a commit message or the armed squash message
 ([`coding-standards.md` § Deny-list](../../docs/agents/coding-standards.md#deny-list)). Run it on

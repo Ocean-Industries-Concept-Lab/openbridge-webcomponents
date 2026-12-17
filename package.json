@@ -42,7 +42,7 @@
       "eslint --config packages/openbridge-webcomponents/eslint.config.mjs --max-warnings=0",
       "prettier --write"
     ],
-    "{*.md,docs/agents/*.md,.github/**/*.md}": [
+    "{*.md,docs/agents/**/*.md,.github/**/*.md}": [
       "prettier --write"
     ],
     "packages/vue-demo/src/**": [
