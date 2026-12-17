@@ -10,3 +10,13 @@
 export function stopPropagation(event: Event): void {
   event.stopPropagation();
 }
+
+/**
+ * A `mousedown` listener that keeps focus where it is.
+ *
+ * Bind it on a control that edits a field elsewhere, such as an on-screen
+ * key: a press then leaves focus, and the caret, in that field.
+ */
+export function preventFocusLoss(event: Event): void {
+  event.preventDefault();
+}

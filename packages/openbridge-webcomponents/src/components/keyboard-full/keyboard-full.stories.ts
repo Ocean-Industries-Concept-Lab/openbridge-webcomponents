@@ -1,5 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/web-components-vite';
 import {html} from 'lit';
+import {expect, waitFor} from 'storybook/test';
+import {deepActiveElement} from '../../internal/focus.js';
 import {ObcKeyboardFull, ObcKeyboardFullType} from './keyboard-full.js';
 import {
   HTMLInputTypeAttribute,
@@ -99,6 +101,14 @@ Ideal for touch-screen interfaces where a custom keyboard is needed for text ent
         defaultValue: {summary: 'text'},
       },
     },
+    autofocus: {
+      control: 'boolean',
+      description:
+        'Focuses the field each time the keyboard is added to the page',
+      table: {
+        defaultValue: {summary: 'false'},
+      },
+    },
   },
   args: {
     type: ObcKeyboardFullType.Floating,
@@ -109,6 +119,7 @@ Ideal for touch-screen interfaces where a custom keyboard is needed for text ent
     showNumberRow: false,
     inputSize: ObcTextInputFieldSize.Large,
     inputType: HTMLInputTypeAttribute.Text,
+    autofocus: false,
   },
 } satisfies Meta<ObcKeyboardFull>;
 
@@ -125,6 +136,7 @@ const renderKeyboard = (args: ObcKeyboardFull) => html`
     .showNumberRow=${args.showNumberRow}
     .inputSize=${args.inputSize}
     .inputType=${args.inputType}
+    .autofocus=${args.autofocus}
     @value-change=${(e: CustomEvent) =>
       console.log('value-change:', e.detail.value)}
     @done-click=${(e: CustomEvent) =>
@@ -270,6 +282,30 @@ export const CustomParameterName: Story = {
       description: {
         story:
           'Demonstrates the `parameterName` property. This text appears in the top bar header.',
+      },
+    },
+  },
+};
+
+export const Autofocus: Story = {
+  args: {
+    parameterName: 'Station name',
+    placeholder: 'Type a name',
+    autofocus: true,
+  },
+  render: renderKeyboard,
+  play: async ({canvasElement}) => {
+    const keyboard = canvasElement.querySelector('obc-keyboard-full')!;
+    await keyboard.updateComplete;
+    const field = keyboard.shadowRoot!.querySelector('obc-text-input-field')!;
+    const input = field.shadowRoot!.querySelector('input');
+    await waitFor(() => expect(deepActiveElement()).toBe(input));
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `autofocus`, the field takes focus when the keyboard is added to the page, so the first key press types. A keyboard that stays on the page and is only shown again needs a call to `focus()` instead.',
       },
     },
   },

@@ -293,6 +293,11 @@ export class ObcTextareaField extends LitElement {
   @query('.action-container obc-icon-button')
   private _firstActionButton?: HTMLElement;
 
+  /** Focus lands on the textarea inside, not on the host. */
+  public override focus(options?: FocusOptions): void {
+    this._textarea?.focus(options);
+  }
+
   override willUpdate(changedProperties: PropertyValues) {
     if (
       changedProperties.has('value') &&

@@ -56,12 +56,13 @@ export enum ObcNumberInputFieldPlacement {
  * @availableWhen hasHelperIcon helperText!='' || (error==true && errorText!='')
  * @availableWhen helperPlacement helperText!='' || (error==true && errorText!='')
  * @property squared - Internal property for squared corners, used when input is used in stepper-box
- * @property displayOverride - Optional display text override for controlled consumers (e.g. keyboard-numeric)
- *   that manage formatted strings while the committed value may be NaN.
+ * @property displayOverride - Text shown instead of the formatted value, for a consumer that owns the string (the numeric keyboard). The field never clears it; set '' to show the value again.
  * @property validationPattern - Optional regex pattern. When set, any keystroke or paste whose resulting
  *   value does not match this pattern is blocked at the `beforeinput` stage.
  *   When unset, a permissive numeric filter (digits, sign, active separators,
  *   whitespace) is applied instead.
+ * @property inputMode - Virtual keyboard the field asks for; "none" when the page draws its own. Unset keeps `decimal`.
+ * @property ariaLabel - Accessible name of the input, mapped to the `aria-label` attribute, for a field without a visible label. `aria-labelledby` is not supported: ID references cannot cross the shadow boundary.
  * @slot leading-icon - Icon displayed before the input value (when `hasLeadingIcon` is true)
  * @slot label-icon - Icon displayed before the label text (when `hasLabelIcon` is true)
  * @slot helper-icon - Icon displayed before helper or error text (when `hasHelperIcon` is true)
@@ -119,6 +120,11 @@ export class ObcNumberInputField extends LitElement {
 
   @property({type: String}) validationPattern = '';
 
+  @property({type: String, attribute: 'inputmode'}) override inputMode = '';
+
+  @property({type: String, attribute: 'aria-label'})
+  override ariaLabel: string | null = null;
+
   @state() private hasFocus = false;
   @state() private displayText = '';
   @state() private previousValue = NaN;
@@ -128,6 +134,11 @@ export class ObcNumberInputField extends LitElement {
   private focusFromValueClick = false;
 
   @query('.value-input') private inputElement?: HTMLInputElement;
+
+  /** Focus lands on the input inside, not on the host. */
+  public override focus(options?: FocusOptions): void {
+    this.inputElement?.focus(options);
+  }
 
   get displayValue(): string {
     return this.displayText;
@@ -146,11 +157,18 @@ export class ObcNumberInputField extends LitElement {
     return formatNumberForDisplay(value, this.getFormatOptions());
   }
 
+  /** The value as the field shows it now: ungrouped while it is being edited. */
+  private formatForState(): string {
+    const formatted = this.formatValueForDisplay(this.value);
+    return this.hasFocus && !this.readonly
+      ? removeGroupingFromDisplay(formatted, this.getFormatOptions())
+      : formatted;
+  }
+
   private onInput(e: Event) {
     e.stopPropagation();
     const raw = (e.target as HTMLInputElement).value;
     this.displayText = raw;
-    this.displayOverride = '';
     const parsed = parseNumberInput(raw);
     this.value = parsed;
     this.previousDisplayText = raw;
@@ -196,11 +214,12 @@ export class ObcNumberInputField extends LitElement {
 
   private onFocus() {
     this.hasFocus = true;
-    // A read-only field has nothing to edit, so it keeps its formatted display
-    // instead of switching to the ungrouped editing representation.
-    if (this.readonly) return;
-    if (this.focusFromValueClick) {
-      this.focusFromValueClick = false;
+    const fromValueClick = this.focusFromValueClick;
+    this.focusFromValueClick = false;
+    // A read-only field has nothing to edit and a consumer's override is the
+    // text to show, so neither switches to the ungrouped editing display.
+    if (this.readonly || this.displayOverride) return;
+    if (fromValueClick) {
       requestAnimationFrame(() => void this.ungroupKeepingSelection());
       return;
     }
@@ -214,7 +233,7 @@ export class ObcNumberInputField extends LitElement {
    */
   private async ungroupKeepingSelection() {
     const input = this.inputElement;
-    if (!input || !this.hasFocus) return;
+    if (!input || !this.hasFocus || this.displayOverride) return;
     const grouped = input.value;
     const offsetWithoutGrouping = (offset: number | null) =>
       removeGroupingFromDisplay(
@@ -230,18 +249,17 @@ export class ObcNumberInputField extends LitElement {
   }
 
   private ungroupDisplay() {
-    const source = this.displayOverride || this.displayText;
     this.displayText = removeGroupingFromDisplay(
-      source,
+      this.displayText,
       this.getFormatOptions()
     );
-    this.displayOverride = '';
   }
 
   private onBlur() {
     this.hasFocus = false;
     if (this.readonly) return;
-    this.commitDisplay();
+    // A consumer's override is the text to show: the edit is still reported.
+    if (!this.displayOverride) this.commitDisplay();
     if (!valuesEqual(this.value, this.lastCommittedValue)) {
       this.lastCommittedValue = this.value;
       this.dispatchChange();
@@ -253,7 +271,6 @@ export class ObcNumberInputField extends LitElement {
     if (trimmed === '') {
       this.value = NaN;
       this.displayText = '';
-      this.displayOverride = '';
       return;
     }
 
@@ -266,7 +283,6 @@ export class ObcNumberInputField extends LitElement {
     } else {
       this.value = NaN;
     }
-    this.displayOverride = '';
   }
 
   private dispatchInput() {
@@ -331,12 +347,16 @@ export class ObcNumberInputField extends LitElement {
     if (changedProperties.has('value') && this.shouldUpdateValue) {
       if (!this.hasFocus) {
         this.displayText = this.formatValueForDisplay(this.value);
-        this.displayOverride = '';
         this.lastCommittedValue = this.value;
       }
     } else if (formatPropsChanged && !this.hasFocus && this.shouldUpdateValue) {
       this.displayText = this.formatValueForDisplay(this.value);
-      this.displayOverride = '';
+    }
+
+    // The text under the override follows it, so clearing the override while
+    // editing shows the value and not the text the edit started from.
+    if (changedProperties.has('displayOverride')) {
+      this.displayText = this.displayOverride || this.formatForState();
     }
 
     if (
@@ -462,7 +482,7 @@ export class ObcNumberInputField extends LitElement {
             <div class="label-container">
               <input
                 type="text"
-                inputmode="decimal"
+                inputmode=${this.inputMode || 'decimal'}
                 class="value-input"
                 .value=${display}
                 @focus=${this.onFocus}
@@ -478,6 +498,7 @@ export class ObcNumberInputField extends LitElement {
                 aria-describedby=${ifDefined(
                   hasHelperOrError ? 'helper-text' : undefined
                 )}
+                aria-label=${ifDefined(this.ariaLabel ?? undefined)}
                 autocomplete="off"
                 @beforeinput=${this.onBeforeInput}
                 @input=${this.onInput}

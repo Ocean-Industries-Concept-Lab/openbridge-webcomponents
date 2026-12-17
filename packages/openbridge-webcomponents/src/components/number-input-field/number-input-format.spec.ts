@@ -18,6 +18,12 @@ describe('parseNumberInput', () => {
     expect(parseNumberInput('10,2')).toBe(10.2);
   });
 
+  it('reads the en dash and the minus sign as minus', () => {
+    expect(parseNumberInput('–3')).toBe(-3);
+    expect(parseNumberInput('−12,5')).toBe(-12.5);
+    expect(Number.isNaN(parseNumberInput('–'))).toBe(true);
+  });
+
   it('parses trailing decimal separator as the numeric value', () => {
     expect(parseNumberInput('10.')).toBe(10);
     expect(parseNumberInput('10,')).toBe(10);

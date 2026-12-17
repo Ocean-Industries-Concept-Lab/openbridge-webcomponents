@@ -21,7 +21,8 @@ export function getLocaleNumberSeparators(
 }
 
 export function parseNumberInput(display: string): number {
-  const trimmed = display.trim();
+  // The numeric keyboard's minus key types an en dash; typeset text uses U+2212.
+  const trimmed = display.trim().replace(/[–−]/g, '-');
   if (trimmed === '' || trimmed === '-' || trimmed === '+') {
     return NaN;
   }
