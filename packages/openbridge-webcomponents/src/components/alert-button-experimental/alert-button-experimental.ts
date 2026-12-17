@@ -82,6 +82,9 @@ export {
  * - A native button, so Enter and Space activate it (APG button pattern).
  * - The native `click` of the bell and the silence button stays inside;
  *   listen for `click-alert` and `click-silence`.
+ * - No `disabled`, unlike other interactive components: the bell is the way
+ *   to the alerts, so it stays operable, and the Figma file draws no
+ *   disabled bell. `silenceButtonDisabled` disables the silence button alone.
  *
  * ---
  *

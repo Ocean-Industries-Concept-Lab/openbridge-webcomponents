@@ -66,6 +66,10 @@ export {
  * - Native buttons, so Enter and Space activate them (APG button pattern).
  *   Their native `click` stays inside; listen for `click-alert` and
  *   `click-silence`.
+ * - No `disabled`, unlike other interactive components: the button is the
+ *   way to the alerts, so it stays operable, and the Figma file draws no
+ *   disabled counter. `silenceButtonDisabled` disables the silence button
+ *   alone.
  * - **TODO(designer):** the Figma file has no flat global counter, so there is
  *   no `type` and no flat breakpoint.
  * - **TODO(designer):** the Figma file defines no flashing for the global
