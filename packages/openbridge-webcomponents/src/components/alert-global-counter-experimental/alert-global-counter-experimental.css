@@ -1,0 +1,17 @@
+.global-counter {
+  min-width: auto; /* never narrower than the counts, the silence button takes what is left */
+
+  & .visible-wrapper {
+    /* the Figma stroke is drawn inside the frame, over this padding */
+    padding: 0
+      calc(var(--app-components-alert-button-item-padding-horizontal) - 1px);
+  }
+
+  & .content {
+    padding: 0 var(--ui-components-button-padding-horizontal);
+  }
+
+  & .count {
+    color: var(--on-normal-active-color);
+  }
+}
