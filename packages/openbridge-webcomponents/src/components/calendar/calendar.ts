@@ -83,6 +83,7 @@ export {
  * ></obc-calendar>
  * ```
  *
+ * @availableWhen hasFooter type!=XLarge
  * @availableWhen footerLabel hasFooter==true && type!=XLarge
  * @availableWhen footerHref hasFooter==true && type!=XLarge
  * @fires {CustomEvent<{date: Date}>} month-change - Fired when the displayed month changes via navigation.

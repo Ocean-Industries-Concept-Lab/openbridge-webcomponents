@@ -154,6 +154,7 @@ export enum ObcTopBarMenuButtonIcon {
  * @property showClock - Shows or hides the clock.
  * @property showDate - Shows or hides the date in the clock display.
  * @property showAppIcon - Shows or hides the app icon slot.
+ * @availableWhen showAppIcon settings==false
  * @property inactive - Disables interaction and visually de-emphasizes the bar.
  * @property appButtonBreakpointPx - Controls the breakpoint (in px) for showing/hiding the apps button.
  * @property dimmingButtonBreakpointPx - Controls the breakpoint (in px) for showing/hiding the dimming button.

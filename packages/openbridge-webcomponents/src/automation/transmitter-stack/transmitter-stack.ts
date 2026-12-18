@@ -82,9 +82,12 @@ export interface TransmitterStackValueClickDetail {
  * | `<iconSlotName>` | a value declares `iconSlotName` | Icon in that value's segment. |
  *
  * @property orientation - Edge of the chip the leader line attaches to.
+ * @availableWhen orientation values!=[]
  * @property lineType - Line the transmitter sits on; offsets the leader line by half its stroke.
+ * @availableWhen lineType showLine==true && values!=[]
  * @property showLine - Draw the leader line. Set `false` when the line is drawn by other tools;
  *   the stack is then a plain box with no padding or anchor offset.
+ * @availableWhen showLine values!=[]
  * @property values - One segment per entry, in order.
  * @fires {CustomEvent<TransmitterStackValueClickDetail>} value-click - Fired when a segment is activated, with its value and index.
  * @fires click - Fired when any segment is clicked; `value-click` tells which.

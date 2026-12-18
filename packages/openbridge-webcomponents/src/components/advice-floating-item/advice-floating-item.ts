@@ -79,11 +79,13 @@ import {
  *   Default: false.
  * @property hasDay - If true (and `hasTimestamp` is also true), displays a day label (e.g., "Yesterday") in addition to the timestamp.
  *   Default: false.
+ * @availableWhen hasDay hasTimestamp==true
  * @property action - If true, renders a primary action button in the advice message.
  *   Default: false.
  * @property action2 - If true, renders a secondary action button in the advice message.
  *   Note: The secondary action is only shown if the primary action (`action`) is also enabled.
  *   Default: false.
+ * @availableWhen action2 action==true
  * @property type - Variant of the advice message: `regular` (default) shows a single advice
  *   icon, `application` adds a second application icon.
  * @property direction - Layout direction: `horizontal` (default) puts content and icons

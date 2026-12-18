@@ -176,6 +176,7 @@ function distanceToRect(
  * @availableWhen scaleForeImage type==singleScale && hasReadout==false
  * @availableWhen triggerPitchAdvice maxPitchAdvice!=undefined
  * @availableWhen triggerRollAdvice maxRollAdvice!=undefined
+ * @availableWhen priorityElements priority==enhanced
  * @experimental
  */
 @customElement('obc-pitch-roll-heave')

@@ -94,6 +94,7 @@ const meta: Meta = {
     advices: {control: {type: 'object'}},
   },
   args: {
+    fixedAspectRatio: false,
     minValue: 0,
     maxValue: 100,
     reverse: false,

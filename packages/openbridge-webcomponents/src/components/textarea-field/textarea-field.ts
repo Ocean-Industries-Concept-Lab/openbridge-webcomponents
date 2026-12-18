@@ -189,11 +189,14 @@ export interface Attachment {
  * @property type - Field type: 'rich' (no send button) or 'message' (with send button).
  * @property value - The current text value of the input field.
  * @property rejectUpdatesOnFocus - If true, the textarea will not update its value from external changes while focused.
+ * @availableWhen rejectUpdatesOnFocus rejectUpdates==false
  * @property rejectUpdates - If true, the value will only be initially set from the external model and not updated on subsequent changes.
  * @property rejectDuplicateUpdates - If true, the textarea will not update its value if the value is the same as the previous value.
  *   Useful to avoid React re-rendering resetting the value.
+ * @availableWhen rejectDuplicateUpdates rejectUpdates==false
  * @property placeholder - Placeholder text shown when the input is empty.
  * @property label - Label text displayed above the input field.
+ * @availableWhen label showLabel==true
  * @property errorText - Error text displayed below the field when `error` is true.
  * @availableWhen errorText error==true
  * @property maxlength - Maximum number of characters allowed in the textarea.

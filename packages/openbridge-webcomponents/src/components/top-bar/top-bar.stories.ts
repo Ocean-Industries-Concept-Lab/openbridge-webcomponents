@@ -33,6 +33,7 @@ const meta: Meta<typeof ObcTopBar> = {
     chromatic: {pauseAnimationAtEnd: false},
   },
   args: {
+    settings: false,
     showAppsButton: true,
     showDimmingButton: true,
     showClock: true,

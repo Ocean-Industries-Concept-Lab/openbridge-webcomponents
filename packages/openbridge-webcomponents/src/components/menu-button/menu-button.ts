@@ -137,10 +137,13 @@ export type ObcMenuButtonItemClickEvent = CustomEvent<{
  * @property hasTitleBar - Whether to show a title bar with close button at the top of the menu.
  *   If true, the menu displays a title bar (use `menuTitle` for text).
  * @property menuTitle - Title text displayed in the title bar (if `hasTitleBar` is true).
+ * @availableWhen menuTitle hasTitleBar==true
  * @property columnGroups - Array of column groups for the `multi-with-subtitles` layout.
  *   Used to define grouped columns with subtitles in multi-column menus.
+ * @availableWhen columnGroups menuType==MultiWithSubtitles
  * @property itemsPerColumn - Number of items per column in multi-column layouts.
  *   Used for `Multi` and `MultiWithSubtitles` menu types.
+ * @availableWhen itemsPerColumn menuType in [Multi, MultiWithSubtitles]
  * @property openTop - Render the dropdown context menu above or below the button.
  *   If true, the menu opens above the button; otherwise, it opens below.
  * @property disabled - Whether both parts of the button are disabled.

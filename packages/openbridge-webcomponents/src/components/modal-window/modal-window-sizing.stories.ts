@@ -6,6 +6,9 @@ import '../../icons/icon-placeholder.js';
 
 const meta = {
   title: 'Application Components/Containers/Modal Window/Sizing',
+  args: {
+    hasCloseAction: true,
+  },
   component: 'obc-modal-window',
   tags: ['autodocs', '6.0'],
   parameters: {

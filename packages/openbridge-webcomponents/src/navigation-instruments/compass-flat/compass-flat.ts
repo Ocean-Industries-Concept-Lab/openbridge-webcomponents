@@ -94,6 +94,7 @@ export interface Label {
  * @availableWhen unit hasReadout==true
  * @property fractionDigits - Number of fraction digits shown in the readout. Default `0`.
  * @availableWhen fractionDigits hasReadout==true
+ * @availableWhen priorityElements priority==enhanced
  * @stable
  */
 @customElement('obc-compass-flat')

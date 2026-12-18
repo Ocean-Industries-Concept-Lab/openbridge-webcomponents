@@ -63,6 +63,8 @@ export enum SequenceLoadingSpinnerProgressionType {
  *   progress-percent="25"
  * ></obc-sequence-loading-spinner>
  * ```
+ * @availableWhen rotationDurationMs progression==scanning
+ * @availableWhen progressPercent progression==determinate
  * @experimental
  */
 @customElement('obc-sequence-loading-spinner')

@@ -106,6 +106,7 @@ export enum segmentPosition {
  *   Use for navigation actions.
  * @property target - Specifies the target for the anchor link (only applies when `href` is set).
  *   Common values: `_blank`, `_self`, `_parent`, `_top`.
+ * @availableWhen target href!=undefined
  * @property variant - Visual style: `normal` (default) is the standard button, `raised` is
  *   elevated for emphasis, `flat` is minimal and low-emphasis.
  * @property segmentPosition - Position within a segmented button group: `single` stands alone, `start`,

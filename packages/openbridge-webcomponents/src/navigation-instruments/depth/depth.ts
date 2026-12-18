@@ -117,6 +117,7 @@ function deepest(...series: (number | undefined)[][]): number {
  * @property ranges - Range ladder.
  * @property maxDepth - Explicit scale maximum; wins over `autoRange`.
  * @property autoRange - Steps the ladder with the data.
+ * @availableWhen autoRange maxDepth==undefined
  * @property primaryTickmarkInterval - Overrides the range's primary tick interval.
  * @availableWhen primaryTickmarkInterval hasScale==true
  * @property secondaryTickmarkInterval - Overrides the range's secondary tick interval.

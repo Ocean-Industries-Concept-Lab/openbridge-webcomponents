@@ -97,6 +97,7 @@ export enum ObcModalWindowSize {
  * @property hasCancelAction - Whether to show the footer cancel button.
  * @property hasCloseAction - Whether to show the header close (X) button.
  * @property closeLabel - Accessible name of the header close button; the icon carries none.
+ * @availableWhen closeLabel hasCloseAction==true
  * @fires {CustomEvent} close-click - Fired when the close button is clicked, or `Escape` is pressed while it is shown.
  * @fires {CustomEvent} cancel-click - Fired when the cancel button is clicked, or `Escape` is pressed while there is no close button.
  * @fires {CustomEvent} done-click - Fired when the done button is clicked.

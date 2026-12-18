@@ -87,6 +87,7 @@ export {ObcAlertButtonType, ObcAlertCounterItemType};
  * @property silenceButtonDisabled - Disables the silence button when true.
  * @availableWhen silenceButtonDisabled showSilenceButton==true
  * @property counter - Shows the alert counter when there are active alerts and the button is not flat.
+ * @availableWhen counter globalCounter==false
  * @property globalCounter - Shows the per-severity counts and the shelved count before the bell and the total (the item's global counter); a flat button shows the plain bell.
  * @property globalCounterType - How the global counter draws each count: `badges` (filled severity badges, default) or `alert-level` (the severity shape beside the count).
  * @availableWhen globalCounterType globalCounter==true

@@ -13,6 +13,7 @@ const meta: Meta<typeof ObcAnalogThreewayValve> = {
   component: 'obc-analog-threeway-valve',
   decorators: [crossDecorator],
   args: {
+    showStatus: true,
     tag: '#0012',
     readoutSize: AutomationButtonReadoutStackSize.regular,
     alert: false,

@@ -18,6 +18,7 @@ const meta: Meta<typeof ObcPitchRoll> = {
   tags: ['autodocs', '6.0'],
   component: 'obc-pitch-roll',
   args: {
+    hasReadout: false,
     width: 400,
     pitch: 3,
     roll: -10,

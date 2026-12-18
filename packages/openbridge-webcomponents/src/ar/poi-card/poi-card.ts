@@ -96,6 +96,7 @@ export enum PointerDirection {
  * @property interactive - Enables click events, keyboard focus, and alert border support.
  * @property hasAlert - Shows alert/caution border rings. Requires `interactive` to be true.
  * @availableWhen hasAlert interactive==true
+ * @availableWhen index showHeader==true || interactive==true
  * @slot - Main card body content.
  * @slot leading-icon - Optional icon used by the regular header variant.
  * @slot poi-icon - Optional icon used by the detailed header variant.

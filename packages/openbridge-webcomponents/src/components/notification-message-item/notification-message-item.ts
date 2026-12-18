@@ -128,6 +128,7 @@ export enum ObcNotificationMessageItemSize {
  *   action, and `inactive` shows the empty state.
  * @property size - Size variant: `regular` (default) is the compact layout, `tall` the
  *   expanded one for longer content.
+ * @availableWhen size large==false
  * @slot secondary-icon - Additional icon for status/priority (shown when `hasSecondaryIcon` is true).
  * @fires {CustomEvent<void>} message-click - Fired when the notification item is clicked.
  * @fires {CustomEvent<void>} action-click - Fired when the action button or icon is clicked.

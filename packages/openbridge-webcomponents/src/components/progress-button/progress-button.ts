@@ -110,6 +110,7 @@ export interface ProgressButtonClickEvent {
  * @property hasTrailingIcon - Renders the `trailing-icon` slot.
  * @availableWhen hasTrailingIcon type==linear
  * @property hasAlert - Shows an alert (error) ring/border around the button.
+ * @availableWhen hasAlert type==linear || showProgress==true
  * @property progressiveIndeterminate - Uses a progressive indeterminate ring that animates while advancing toward `value`.
  * @availableWhen progressiveIndeterminate type==circular && showProgress==true
  * @property showLabel - Shows the `label` below the circular button.

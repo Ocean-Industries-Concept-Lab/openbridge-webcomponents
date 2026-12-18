@@ -104,6 +104,7 @@ const meta: Meta<ObcMenuButton> = {
     },
   },
   args: {
+    hasTitleBar: false,
     label: 'Menu button',
     options: [
       {

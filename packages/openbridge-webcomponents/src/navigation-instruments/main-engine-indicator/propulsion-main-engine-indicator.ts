@@ -90,6 +90,12 @@ let nextFrameClipId = 0;
  * @base-width: 48px
  * @base-height: 48px
  *
+ * @availableWhen rpmValue state==active
+ * @availableWhen pitchValue state==active
+ * @availableWhen speed state==active
+ * @availableWhen thrust state==active
+ * @availableWhen priority state==active
+ * @availableWhen hasSilhouette state!=off
  * @stable
  */
 @customElement('obc-main-engine-indicator')

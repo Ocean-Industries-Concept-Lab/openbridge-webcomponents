@@ -87,11 +87,13 @@ import {
  *   Default is false.
  * @property hasDay - If true (and `hasTimestamp` is also true), displays a day label (e.g., "Yesterday") in the notification.
  *   Default is false.
+ * @availableWhen hasDay hasTimestamp==true
  * @property action - If true, displays a primary action button (e.g., "Close").
  *   Default is false.
  * @property action2 - If true, displays a secondary action button (e.g., "Undo").
  *   Only available if `action` is also true.
  *   Default is false.
+ * @availableWhen action2 action==true
  * @property type - Notification type: `regular` (default) is the standard appearance,
  *   `application` is the application-level one with a second icon.
  * @property direction - Layout direction: `horizontal` (default) puts content and actions

@@ -190,6 +190,8 @@ export const POI_CONTROLLER_BACKGROUND_LAYER = 'background';
  * - `--obc-poi-controller-stack-height` (default `50%`) — height of the stack
  * - `--obc-poi-controller-stack-gap` (default `8px`) — gap between layers
  *
+ * @availableWhen frames detections==null
+ * @availableWhen frameIndex detections==null
  * @property xFilterCutoffHz - Forwarded to every controller-owned target's `xFilterCutoffHz`; `null` leaves the targets on their default.
  * @property yFilterCutoffHz - Forwarded to every controller-owned target's `yFilterCutoffHz`; `null` leaves the targets on their default.
  * @slot media - Video or image element. Sets the projection source dimensions.

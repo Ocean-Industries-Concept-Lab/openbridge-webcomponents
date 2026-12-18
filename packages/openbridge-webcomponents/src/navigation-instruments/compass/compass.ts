@@ -176,7 +176,7 @@ export enum CompassPriorityElement {
  * @property rotDotAnimationFactor - Visual amplification applied only to the spinning dot animation
  *   (not to the bar extent). Default `18` keeps the legacy visual feel
  *   (≈1 rpm at 20°/min).
- * @availableWhen rotDotAnimationFactor rotType==dots
+ * @availableWhen rotDotAnimationFactor rateOfTurnDegreesPerMinute!=undefined
  * @property rotType - ROT display mode: `'dots'` (spinning dots, default) or `'bar'` (a rate-of-turn arc anchored at the current heading, its length proportional to the rate of turn).
  * @property rotPosition - ROT track position: `'innerCircle'` (default) or `'scale'` (on the outer ring).
  * @availableWhen rotArcExtent rotType==bar

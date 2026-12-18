@@ -61,23 +61,30 @@ import {
  * @property label - The label text displayed for the navigation group.
  * @property href - Optional URL to navigate to when the group label is clicked.
  *   If set, clicking the group label will navigate to this URL.
+ * @availableWhen href treeMode==false
  * @property checked - Whether the group is currently checked/selected.
  *   Use to highlight the group as active.
  * @property variant - Visual variant of the navigation group.
  *   Accepts values from `ObcNavigationMenuVariant` (e.g., 'full', 'compact').
  *   Controls the styling and layout of the group and its flyout.
+ * @availableWhen variant treeMode==false
  * @property hug - If true, the flyout panel appears tightly anchored to the group label with compact styling.
+ * @availableWhen hug treeMode==false
  * @property treeMode - Set by `obc-navigation-menu` in its Tree variant — renders the group as a tree row.
  * @property treeBranches - Indentation columns for tree mode, assigned by `obc-navigation-menu`.
+ * @availableWhen treeBranches treeMode==true
  * @property terminalType - Terminal type for the group header in the Tree variant — one of `regular`
  *   (default), `aggregated-header`, or `group-header`. No effect in flat variants.
+ * @availableWhen terminalType treeMode==true
  * @property focusable - Whether the group header is in the tab order. A menu that owns a roving tabindex, such as
  *   `obc-context-menu-input`, manages this (one item focusable at a time); a standalone group stays tabbable.
+ * @availableWhen focusable treeMode==false
  * @property defaultOpen - Whether the group starts expanded. Useful for trees that open by default.
  * @property alerts - Per-severity alert counts shown as trailing badges on the group header, in
  *   the Tree variant only and only while the group is collapsed — an expanded
  *   group shows its rows' own badges instead. A header usually sets `combine`
  *   so it totals the rows beneath it.
+ * @availableWhen alerts treeMode==true
  * @slot icon - Custom icon displayed next to the group label.
  * @slot - Default slot for flyout content (typically navigation items).
  * @fires {CustomEvent<void>} open - When the group is expanded and the flyout is shown.

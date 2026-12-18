@@ -11,6 +11,7 @@ const meta: Meta<typeof ObcNavigationItem> = {
   tags: ['autodocs', '6.0'],
   component: 'obc-navigation-item',
   args: {
+    treeMode: false,
     icon: 'placeholder',
     label: 'Label',
     variant: ObcNavigationMenuVariant.Full,

@@ -54,6 +54,7 @@ const STRIP_WIDTH = 352;
  * @property rotMaxValue - Scale range in **degrees per minute** per direction. Default `90`.
  * @property tickInterval - Interval for tickmarks in scale units. Default `5`.
  * @property rotPortStarboard - Colors the bar and needle by turn direction (starboard/port palette).
+ * @availableWhen rotPortStarboard rateOfTurnDegreesPerMinute!=undefined
  * @property hasReadout - When `true`, shows a centered `<obc-readout>` below the strip with the
  *   measured rate of turn.
  * @property label - Readout label. Default `ROT`.

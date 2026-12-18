@@ -33,6 +33,11 @@ export enum MotorizedVariant {
  * @property on - Alias of `turnedOn` for 1.x markup: setting it sets
  * `turnedOn`.
  * @property speedInPercent - Speed in percent, read only while `speed` is unset.
+ * @availableWhen speedInPercent speed==undefined && showStatus==true && turnedOn==true
+ * @availableWhen speed showStatus==true && turnedOn==true
+ * @availableWhen speedUnit showStatus==true && turnedOn==true
+ * @availableWhen speedMaxDigits showStatus==true && turnedOn==true
+ * @availableWhen labelDirection showStatus==true && turnedOn==true
  * @availableWhen direction variant in [double, forward, flatForward]
  */
 export class ObcAbstractAutomationButtonMotorized extends ObcAbstractAutomationButton {

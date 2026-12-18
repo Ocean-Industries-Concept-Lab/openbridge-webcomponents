@@ -17,6 +17,7 @@ const meta: Meta<typeof ObcSpeedGauge> = {
   tags: ['autodocs', '6.0'],
   component: 'obc-speed-gauge',
   args: {
+    hasReadout: false,
     minSpeed: -20,
     maxSpeed: 100,
     width: 512,

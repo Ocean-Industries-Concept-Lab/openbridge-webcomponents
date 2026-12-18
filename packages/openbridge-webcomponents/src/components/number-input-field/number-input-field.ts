@@ -45,9 +45,11 @@ export enum ObcNumberInputFieldPlacement {
  *
  * @availableWhen errorText error==true
  * @property rejectUpdatesOnFocus - If true, the input field will not update its value on focus
+ * @availableWhen rejectUpdatesOnFocus rejectUpdates==false
  * @property rejectUpdates - If true, the value will only be initially set, and not updated on change
  * @property rejectDuplicateUpdates - If true, the input field will not update its value if the value is the same as the previous value
  *   This is useful to avoid React re-rendering to reset the value.
+ * @availableWhen rejectDuplicateUpdates rejectUpdates==false
  * @property name - Name attribute for form integration
  * @property maxlength - Maximum number of characters allowed
  * @property minlength - Minimum number of characters required

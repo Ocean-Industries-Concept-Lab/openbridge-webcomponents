@@ -23,6 +23,7 @@ const meta: Meta<typeof ObcAnalogValve> = {
   component: 'obc-analog-valve',
   decorators: [crossDecorator],
   args: {
+    open: false,
     tag: '#0012',
     readoutPosition: AutomationButtonReadoutPosition.bottom,
     readoutSize: AutomationButtonReadoutStackSize.regular,

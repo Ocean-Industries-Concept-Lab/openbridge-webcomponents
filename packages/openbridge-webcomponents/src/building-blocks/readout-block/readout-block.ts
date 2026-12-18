@@ -183,6 +183,7 @@ export enum ReadoutBlockHidePhase {
  *   wider, so it can never reserve less than the formatted value needs.
  * @property off - Render `offText` instead of a number (e.g. equipment powered down).
  * @property offText - Text shown when `off` is true.
+ * @availableWhen offText off==true
  * @property alignment - Text alignment of the number within its reserved width.
  * @property active - The advice is triggered: the marker swaps to its filled/status icon and
  *   the number takes the category's triggered styling (SemiBold for
@@ -192,7 +193,9 @@ export enum ReadoutBlockHidePhase {
  * @property dataQuality - Per-block measurement quality (outline chip).
  * @property alert - Per-block alert frame; nests inside any parent alert frame.
  * @property touching - Setpoint focus (touch) state — only meaningful for `role="setpoint"`.
+ * @availableWhen touching variant==setpoint
  * @property hidePhase - Setpoint pop-up fade phase — only meaningful for `role="setpoint"`.
+ * @availableWhen hidePhase variant==setpoint
  * @property category - Semantic category of an advice block — picks the default marker icon
  *   and the `active` styling. Only meaningful for `variant="advice"`.
  * @availableWhen category variant==advice

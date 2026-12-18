@@ -63,6 +63,8 @@ enum ObcPoiSelectionCornerPosition {
  *   box-height="12"
  * ></obc-poi-selection-frame>
  * ```
+ * @availableWhen boxWidth customMode==true
+ * @availableWhen boxHeight customMode==true
  * @experimental
  */
 @customElement('obc-poi-selection-frame')

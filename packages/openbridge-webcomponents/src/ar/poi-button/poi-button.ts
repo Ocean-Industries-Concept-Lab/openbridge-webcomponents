@@ -133,6 +133,9 @@ export interface ObcPoiButtonDataItem {
  * @property inExpandedGroup - Expanded-group presentation state, applied by the owning group composition
  *   while the button is shown inside an expanded `obc-poi-group` and during
  *   its collapse animations. Consumers should not set it directly.
+ * @availableWhen overlapOpaque value==overlapped
+ * @availableWhen headerContent hasHeader==true
+ * @availableWhen hasRelation data!=[]
  * @slot - Icon/content rendered inside `obc-poi-object`.
  * @slot header - Optional header content rendered above the marker body.
  * @slot relation - Optional relation icon/content in data mode when `hasRelation` is true.

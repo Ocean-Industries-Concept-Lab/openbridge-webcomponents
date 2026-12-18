@@ -376,6 +376,7 @@ const meta = {
     </div>`,
   args: defaultArgs,
   argTypes: {
+    hasDegree: false,
     label: {name: 'Label', control: {type: 'text'}, table: {category: 'Data'}},
     unit: {name: 'Unit', control: {type: 'text'}, table: {category: 'Data'}},
     src: {name: 'Source', control: {type: 'text'}, table: {category: 'Data'}},

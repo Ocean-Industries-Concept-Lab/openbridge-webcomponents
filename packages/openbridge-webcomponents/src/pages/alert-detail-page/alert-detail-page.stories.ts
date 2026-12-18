@@ -184,7 +184,6 @@ export const Shelved: Story = {
         .timeSinceFormatter=${args.timeSinceFormatter}
         style="height: ${args.height}; display: block;"
       >
-        <obc-alert-icon slot="icon" type="alarm" active></obc-alert-icon>
         <div
           slot="readout-graph"
           style="height: 200px; width: 100%; background: hsl(210, 100%, 90%);"

@@ -11,6 +11,8 @@ const meta: Meta<typeof ObcSlider> = {
   tags: ['autodocs', '6.0'],
   component: 'obc-slider',
   args: {
+    hasLeftIcon: false,
+    hasRightIcon: false,
     variant: ObcSliderVariant.Normal,
   },
   argTypes: {

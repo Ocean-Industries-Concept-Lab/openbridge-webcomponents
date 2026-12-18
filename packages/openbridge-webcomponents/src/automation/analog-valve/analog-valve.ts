@@ -25,6 +25,7 @@ export {ObcValveHandle};
  * @availableWhen invertHandlePosition handle!=none
  * @property handleSize - Size of the handle: `small` draws it from the symbol's centre, for symbols without a button around them.
  * @availableWhen handleSize handle!=none
+ * @availableWhen value open==true
  * @availableWhen labelDirection open==true
  * @stable
  */

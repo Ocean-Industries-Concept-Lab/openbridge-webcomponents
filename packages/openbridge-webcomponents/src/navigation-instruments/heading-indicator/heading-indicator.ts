@@ -44,6 +44,7 @@ export enum HeadingIndicatorType {
  * @base-height: 48px
  *
  * @property xtd - Cross-track deviation in the range [-1, 1].
+ * @availableWhen xtd type==XTD
  * @stable
  */
 @customElement('obc-heading-indicator')

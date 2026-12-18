@@ -147,6 +147,7 @@ export enum GaugeValveStyle {
  *
  * @property priority - Colour emphasis of the value graphics (the Figma "Type" axis); `off` blanks them on a flat disc
  * @property barStyle - Bar rendering (the Figma "Style" axis): tint (default) shows a tint bar with strong cap pills, fill a strong bar without pills
+ * @availableWhen barStyle priority!=off
  * @property scalePosition - Rotates the whole layout — ports, scale, setpoint and readout side (the designs' two-way Direction / three-way Scale axis)
  * @property value - Through-flow of the right outlet port, 0-100 (%)
  * @property bottomValue - Bottom outlet flow, 0-100 (%).

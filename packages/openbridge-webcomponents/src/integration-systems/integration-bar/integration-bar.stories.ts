@@ -282,6 +282,7 @@ const meta: Meta<IntegrationBarStoryArgs> = {
     layout: 'fullscreen',
   },
   args: {
+    showFleetButton: false,
     containerWidthPx: 1200,
     showClock: true,
     date: '2021-01-01T11:11:11.111Z',

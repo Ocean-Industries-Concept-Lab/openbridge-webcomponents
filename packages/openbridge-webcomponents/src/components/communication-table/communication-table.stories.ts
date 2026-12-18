@@ -11,6 +11,7 @@ const meta: Meta<typeof ObcCommunicationTable> = {
   tags: ['6.0', 'beta'],
   component: 'obc-communication-table',
   args: {
+    showLeadingIcon: true,
     data: [
       {
         id: '1',

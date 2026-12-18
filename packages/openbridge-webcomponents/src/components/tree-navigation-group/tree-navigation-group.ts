@@ -64,6 +64,7 @@ import '../tree-navigation-item/tree-navigation-item.js';
  *   the group is collapsed; expanding it hides them, since the rows then carry
  *   their own. A group usually sets `combine` so its header shows one badge
  *   totalling the alerts of the rows beneath it.
+ * @availableWhen alerts expanded==false
  * @slot icon - Leading icon for the group header (shown when `hasIcon` is true).
  * @slot - Child rows disclosed when the group is expanded.
  * @fires {CustomEvent<boolean>} expand-toggle - Fired when the header is activated; detail is the next `expanded` value.

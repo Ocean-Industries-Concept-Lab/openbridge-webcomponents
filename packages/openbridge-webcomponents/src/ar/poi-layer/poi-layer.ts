@@ -102,6 +102,8 @@ export enum OverlapMode {
  * </obc-poi-layer>
  * ```
  *
+ * @availableWhen joinWhileExpanded overlapMode==grouping
+ * @availableWhen internalSwapping overlapMode==grouping
  * @slot - Default slot for POI targets and optional POI groups.
  * @fires {CustomEvent<{height:number,label:string}>} layer-resize - Fired when the layer height changes.
  * @fires {CustomEvent<{clusters:Poi[][],front:Poi[],behind:Poi[],pregrouped:Poi[]}>} grouping-change - Fired when grouping membership or overlap state changes. Bubbles and is composed.

@@ -65,6 +65,7 @@ const VESSEL_EDGE_MARGIN = 2;
  * @property paddingLeft - Plot inset from the left edge; pushed by the hosting chart.
  * @property paddingRight - Plot inset from the right edge; pushed by the hosting chart.
  * @property width - The chart's width in px; pushed by the hosting chart.
+ * @availableWhen width fixedAspectRatio==false
  * @property fixedAspectRatio - Whether the paddings arrive in `scaleReferenceSize` units
  *   rather than px; pushed by the hosting chart.
  * @property scaleReferenceSize - Reference width the paddings are expressed in under

@@ -123,6 +123,7 @@ export function flowHandlePosition(
  * @availableWhen invertHandlePosition handle!=none
  * @property handleSize - Size of the handle: `small` draws it from the symbol's centre, for symbols without a button around them.
  * @availableWhen handleSize handle!=none
+ * @availableWhen vertical flowDirection==undefined
  * @stable
  */
 @customElement('obc-digital-valve')

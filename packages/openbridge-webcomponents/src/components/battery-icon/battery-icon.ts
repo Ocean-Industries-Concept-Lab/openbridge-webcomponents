@@ -4,6 +4,8 @@ import {property} from 'lit/decorators.js';
 import {ifDefined} from 'lit/directives/if-defined.js';
 
 /**
+ * @availableWhen poweredNotCharging charging==false
+ * @availableWhen notification charging==false && poweredNotCharging==false
  * @stable
  */
 @customElement('obc-battery-icon')

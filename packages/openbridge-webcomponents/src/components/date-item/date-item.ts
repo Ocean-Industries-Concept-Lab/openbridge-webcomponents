@@ -92,6 +92,7 @@ export enum DateItemSize {
  *   In large size, displays event details using obc-event-item components.
  * @property eventCount - Number of events to display from the events array. When 0, shows all events.
  *   In small size, always caps at 2 dots regardless of this value.
+ * @availableWhen eventCount size==Large
  * @property isToday - Whether the date item represents today.
  *   When true, displays the "Today" label (in large size) and uses amplified styling.
  * @property checked - Whether the date item is checked/selected.

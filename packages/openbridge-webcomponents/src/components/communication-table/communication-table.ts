@@ -28,6 +28,7 @@ export type ObcCommunicationTableRowClickEvent = CustomEvent<{
 
 /**
  *
+ * @availableWhen largeLeadingIcon showLeadingIcon==true
  * @fires {ObcCommunicationTableRowClickEvent} row-click - When a row is clicked.
  * @beta
  */

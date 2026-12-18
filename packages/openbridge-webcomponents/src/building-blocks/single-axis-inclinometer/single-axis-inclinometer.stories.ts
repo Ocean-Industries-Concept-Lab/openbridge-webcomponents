@@ -44,6 +44,7 @@ type-check. It is never registered as a custom element — use \`obc-pitch\` or
     },
   },
   args: {
+    hasReadout: false,
     width: 400,
     pitch: 3,
     minAvgPitch: -6,

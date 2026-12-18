@@ -62,6 +62,7 @@ export enum SequenceConnectorDirection {
  * ```
  *
  * Keywords: sequence, connector, progress, timeline, stepper, loading, horizontal, vertical.
+ * @availableWhen loadingBarPercent state==loading
  * @beta
  */
 @customElement('obc-sequence-connector')

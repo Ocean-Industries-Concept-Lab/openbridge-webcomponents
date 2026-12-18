@@ -36,6 +36,10 @@ import {
 const meta = {
   title: 'Instruments/Instrument Field (deprecated)',
   tags: ['autodocs', '6.0', 'deprecated'],
+  args: {
+    hasSetpoint: false,
+    hasSrc: false,
+  },
   component: 'obc-instrument-field',
   parameters: {
     docs: {

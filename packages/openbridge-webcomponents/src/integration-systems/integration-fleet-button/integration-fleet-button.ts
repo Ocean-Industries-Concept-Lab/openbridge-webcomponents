@@ -13,6 +13,8 @@ export interface IntegrationFleetButtonReadout {
 }
 
 /**
+ * @availableWhen alertTopic showAlerts==true
+ * @availableWhen alerts showAlerts==true
  * @slot alert-topic-icon - Icon shown alongside the alert topic
  * @fires click - Fired when the button is clicked.
  * @experimental

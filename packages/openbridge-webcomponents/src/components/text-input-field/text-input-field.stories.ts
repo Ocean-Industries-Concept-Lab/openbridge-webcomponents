@@ -15,7 +15,9 @@ const meta: Meta<typeof ObcTextInputField> = {
   title: 'UI Components/Input Controls/Text Input Field',
   tags: ['autodocs', '6.0'],
   component: 'obc-text-input-field',
-  args: {},
+  args: {
+    rejectUpdates: false,
+  },
   argTypes: {
     value: {
       control: {type: 'text'},

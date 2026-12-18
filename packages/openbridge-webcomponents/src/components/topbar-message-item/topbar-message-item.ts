@@ -136,6 +136,7 @@ export enum ObcTopbarMessageItemSize {
  * @property size - Vertical size: `regular` (default) is the compact height, `tall` the
  *   expanded one.
  * @property actionLabel - Accessible name of the icon action button (`with-icon-button`); the slotted icon carries none.
+ * @availableWhen actionLabel type==WithIconButton
  * @slot primary-icon - Main icon representing the message type or status.
  * @slot secondary-icon - Additional icon for context or severity (shown if `hasSecondaryIcon` is true).
  * @slot title - Title or heading of the message (shown if `showTitle` is true).

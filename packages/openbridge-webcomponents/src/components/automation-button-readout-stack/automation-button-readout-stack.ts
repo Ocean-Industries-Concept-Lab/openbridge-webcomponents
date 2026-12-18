@@ -114,6 +114,7 @@ export type AutomationButtonReadoutStack =
  * @property tag - Identifier line (e.g. '#0001'); `null` hides it.
  * @property size - Typography tier of the rows (small / regular / enhanced).
  * @property idTagOrientation - Whether the tag renders above or below the rows.
+ * @availableWhen idTagOrientation tag!=null
  * @experimental
  */
 @customElement('obc-automation-button-readout-stack')

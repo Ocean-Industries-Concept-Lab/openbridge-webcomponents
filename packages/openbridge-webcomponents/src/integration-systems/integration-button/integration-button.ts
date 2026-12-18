@@ -30,10 +30,12 @@ export enum IntegrationButtonType {
  * @property hasLeadingIcon - Shows the `leading-icon` slot.
  * @property hasStatus - Shows the `status` slot.
  * @property readouts - List of readout items shown in the rich type.
+ * @availableWhen readouts type==rich
  * @property disabled - Disables the internal button.
  * @property activated - Applies active state styling while a selection is pending.
  * @property selected - Applies selected state styling.
  * @property dividerBottom - Shows a bottom divider under the button.
+ * @availableWhen dividerBottom type==rich
  * @property dividerRight - Shows a right divider to separate from adjacent buttons.
  * @property variant - Visual variant (`normal` or `flat`).
  * @property type - Layout type (`hug`, `regular`, or `rich`).

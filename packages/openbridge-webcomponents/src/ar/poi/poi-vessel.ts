@@ -23,6 +23,7 @@ export {
  * Renders `<obc-poi>` with a slotted `<obc-poi-button-vessel>`.
  * See the "Coordinate Model" section in `PoiBase` (poi-base.ts) for how `x`, `y`, and `buttonY` position the marker.
  *
+ * @availableWhen vesselInteractive vesselState!=overlapped && (vesselState!=null || value!=overlapped)
  * @slot - Icon content forwarded to the inner vessel object.
  * @slot turn-indicator - Optional turn indicator content for speed-rot type.
  * @slot speed-indicator - Optional speed indicator content for speed-rot type.
