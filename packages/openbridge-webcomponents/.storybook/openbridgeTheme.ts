@@ -1,80 +1,26 @@
-import {create} from 'storybook/theming/create';
+import {create, type ThemeVars} from 'storybook/theming/create';
 import {
   STORYBOOK_STABLE_URL,
   STORYBOOK_DEVELOP_URL,
   isStable,
 } from './channels.js';
+import {
+  MANAGER_PALETTES_GLOBAL,
+  type ManagerPalette,
+  type ManagerPalettes,
+} from './manager-palette.js';
 
-// OpenBridge Design System Colors
-const colors = {
-  // Day/Light theme colors
-  day: {
-    // Backgrounds
-    containerGlobal: 'rgb(252, 252, 252)',
-    containerBackground: 'rgb(247, 247, 247)',
-    containerSection: 'rgb(240, 240, 240)',
-    containerBackdrop: 'rgb(224, 224, 224)',
+declare global {
+  interface Window {
+    [MANAGER_PALETTES_GLOBAL]?: ManagerPalettes;
+  }
+}
 
-    // Elements
-    elementActive: 'rgb(31, 31, 31)',
-    elementNeutral: 'rgb(83, 83, 83)',
-    elementInactive: 'rgb(112, 112, 112)',
-    elementDisabled: 'rgb(190, 190, 190)',
-
-    // Borders
-    outline: 'rgb(221, 221, 221)',
-    divider: 'rgb(221, 221, 221)',
-    focus: 'rgb(66, 113, 179)',
-
-    // Brand blues
-    blue400: 'rgb(66, 113, 179)',
-    blue500: 'rgb(45, 84, 139)',
-    blue600: 'rgb(29, 60, 103)',
-
-    // Inputs
-    inputBg: 'rgb(255, 255, 255)',
-    inputBorder: 'rgb(190, 190, 190)',
-    inputHover: 'rgb(237, 237, 237)',
-  },
-
-  // Night/Dark theme colors
-  night: {
-    // Backgrounds
-    containerGlobal: 'rgb(18, 18, 18)',
-    containerBackground: 'rgb(24, 24, 24)',
-    containerSection: 'rgb(31, 31, 31)',
-    containerBackdrop: 'rgb(38, 38, 38)',
-
-    // Elements
-    elementActive: 'rgb(233, 233, 233)',
-    elementNeutral: 'rgb(180, 180, 180)',
-    elementInactive: 'rgb(140, 140, 140)',
-    elementDisabled: 'rgb(90, 90, 90)',
-
-    // Borders
-    outline: 'rgb(60, 60, 60)',
-    divider: 'rgb(50, 50, 50)',
-    focus: 'rgb(150, 196, 254)',
-
-    // Brand blues
-    blue300: 'rgb(93, 143, 213)',
-    blue400: 'rgb(66, 113, 179)',
-    blue100: 'rgb(202, 222, 252)',
-
-    // Inputs
-    inputBg: 'rgb(38, 38, 38)',
-    inputBorder: 'rgb(60, 60, 60)',
-    inputHover: 'rgb(50, 50, 50)',
-  },
-};
-
-// Typography
 const typography = {
   fontBase: '"Noto Sans", sans-serif',
   fontCode: 'monospace',
 };
 
-// Brand
 // `brandTitle` accepts raw HTML so we can stack the wordmark and a small
 // secondary link to the other release channel. Inline styles use
 // `currentColor` so the link inherits each theme's `barTextColor`.
@@ -91,107 +37,69 @@ const brand = {
     </span>
   `,
   brandUrl: 'https://www.openbridge.no/',
-  // brandImage: '/assets/openbridge-logo.svg', // Uncomment if you have a logo
 };
 
 /**
- * OpenBridge Dark Theme (Night/Dusk)
- * Use this for dark mode preference
+ * Storybook theme from an OpenBridge palette
+ *
+ * The sidebar reads as an OpenBridge navigation menu: rows hover with the
+ * flat hover colour, and the selected row takes the amplified style that
+ * `obc-navigation-item` uses when checked. Storybook draws that row in its
+ * accent colour, so `manager-head.html` repaints it. The toolbar and panel
+ * tabs mark the selected tab in the accent blue `obc-tab-item` gives its
+ * icon, inputs and buttons take the normal style of the input fields, and
+ * the surfaces follow the container tokens.
  */
-export const openbridgeDark = create({
-  base: 'dark',
+function openbridgeTheme(
+  base: 'light' | 'dark',
+  palette: ManagerPalette
+): ThemeVars {
+  const accent = palette['instrument-enhanced-secondary-color'];
+  return create({
+    base,
+    ...typography,
+    ...brand,
 
-  // Typography
-  ...typography,
+    colorPrimary: accent,
+    colorSecondary: accent,
 
-  // Brand
-  ...brand,
+    appBg: palette['container-background-color'],
+    appContentBg: palette['container-global-color'],
+    appHoverBg: palette['flat-hover-background-color'],
+    appPreviewBg: palette['container-background-color'],
+    appBorderColor: palette['border-divider-color'],
+    appBorderRadius: 4,
 
-  // Primary colors - using brighter colors for better visibility
-  colorPrimary: colors.night.focus, // Light blue - used for selected sidebar item
-  colorSecondary: colors.night.elementActive,
+    textColor: palette['element-active-color'],
+    textInverseColor: palette['container-global-color'],
+    textMutedColor: palette['element-neutral-color'],
 
-  // UI backgrounds
-  appBg: colors.night.containerBackground,
-  appContentBg: colors.night.containerSection,
-  appPreviewBg: colors.night.containerSection,
-  appBorderColor: colors.night.outline,
-  appBorderRadius: 4,
+    barTextColor: palette['element-neutral-color'],
+    barHoverColor: palette['element-active-color'],
+    barSelectedColor: accent,
+    barBg: palette['container-global-color'],
 
-  // Text colors - improved contrast
-  textColor: colors.night.elementActive,
-  textInverseColor: colors.day.elementActive,
-  textMutedColor: colors.night.elementNeutral,
+    inputBg: palette['normal-enabled-background-color'],
+    inputBorder: palette['normal-enabled-border-color'],
+    inputTextColor: palette['element-active-color'],
+    inputBorderRadius: 4,
 
-  // Toolbar colors
-  barTextColor: colors.night.elementNeutral,
-  barHoverColor: colors.night.elementActive,
-  barSelectedColor: colors.night.elementActive,
-  barBg: colors.night.containerBackdrop,
+    buttonBg: palette['normal-enabled-background-color'],
+    buttonBorder: palette['normal-enabled-border-color'],
 
-  // Form colors - fixes the search input issue!
-  inputBg: colors.night.inputBg,
-  inputBorder: colors.night.inputBorder,
-  inputTextColor: colors.night.elementActive,
-  inputBorderRadius: 4,
-
-  // Button colors
-  buttonBg: colors.night.inputBg,
-  buttonBorder: colors.night.inputBorder,
-
-  // Boolean inputs
-  booleanBg: colors.night.inputBg,
-  booleanSelectedBg: colors.night.blue400,
-});
+    booleanBg: palette['indent-enabled-background-color'],
+    booleanSelectedBg: palette['normal-enabled-background-color'],
+  });
+}
 
 /**
- * OpenBridge Light Theme (Day/Bright)
- * Use this for light mode preference
+ * The theme for one OS colour scheme. Without the palettes `main.ts`
+ * injects, the manager falls back to Storybook's own theme of that scheme
+ * rather than failing to render.
  */
-export const openbridgeLight = create({
-  base: 'light',
-
-  // Typography
-  ...typography,
-
-  // Brand
-  ...brand,
-
-  colorPrimary: colors.day.containerBackdrop,
-  colorSecondary: colors.day.blue500,
-
-  // UI backgrounds
-  appBg: colors.day.containerBackground,
-  appContentBg: colors.day.containerGlobal,
-  appPreviewBg: colors.day.containerSection,
-  appBorderColor: colors.day.outline,
-  appBorderRadius: 4,
-
-  // Text colors
-  textColor: colors.day.elementActive,
-  textInverseColor: colors.night.elementActive,
-  textMutedColor: colors.day.elementNeutral,
-
-  // Toolbar colors
-  barTextColor: colors.day.elementNeutral,
-  barHoverColor: colors.day.elementActive,
-  barSelectedColor: colors.day.blue500,
-  barBg: colors.day.containerGlobal,
-
-  // Form colors - fixes the search input issue!
-  inputBg: colors.day.inputBg,
-  inputBorder: colors.day.inputBorder,
-  inputTextColor: colors.day.elementActive,
-  inputBorderRadius: 4,
-
-  // Button colors
-  buttonBg: colors.day.inputBg,
-  buttonBorder: colors.day.inputBorder,
-
-  // Boolean inputs
-  booleanBg: colors.day.containerBackdrop,
-  booleanSelectedBg: colors.day.blue500,
-});
-
-// Default export for backwards compatibility
-export default openbridgeDark;
+export function managerTheme(scheme: 'light' | 'dark'): ThemeVars {
+  const palettes = window[MANAGER_PALETTES_GLOBAL];
+  return palettes
+    ? openbridgeTheme(scheme, palettes[scheme])
+    : create({base: scheme, ...typography, ...brand});
+}

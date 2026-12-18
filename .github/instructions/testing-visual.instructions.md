@@ -111,11 +111,18 @@ default state and wrong in the others.
 
 `.storybook/` holds `main.ts`, `preview.tsx`, `manager.ts` (sidebar badges for
 the lifecycle tags), `manager-head.html` (CSS injected into the manager UI, not
-into stories — it pins a minimum sidebar width so the badges stay on one line),
-`openbridgeTheme.ts`, and `vitest.setup.ts`, which wires the snapshot project.
+into stories — the selected sidebar row, and a minimum sidebar width so the
+badges stay on one line), `openbridgeTheme.ts`, `manager-palette.ts`, and
+`vitest.setup.ts`, which wires the snapshot project.
 
-Five facts that bite:
+Six facts that bite:
 
+- **The manager wears `day` in a light OS theme and `dusk` in a dark one.**
+  `main.ts` reads the tokens `manager-palette.ts` lists from `variables.css`
+  when Storybook starts, so a change there, in `main.ts` or in
+  `manager-head.html` shows after a restart of `npm run storybook`, not a
+  reload. `script/manager-palette.test.ts` fails when a palette refresh drops
+  one of those tokens. The stories keep their own four-palette switch.
 - **Run `npm run analyze` before testing a new component's stories.** Storybook
   resolves story args to element properties through `custom-elements.json`;
   without it the args silently never reach the element.
