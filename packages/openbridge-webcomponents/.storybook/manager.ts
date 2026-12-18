@@ -1,12 +1,22 @@
 import {addons} from 'storybook/manager-api';
-import {openbridgeDark, openbridgeLight} from './openbridgeTheme.js';
+import {managerTheme} from './openbridgeTheme.js';
 
-// Detect system color scheme preference
-const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+const darkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+const schemeOf = (dark: boolean) => (dark ? 'dark' : 'light');
+
+/**
+ * Lifecycle badge colours: the blue, yellow and red of `obc-tag`, as custom
+ * properties so they follow the OS colour scheme with the rest of the
+ * manager. The alert colours stay out of it; in OpenBridge they mean alarms.
+ */
+const tagStyle = (ramp: 'blue' | 'yellow' | 'red') => ({
+  backgroundColor: `var(--base-${ramp}-050)`,
+  borderColor: `var(--base-${ramp}-100)`,
+  color: `var(--base-${ramp}-600)`,
+});
 
 addons.setConfig({
-  // Use OpenBridge themed variants for both light and dark mode
-  theme: prefersDark ? openbridgeDark : openbridgeLight,
+  theme: managerTheme(schemeOf(darkScheme.matches)),
 
   // Put controls panel on the right side
   panelPosition: 'right',
@@ -28,10 +38,7 @@ addons.setConfig({
       tags: 'beta',
       badge: {
         text: 'Beta',
-        style: {
-          backgroundColor: 'rgb(66, 113, 179)',
-          color: '#fff',
-        },
+        style: tagStyle('blue'),
         tooltip: 'Feature-complete, but the API may still change.',
       },
       display: {
@@ -43,10 +50,7 @@ addons.setConfig({
       tags: 'experimental',
       badge: {
         text: 'Experimental',
-        style: {
-          backgroundColor: 'rgb(255, 219, 66)',
-          color: '#000',
-        },
+        style: tagStyle('yellow'),
         tooltip: 'Early stage — the API is likely to change.',
       },
       display: {
@@ -58,10 +62,7 @@ addons.setConfig({
       tags: 'deprecated',
       badge: {
         text: 'Deprecated',
-        style: {
-          backgroundColor: 'rgb(227, 0, 25)',
-          color: '#fff',
-        },
+        style: tagStyle('red'),
         tooltip: 'Slated for removal. Do not use in new work.',
       },
       display: {
@@ -70,4 +71,11 @@ addons.setConfig({
       },
     },
   ],
+});
+
+// The theme is chosen once at load; this swaps it when the OS changes.
+addons.register('openbridge/color-scheme', (api) => {
+  darkScheme.addEventListener('change', (event) => {
+    api.setOptions({theme: managerTheme(schemeOf(event.matches))});
+  });
 });

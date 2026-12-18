@@ -1,5 +1,49 @@
 <style>
   /*
+    Sidebar entry icons in the neutral colour of obc-navigation-item's icons,
+    in place of a colour per entry type. Test status icons have no type
+    attribute and keep their colours.
+  */
+  #storybook-explorer-tree .sidebar-item svg[type] {
+    color: var(--element-neutral-color);
+  }
+
+  /*
+    Selected sidebar row: the amplified style obc-navigation-item takes when
+    checked, a tint with accent text, in place of Storybook's filled accent
+    with white text. Storybook paints the row's background on its ::before.
+
+    The colours are the palette custom properties main.ts injects. The id
+    outranks the generated class Storybook styles the row with, which is
+    inserted after this sheet and would otherwise win the tie.
+  */
+  #storybook-explorer-tree .sidebar-item[data-selected='true'] {
+    color: var(--on-amplified-active-color);
+
+    & svg {
+      color: var(--instrument-enhanced-secondary-color);
+    }
+
+    &::before {
+      background: var(--amplified-enabled-background-color);
+    }
+
+    &:hover::before {
+      background: var(--amplified-hover-background-color);
+    }
+
+    /* Storybook fills the row's menu button with the accent and a glow. */
+    & [data-testid='context-menu'] {
+      background: transparent;
+      box-shadow: none;
+
+      &:hover {
+        background: var(--flat-hover-background-color);
+      }
+    }
+  }
+
+  /*
     Sidebar floor width for the manager UI (never reaches the preview iframe).
 
     The lifecycle badges (Beta / Experimental / Deprecated) share a row with the
