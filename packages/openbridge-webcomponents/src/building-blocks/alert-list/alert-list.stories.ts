@@ -153,6 +153,59 @@ export const Empty: Story = {
   },
 };
 
+export const EmptyWithoutAHeight: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Lists with no height of their own, as in a panel that grows with its content. Two alerts first; then the same list empty, at its default least height of one touch target; then empty with `--obc-alert-list-empty-min-height` set to the two rows, so the panel keeps its height when the last alert goes.',
+      },
+    },
+  },
+  render: () => {
+    return html`<div
+      style="display: flex; flex-direction: column; gap: 16px; width: 480px;"
+    >
+      <obc-alert-list>
+        <obc-alert-menu-item
+          .status=${ObcAlertMenuItemStatus.Unacknowledged}
+          title="High alarm"
+          description="aHigh"
+          time="10:14:44"
+        >
+          <obc-alert-icon
+            slot="alert-icon"
+            type="alarm"
+            active
+          ></obc-alert-icon>
+        </obc-alert-menu-item>
+        <obc-alert-menu-item
+          .status=${ObcAlertMenuItemStatus.Unacknowledged}
+          title="High-high alarm"
+          description="aHighHigh"
+          time="10:14:44"
+        >
+          <obc-alert-icon
+            slot="alert-icon"
+            type="alarm"
+            active
+          ></obc-alert-icon>
+        </obc-alert-menu-item>
+      </obc-alert-list>
+      <obc-alert-list
+        style="border-bottom: 1px solid var(--border-divider-color);"
+      >
+        <div slot="empty-title">No unacknowledged alerts</div>
+      </obc-alert-list>
+      <obc-alert-list
+        style="--obc-alert-list-empty-min-height: 130px; border-bottom: 1px solid var(--border-divider-color);"
+      >
+        <div slot="empty-title">No unacknowledged alerts</div>
+      </obc-alert-list>
+    </div>`;
+  },
+};
+
 export const WithControls: Story = {
   tags: ['skip-test'],
   args: {},

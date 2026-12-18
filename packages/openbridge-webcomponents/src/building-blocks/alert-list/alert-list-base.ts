@@ -18,6 +18,12 @@ export interface AlertListEmptyFallback {
   title?: unknown;
 }
 
+function isContent(node: Node): boolean {
+  return (
+    node.nodeType === Node.ELEMENT_NODE || Boolean(node.textContent?.trim())
+  );
+}
+
 /**
  * `ObcAlertListBase` – Scrolling list of slotted alert items that animates items
  * into place and shows an empty state when no item passes its filter.
@@ -33,7 +39,9 @@ export interface AlertListEmptyFallback {
  * - **Motion:** items that move slide to their new place; new items play
  *   their intro animation once the list has been seen.
  * - **Empty state:** icon, title and description slots, with fallback content
- *   from `emptyFallback`.
+ *   from `emptyFallback`. A part with nothing in it takes no room, and the
+ *   rest is centred in the list's height, or in the
+ *   `--obc-alert-list-empty-min-height` floor when the list has none.
  * - **Visible items:** `getVisibleElements()` returns the items that pass the
  *   filter and sit inside the scroll viewport.
  */
@@ -168,6 +176,20 @@ export class ObcAlertListBase extends LitElement {
     this.setupMutationObserver();
   }
 
+  /**
+   * Hides each empty-state part whose slot shows nothing: what is slotted,
+   * forwarded slots included, or else the fallback this list rendered.
+   */
+  private syncEmptyParts() {
+    const slots =
+      this.renderRoot.querySelectorAll<HTMLSlotElement>('.empty-list slot');
+    for (const slot of slots) {
+      slot.parentElement!.hidden = !slot
+        .assignedNodes({flatten: true})
+        .some(isContent);
+    }
+  }
+
   private handleElementsChange() {
     // Take records to ensure the observer is not triggered again
     this.mutationObserver?.takeRecords();
@@ -216,6 +238,12 @@ export class ObcAlertListBase extends LitElement {
     });
   }
 
+  protected override updated(changedProperties: PropertyValues): void {
+    super.updated(changedProperties);
+    // Read after each render: a fallback that changes fires no slotchange.
+    this.syncEmptyParts();
+  }
+
   public getVisibleElements(): {element: HTMLElement; index: number}[] {
     // Get all slotted elements in the visible tab's scrollbar
 
@@ -252,13 +280,20 @@ export class ObcAlertListBase extends LitElement {
         this._empty
           ? html` <div class="empty-list">
               <div class="icon">
-                <slot name="empty-icon">${fallback.icon}</slot>
+                <slot name="empty-icon" @slotchange=${this.syncEmptyParts}
+                  >${fallback.icon}</slot
+                >
               </div>
               <div class="empty-title">
-                <slot name="empty-title">${fallback.title}</slot>
+                <slot name="empty-title" @slotchange=${this.syncEmptyParts}
+                  >${fallback.title}</slot
+                >
               </div>
               <div class="empty-description">
-                <slot name="empty-description"></slot>
+                <slot
+                  name="empty-description"
+                  @slotchange=${this.syncEmptyParts}
+                ></slot>
               </div>
             </div>`
           : nothing

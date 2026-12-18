@@ -10,7 +10,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box; /* keeps the padding inside the height: 100% box */
   height: 100%;
+  /* keeps the content off the edges of a list that is only as tall as it */
+  padding-block: var(--app-components-alert-menu-button-spacing);
   gap: var(--app-components-alert-menu-button-spacing);
 
   .icon {
