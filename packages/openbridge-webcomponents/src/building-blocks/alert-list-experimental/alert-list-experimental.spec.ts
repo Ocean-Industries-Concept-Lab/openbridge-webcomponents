@@ -1,10 +1,12 @@
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
+import {html} from 'lit';
 import './alert-list-experimental.js';
 import {ObcAlertListExperimental} from './alert-list-experimental.js';
 import '../../components/alert-menu-item-experimental/alert-menu-item-experimental.js';
 import type {ObcAlertMenuItemExperimental} from '../../components/alert-menu-item-experimental/alert-menu-item-experimental.js';
 import {setAlertStandard} from '../../alert-system/configured-alert-standard.js';
 import {isa182AlertStandard} from '../../alert-system/isa-18-2-alert-standard.js';
+import {defineAlertStandard} from '../../alert-system/alert-standard.js';
 
 const ISA_18_2_ITEMS: [id: string, criticality: string, state: string][] = [
   ['unacknowledged', 'high', 'unacknowledged'],
@@ -128,6 +130,34 @@ describe('obc-alert-list-experimental', () => {
     const el = await renderList((l) => (l.filterId = undefined));
     const icon = el.shadowRoot!.querySelector('.icon')!;
     expect(getComputedStyle(icon).display).toBe('none');
+  });
+
+  it('keeps no room for an icon its standard gives as an empty template', async () => {
+    setAlertStandard(
+      defineAlertStandard({
+        filters: {
+          all: {
+            label: () => 'All',
+            titleWhenNoAlertIsIncluded: () => 'No alerts',
+            iconWhenNoAlertIsIncluded: html``,
+          },
+        },
+        actions: {},
+        criticalities: {},
+      })
+    );
+    const el = await renderList((l) => (l.filterId = 'all'), []);
+    const icon = el.shadowRoot!.querySelector('.icon')!;
+    expect(getComputedStyle(icon).display).toBe('none');
+  });
+
+  it('makes room for the icon once a standard gives one', async () => {
+    setAlertStandard(undefined);
+    const el = await renderList((l) => (l.filterId = 'shelved'), []);
+    setAlertStandard(isa182AlertStandard);
+    await el.updateComplete;
+    const icon = el.shadowRoot!.querySelector('.icon')!;
+    expect(getComputedStyle(icon).display).not.toBe('none');
   });
 
   it('filters again once a standard is set', async () => {
