@@ -53,6 +53,9 @@
   "application-components-alerts-alert-global-counter-experimental--standard-glyphs-silence": [
     "label-content-name-mismatch"
   ],
+  "application-components-alerts-alert-list--empty-without-a-height": [
+    "nested-interactive"
+  ],
   "application-components-alerts-alert-list--primary": ["nested-interactive"],
   "application-components-alerts-alert-list--with-controls": [
     "nested-interactive"

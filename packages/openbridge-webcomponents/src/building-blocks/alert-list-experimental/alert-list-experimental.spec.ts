@@ -123,6 +123,13 @@ describe('obc-alert-list-experimental', () => {
     ]);
   });
 
+  it('keeps no room for an icon while no standard gives one', async () => {
+    setAlertStandard(undefined);
+    const el = await renderList((l) => (l.filterId = undefined));
+    const icon = el.shadowRoot!.querySelector('.icon')!;
+    expect(getComputedStyle(icon).display).toBe('none');
+  });
+
   it('filters again once a standard is set', async () => {
     setAlertStandard(undefined);
     const el = await renderList((l) => (l.filterId = 'shelved'));

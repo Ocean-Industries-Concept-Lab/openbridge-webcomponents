@@ -12,6 +12,11 @@
 
 .empty-list {
   @mixin alert-list-empty;
+  /* wins over the mixin's height: 100%, which is auto in a list without a height */
+  min-height: var(
+    --obc-alert-list-empty-min-height,
+    var(--global-size-spacing-touch-target-min)
+  );
 }
 
 ::slotted(*) {

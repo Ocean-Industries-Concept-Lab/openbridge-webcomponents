@@ -131,7 +131,11 @@ would otherwise copy in shared code, so a twin overrides only its filtering.
 - Shared bases are plain `Obc*Base` classes with default hooks, never TS
   `abstract`: the React wrapper generator wraps every `LitElement` subclass,
   and its `createComponent` rejects an abstract class.
-- The empty states share the `alert-list-empty` mixin.
+- The empty states share the `alert-list-empty` mixin. `ObcAlertListBase`
+  hides an `empty-*` part whose slot resolves to nothing, forwarded slots
+  included, so a part the consumer leaves out takes no room. A list without
+  a height of its own is as tall as its message, and at least
+  `--obc-alert-list-empty-min-height` (one touch target by default).
 - `obc-diagnostic-menu` is a sibling of the alert menu, not a subclass: a
   title row instead of tabs, `obc-message-menu-item` rows in an unfiltered
   `obc-alert-list`, and an ACK and a list button; it keeps the alert menu's

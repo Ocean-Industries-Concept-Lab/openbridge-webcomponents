@@ -60,6 +60,7 @@ function criticalityAndStateOfItem(
  * @slot empty-icon - Icon shown when no item matches; the filter's icon when left empty.
  * @slot empty-title - Title shown when no item matches; the filter's title when left empty.
  * @slot empty-description - Description shown when no item matches.
+ * @cssprop [--obc-alert-list-empty-min-height=var(--global-size-spacing-touch-target-min)] - Least height of the empty state, which otherwise fills the list's height. Defaults to one touch target, which follows the size class.
  * @experimental
  */
 @customElement('obc-alert-list-experimental')

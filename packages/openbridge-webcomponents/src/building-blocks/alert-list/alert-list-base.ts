@@ -18,6 +18,21 @@ export interface AlertListEmptyFallback {
   title?: unknown;
 }
 
+function isContent(node: Node): boolean {
+  return (
+    node.nodeType === Node.ELEMENT_NODE || Boolean(node.textContent?.trim())
+  );
+}
+
+function isFallbackContent(content: unknown): boolean {
+  return (
+    content !== undefined &&
+    content !== null &&
+    content !== nothing &&
+    content !== ''
+  );
+}
+
 /**
  * `ObcAlertListBase` – Scrolling list of slotted alert items that animates items
  * into place and shows an empty state when no item passes its filter.
@@ -33,7 +48,9 @@ export interface AlertListEmptyFallback {
  * - **Motion:** items that move slide to their new place; new items play
  *   their intro animation once the list has been seen.
  * - **Empty state:** icon, title and description slots, with fallback content
- *   from `emptyFallback`.
+ *   from `emptyFallback`. A part with nothing in it takes no room, and the
+ *   rest is centred in the list's height, or in the
+ *   `--obc-alert-list-empty-min-height` floor when the list has none.
  * - **Visible items:** `getVisibleElements()` returns the items that pass the
  *   filter and sit inside the scroll viewport.
  */
@@ -43,6 +60,9 @@ export class ObcAlertListBase extends LitElement {
   private intersectionObserver: IntersectionObserver | null = null;
   private hasRenderedPanel = false;
   @state() _empty = false;
+
+  /** Whether each `empty-*` slot that has something assigned resolves to content. */
+  @state() private emptySlotHasContent = new Map<string, boolean>();
 
   @queryAssignedElements({flatten: true})
   protected alertItems!: HTMLElement[];
@@ -105,6 +125,11 @@ export class ObcAlertListBase extends LitElement {
   }
 
   protected override willUpdate(_changedProperties: PropertyValues): void {
+    if (_changedProperties.has('_empty')) {
+      // The empty state's slots are rendered anew, and one inserted with
+      // nothing assigned fires no slotchange to correct an older reading.
+      this.emptySlotHasContent = new Map();
+    }
     if (this.filterChanged(_changedProperties)) {
       this.applyFilter();
       this.updateOldElementTop();
@@ -166,6 +191,26 @@ export class ObcAlertListBase extends LitElement {
   private handleSlotChange() {
     this.handleElementsChange();
     this.setupMutationObserver();
+  }
+
+  private handleEmptySlotChange(event: Event) {
+    // currentTarget: a forwarded slot's own slotchange bubbles through this one.
+    const slot = event.currentTarget as HTMLSlotElement;
+    const next = new Map(this.emptySlotHasContent);
+    if (slot.assignedNodes().length === 0) {
+      next.delete(slot.name);
+    } else {
+      next.set(slot.name, slot.assignedNodes({flatten: true}).some(isContent));
+    }
+    this.emptySlotHasContent = next;
+  }
+
+  /** Whether an empty-state part shows anything: what is slotted, or else its fallback. */
+  private emptyPartHasContent(slotName: string, fallbackContent?: unknown) {
+    return (
+      this.emptySlotHasContent.get(slotName) ??
+      isFallbackContent(fallbackContent)
+    );
   }
 
   private handleElementsChange() {
@@ -251,14 +296,34 @@ export class ObcAlertListBase extends LitElement {
       ${
         this._empty
           ? html` <div class="empty-list">
-              <div class="icon">
-                <slot name="empty-icon">${fallback.icon}</slot>
+              <div
+                class="icon"
+                ?hidden=${!this.emptyPartHasContent('empty-icon', fallback.icon)}
+              >
+                <slot
+                  name="empty-icon"
+                  @slotchange=${this.handleEmptySlotChange}
+                  >${fallback.icon}</slot
+                >
               </div>
-              <div class="empty-title">
-                <slot name="empty-title">${fallback.title}</slot>
+              <div
+                class="empty-title"
+                ?hidden=${!this.emptyPartHasContent('empty-title', fallback.title)}
+              >
+                <slot
+                  name="empty-title"
+                  @slotchange=${this.handleEmptySlotChange}
+                  >${fallback.title}</slot
+                >
               </div>
-              <div class="empty-description">
-                <slot name="empty-description"></slot>
+              <div
+                class="empty-description"
+                ?hidden=${!this.emptyPartHasContent('empty-description')}
+              >
+                <slot
+                  name="empty-description"
+                  @slotchange=${this.handleEmptySlotChange}
+                ></slot>
               </div>
             </div>`
           : nothing
