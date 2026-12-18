@@ -116,6 +116,8 @@ type BadgeCorner = keyof AutomationButtonBadgeLayout;
  * @property static - Draws the device as present with its state unknown: a grey button, and the static icon where the device has one.
  * @availableWhen readoutPosition showReadoutStack==true
  * @availableWhen showStatus showReadoutStack==true
+ * @property showStatusIcon - Shows the on/off symbol before the `On`, `Off`, `Open` and `Closed` state text. Hidden by default.
+ * @availableWhen showStatusIcon showReadoutStack==true && showStatus==true
  * @availableWhen readoutSize showReadoutStack==true
  * @availableWhen tag showReadoutStack==true
  * @property readoutValues - Values rendered as extra rows in the readout stack, each with a unit and optional digit counts.
