@@ -56,7 +56,6 @@ const meta: Meta<DateItemStoryArgs> = {
       },
       description:
         'Number of events to display from the events array (0 = show all)',
-      defaultValue: 2,
     },
   },
   args: {
