@@ -9,9 +9,11 @@ addons.setConfig({
   theme: prefersDark ? openbridgeDark : openbridgeLight,
 
   // Put controls panel on the right side
-  panelPosition: 'right',
+  layout: {
+    panelPosition: 'right',
+    initialActive: 'canvas',
+  },
   selectedPanel: 'addon-controls',
-  initialActive: 'canvas',
 
   // Sidebar configuration
   sidebar: {
